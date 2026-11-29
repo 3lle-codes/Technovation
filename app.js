@@ -249,12 +249,157 @@ function journeyLanguageNote(){const copy={es:'Esta guía del recorrido está ac
 function personalTasksView(){return S.customTasks.map(task=>journeyTaskCard(task)).join('')}
 function journey(){
   const progress=journeyProgress(),next=nextJourneyTask(),active=activeTasks(),currentStage=next?stageForTask(next.id).id:null;
-  const openStage=S.openStage||(currentStage||JOURNEY[0].id);
+  const requestedStage =
+    S.openStage ||
+    (S.openTask ? stageForTask(S.openTask).id : null) ||
+    currentStage;
+
+  const openStage = JOURNEY.some(
+      stage => stage.id === requestedStage
+  )
+      ? requestedStage
+      : JOURNEY[0].id;
   return `${journeyLanguageNote()}<header class="journey-title"><div><h1>My Journey</h1><p class="lead">Six stages, in order. Open a task to see what to do and where to get help. Skip what does not apply to you.</p></div><div class="journey-progress-summary"><strong>${progress.completed} of ${progress.total} tasks done</strong><div class="bar" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${progress.percent}%"></i></div><span>Skipped tasks are not counted</span></div></header>
 ${next?`<section class="next-up"><p>Next up</p><h2>${e(next.title)}</h2><p>${e(next.what)}</p><span>Estimated ${e(next.time)}</span><div class="journey-actions"><button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Open this task</button><button class="btn o" data-a="scrollTo" data-target="resource-finder">Find local support</button></div></section>`:''}
 <section class="storage-notice notice">${S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. If you reload this page, your progress will be cleared. Create a demo profile to keep it on this device.'} <button class="text-action" data-a="nav" data-v="acc">${S.demoProfile?'Details':'Create demo profile'}</button></section>
-<div class="journey-layout"><nav class="stage-rail" aria-label="Journey stages">${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),isCurrent=stage.id===openStage;return `<button class="rail-stage ${isCurrent?'current':''}" data-a="toggleStage" data-stageid="${e(stage.id)}" aria-current="${isCurrent?'true':'false'}"><span class="rail-node ${stats.completed===stats.total?'complete':''}" aria-hidden="true"></span><span>${e(stage.title)}</span><small>${stats.completed}/${stats.total}</small></button>`}).join('')}</nav><div class="path-column">${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),isCurrent=stage.id===openStage,isComplete=stats.total>0&&stats.completed===stats.total;return `<section class="journey-stage ${isCurrent?'open':''}" id="stage-${e(stage.id)}" aria-labelledby="stage-title-${e(stage.id)}"><button class="stage-header" data-a="toggleStage" data-stageid="${e(stage.id)}" aria-expanded="${isCurrent}" aria-controls="stage-panel-${e(stage.id)}"><span class="stage-node ${isComplete?'complete':''}" aria-hidden="true">${isComplete?'✓':''}</span><span class="stage-heading-copy"><h2 id="stage-title-${e(stage.id)}">${e(stage.title)}</h2><p>${e(stage.summary)}</p></span><span class="stage-count">${stats.completed} of ${stats.total} tasks</span><span class="stage-chevron" aria-hidden="true">⌄</span></button><div class="stage-tasks" id="stage-panel-${e(stage.id)}" ${isCurrent?'':'hidden'}>${stage.tasks.map(task=>journeyTaskCard(task)).join('')}</div></section>`}).join('')}
-<section class="personal-stage"><h2>My personal tasks</h2><p>Add steps that matter to your own situation. Personal tasks are private to this browser.</p>${personalTasksView()||'<p class="empty-state">No personal tasks yet. Add one when you are ready.</p>'}<form data-f="personalTask"><label for="new-task-title">Your task</label><input class="inp" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"><label for="new-task-notes">A short note (optional)</label><textarea class="inp" id="new-task-notes" name="notes" maxlength="240" placeholder="What would help you get started?"></textarea><button class="btn" type="submit">Add personal task</button></form></section></div></div>
+
+<div class="journey-roadmap-layout">
+
+    <nav class="journey-roadmap" aria-label="Journey stages">
+
+        ${JOURNEY.map((stage, index) => {
+
+            const stats = stageProgress(stage);
+
+            const isCurrent = stage.id === openStage;
+
+            const isComplete =
+                stats.total > 0 &&
+                stats.completed === stats.total;
+
+            const isInProgress =
+                stats.completed > 0 ||
+                stage.tasks.some(
+                    task => taskState(task).status === 'in-progress'
+                );
+
+            const status =
+                stats.total === 0 ? 'All tasks skipped' :
+                isComplete ? 'Completed' :
+                isInProgress ? 'In progress' :
+                'Not started';
+
+            return `
+                <button
+                    type="button"
+                    class="roadmap-card
+                        ${isComplete ? 'complete' : ''}
+                        ${isCurrent ? 'current' : ''}"
+                    data-step="${index + 1}"
+                    data-a="toggleStage"
+                    data-stageid="${e(stage.id)}"
+                    data-v="${e(stage.id)}"
+                    aria-expanded="${isCurrent}"
+                    aria-controls="stage-${e(stage.id)}"
+                >
+
+                    <span class="roadmap-card-top">
+
+                        <span class="roadmap-number">
+                            ${String(index + 1).padStart(2, '0')}
+                        </span>
+
+                        <span class="roadmap-status">
+                            ${isComplete ? '✓ ' : ''}${status}
+                        </span>
+
+                    </span>
+
+                    <span class="roadmap-title">
+                        ${e(stage.title)}
+                    </span>
+
+                    <span class="roadmap-description">
+                        ${e(stage.summary)}
+                    </span>
+
+                    <span class="roadmap-card-bottom">
+
+                        <span class="roadmap-progress">
+                            <span style="width:${stats.percent}%"></span>
+                        </span>
+
+                        <span class="roadmap-count">
+                            ${stats.completed} of ${stats.total} tasks
+                        </span>
+
+                    </span>
+
+                    ${index < JOURNEY.length - 1 ? `
+                        <span class="roadmap-arrow" aria-hidden="true">
+                            <span class="roadmap-arrow-desktop">
+                                ${index < 2 ? '→' : index === 2 ? '↓' : '←'}
+                            </span>
+                            <span class="roadmap-arrow-mobile">↓</span>
+                        </span>
+                    ` : ''}
+
+                </button>
+            `;
+
+        }).join('')}
+
+    </nav>
+
+    <div class="roadmap-details">
+
+        ${JOURNEY.map((stage, index) => {
+
+            const stats = stageProgress(stage);
+            const isCurrent = stage.id === openStage;
+
+            return `
+                <section
+                    class="roadmap-stage-panel"
+                    id="stage-${e(stage.id)}"
+                    aria-labelledby="stage-title-${e(stage.id)}"
+                    ${isCurrent ? '' : 'hidden'}
+                >
+
+                    <header class="roadmap-detail-header">
+
+                        <span class="roadmap-detail-number">
+                            STAGE ${String(index + 1).padStart(2, '0')}
+                        </span>
+
+                        <h2 id="stage-title-${e(stage.id)}">
+                            ${e(stage.title)}
+                        </h2>
+
+                        <p>${e(stage.summary)}</p>
+
+                        <span class="roadmap-detail-count">
+                            ${stats.completed} of ${stats.total} tasks completed
+                        </span>
+
+                    </header>
+
+                    <div
+                        class="stage-tasks"
+                        id="stage-panel-${e(stage.id)}"
+                    >
+                        ${stage.tasks.map(
+                            task => journeyTaskCard(task)
+                        ).join('')}
+                    </div>
+
+                </section>
+            `;
+
+        }).join('')}
+<section class="personal-stage">
+    <h2>My personal tasks</h2>
+<p>Add steps that matter to your own situation. Personal tasks are private to this browser.</p>${personalTasksView()||'<p class="empty-state">No personal tasks yet. Add one when you are ready.</p>'}<form data-f="personalTask"><label for="new-task-title">Your task</label><input class="inp" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"><label for="new-task-notes">A short note (optional)</label><textarea class="inp" id="new-task-notes" name="notes" maxlength="240" placeholder="What would help you get started?"></textarea><button class="btn" type="submit">Add personal task</button></form></section></div></div>
 ${resourceFinder()}</div>`;
 }
 function timeline(){
@@ -636,7 +781,30 @@ document.addEventListener('keydown',ev=>{
 */
 let rec,chunks=[];
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el||el.tagName==='SELECT'||el.tagName==='INPUT'&&el.type!=='checkbox')return;const a=el.dataset.a,v=el.dataset.v;
-if(a==='menu'){if(S.menuOpen){closeMenu(true)}else{S.menuOpen=true;render();requestAnimationFrame(()=>document.querySelector('#main-nav .nav-primary .nav-link')?.focus())}}else if(a==='nav'){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>go(v,el.dataset.sub),140)}else go(v,el.dataset.sub)}else if(a==='sub'){go(v==='pron'?'pron':'lang')}else if(a==='footerLang'){S.lang=v;try{localStorage.setItem('imminent-lang',v)}catch(err){}save();render();requestAnimationFrame(()=>document.querySelector('.nav-language-option.on')?.focus())}else if(a==='toggleMore'){S.moreOpen=!S.moreOpen;render()}else if(a==='toggleStage'){S.openStage=v;render()}else if(a==='toggleTask'){S.openTask=S.openTask===el.dataset.taskid?'':el.dataset.taskid;render()}else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv=v;S.done.level=true;S.pick=null;save();render()}else if(a==='cx'){S.cx=v;S.pick=null;render()}
+if(a==='menu'){if(S.menuOpen){closeMenu(true)}else{S.menuOpen=true;render();requestAnimationFrame(()=>document.querySelector('#main-nav .nav-primary .nav-link')?.focus())}}else if(a==='nav'){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>go(v,el.dataset.sub),140)}else go(v,el.dataset.sub)}else if(a==='sub'){go(v==='pron'?'pron':'lang')}else if(a==='footerLang'){S.lang=v;try{localStorage.setItem('imminent-lang',v)}catch(err){}save();render();requestAnimationFrame(()=>document.querySelector('.nav-language-option.on')?.focus())}else if(a==='toggleMore'){S.moreOpen=!S.moreOpen;render()}
+else if (a === 'toggleStage') {
+
+    S.openStage = el.dataset.stageid || v;
+    S.openTask = '';
+
+    if (location.hash) {
+        history.replaceState(
+            history.state,
+            '',
+            location.pathname + location.search
+        );
+    }
+
+    render();
+
+    requestAnimationFrame(() => {
+        document.querySelector(
+            `.roadmap-card[data-stageid="${CSS.escape(S.openStage)}"]`
+        )?.focus({ preventScroll: true });
+    });
+
+}
+else if(a==='toggleTask'){S.openTask=S.openTask===el.dataset.taskid?'':el.dataset.taskid;render()}else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv=v;S.done.level=true;S.pick=null;save();render()}else if(a==='cx'){S.cx=v;S.pick=null;render()}
 else if(a==='pick'){if(+v===-1)S.pick=null;else if(S.pick===null){S.pick=+v;if(S.pick===lesson()[4]){S.ld[lk()]=1;S.done.english=true;save()}}render()}
 else if(a==='say'){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang='en-US';u.rate=el.dataset.slow?.6:.9;speechSynthesis.speak(u)}else toast('Audio is not supported in this browser.')}
 else if(a==='save'){S.saved[v]=!S.saved[v];save();render()}else if(a==='compose'){S.compose=!S.compose;S.err='';render()}

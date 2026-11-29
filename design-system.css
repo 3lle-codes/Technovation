@@ -725,3 +725,73 @@ html.menu-open { overflow:hidden; scrollbar-gutter:stable; }
 @media (max-width:1023px) and (prefers-reduced-motion:reduce) {
   .js-home .route-track-fill { transform:scaleY(var(--route-progress)); }
 }
+
+/* ===== MY JOURNEY — SERPENTINE ROADMAP ===== */
+.journey-roadmap-layout { padding:64px 0; }
+.journey-roadmap {
+  --roadmap-gap-x:56px; --roadmap-gap-y:64px;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-areas:"stage1 stage2 stage3" "stage6 stage5 stage4";
+  column-gap:var(--roadmap-gap-x); row-gap:var(--roadmap-gap-y); padding:16px 0;
+}
+.roadmap-card[data-step="1"] { grid-area:stage1; }
+.roadmap-card[data-step="2"] { grid-area:stage2; }
+.roadmap-card[data-step="3"] { grid-area:stage3; }
+.roadmap-card[data-step="4"] { grid-area:stage4; }
+.roadmap-card[data-step="5"] { grid-area:stage5; }
+.roadmap-card[data-step="6"] { grid-area:stage6; }
+.roadmap-card {
+  position:relative; display:flex; flex-direction:column; gap:16px;
+  width:100%; min-width:0; min-height:250px; padding:24px;
+  background:var(--white); border:1px solid var(--line-input); border-radius:16px;
+  color:var(--ink); text-align:left; cursor:pointer;
+  transition:background var(--dur-base) var(--ease),border-color var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease);
+}
+.roadmap-card:hover { border-color:var(--blue); box-shadow:0 8px 24px rgba(48,102,206,.12); }
+.roadmap-card-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.roadmap-number { font-size:32px; font-weight:800; line-height:1; letter-spacing:-.04em; color:var(--blue); }
+.roadmap-status { font-size:12px; font-weight:600; color:var(--text-3); }
+.roadmap-title { display:block; font-size:clamp(21px,2.4vw,28px); font-weight:800; line-height:1.15; letter-spacing:-.025em; }
+.roadmap-description { display:block; font-size:14px; line-height:1.6; color:var(--text-3); }
+.roadmap-card-bottom { display:grid; gap:8px; margin-top:auto; width:100%; }
+.roadmap-count { font-size:13px; font-weight:600; color:var(--text-3); }
+.roadmap-progress { display:block; height:5px; width:100%; background:var(--line); border-radius:8px; overflow:hidden; }
+.roadmap-progress > span { display:block; height:100%; background:var(--blue); border-radius:inherit; transition:width 400ms var(--ease); }
+.roadmap-card.complete { background:var(--blue); border-color:var(--blue); color:var(--white); }
+.roadmap-card.complete .roadmap-number,.roadmap-card.complete .roadmap-status,.roadmap-card.complete .roadmap-description,.roadmap-card.complete .roadmap-count { color:var(--white); }
+.roadmap-card.complete .roadmap-progress { background:rgba(255,255,255,.25); }
+.roadmap-card.complete .roadmap-progress > span { background:var(--white); }
+.roadmap-card.current:not(.complete) { background:var(--blue-50); border-color:var(--blue); }
+.roadmap-card.current { box-shadow:0 0 0 2px var(--blue); }
+.roadmap-arrow { position:absolute; display:grid; place-items:center; color:var(--blue); font-size:32px; font-weight:400; line-height:1; pointer-events:none; }
+.roadmap-arrow-mobile { display:none; }
+.roadmap-card[data-step="1"] .roadmap-arrow,.roadmap-card[data-step="2"] .roadmap-arrow { width:var(--roadmap-gap-x); left:100%; top:50%; transform:translateY(-50%); }
+.roadmap-card[data-step="3"] .roadmap-arrow { height:var(--roadmap-gap-y); width:100%; top:100%; left:0; }
+.roadmap-card[data-step="4"] .roadmap-arrow,.roadmap-card[data-step="5"] .roadmap-arrow { width:var(--roadmap-gap-x); right:100%; top:50%; transform:translateY(-50%); }
+.roadmap-details { margin-top:64px; min-width:0; }
+.roadmap-stage-panel { padding:32px; border:1px solid var(--line); border-radius:16px; background:var(--white); scroll-margin-top:100px; }
+.roadmap-detail-header { padding-bottom:28px; border-bottom:1px solid var(--line); }
+.roadmap-detail-number { display:block; margin-bottom:12px; font-size:13px; font-weight:700; letter-spacing:.1em; color:var(--blue); }
+.roadmap-detail-header h2 { font-size:clamp(28px,4vw,40px); line-height:1.15; }
+.roadmap-detail-header p { margin:12px 0; color:var(--text-3); }
+.roadmap-detail-count { font-size:14px; font-weight:600; color:var(--blue); }
+.roadmap-details .task { scroll-margin-top:100px; }
+.roadmap-details .personal-stage { padding:64px 0 0; }
+.journey-progress-summary .bar { max-width:100%; }
+@media (min-width:769px) and (max-width:1000px) {
+  .journey-roadmap { --roadmap-gap-x:40px; --roadmap-gap-y:48px; }
+  .roadmap-card { padding:18px; }
+  .roadmap-title { font-size:22px; }
+}
+@media (max-width:768px) {
+  .journey-roadmap-layout { padding:32px 0; }
+  .journey-roadmap { --roadmap-gap-y:44px; grid-template-columns:minmax(0,1fr); grid-template-areas:"stage1" "stage2" "stage3" "stage4" "stage5" "stage6"; }
+  .roadmap-card { min-height:180px; padding:20px; }
+  .journey-roadmap .roadmap-card[data-step] .roadmap-arrow { width:100%; height:var(--roadmap-gap-y); top:100%; left:0; right:auto; transform:none; font-size:28px; }
+  .roadmap-arrow-desktop { display:none; }
+  .roadmap-arrow-mobile { display:inline; }
+  .roadmap-details { margin-top:40px; }
+  .roadmap-stage-panel { padding:20px; }
+  .roadmap-stage-panel .task-content { display:flex; flex-direction:column; padding:16px; }
+  .roadmap-title { font-size:24px; }
+}
