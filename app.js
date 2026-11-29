@@ -53,7 +53,8 @@ for(const k in X2)Object.assign(T[k],X2[k]);
    User-selected goals, county, and learning progress personalize My Timeline.
 */
 const pageFromDocument=document.body.dataset.page||'home';
-const S={page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
+const S={page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',
+communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
 const DEMO_PROFILE_KEY='imminent-demo-profile';
 if(location.hash.startsWith('#task-'))S.openTask=decodeURIComponent(location.hash.slice('#task-'.length));
 if(location.hash.startsWith('#stage-'))S.openStage=decodeURIComponent(location.hash.slice('#stage-'.length));
@@ -692,21 +693,29 @@ function lang(){
 }
 function fitems(){const q=S.q.trim().toLowerCase();const a=S.posts.filter(p=>(S.fl==='All'||p.l===S.fl)&&(S.ft==='All'||p.t===S.ft)&&(!q||(p.h+' '+p.b).toLowerCase().includes(q)));
 return a.length?a.map(p=>`<article class="fi"><div class="meta"><span class="tag">${e(p.t)}</span><span>${e(p.l)}</span>${p.createdAt?`<time datetime="${e(p.createdAt)}">${e(new Date(p.createdAt).toLocaleDateString())}</time>`:''}</div><h3>${e(p.h)}</h3><p style="margin:0 0 8px;color:var(--mut)">${e(p.b)}</p><div class="meta">By ${e(p.a)}</div></article>`).join(''):'<div class="empty-state"><b>No posts yet.</b><br>Start the first discussion, or adjust the filters.</div>'}
-function com(){
- const categories=[
-  {id:'culture',title:'Cultural organizations and community centers',detail:'Look for cultural associations, community centers, and welcoming groups.',query:'cultural community center'},
-  {id:'faith',title:'Faith and spiritual communities',detail:'Search for places of worship and community gatherings.',query:'church temple mosque spiritual community'},
-  {id:'market',title:'Markets and grocery stores',detail:'Find grocery stores, markets, and familiar ingredients nearby.',query:'grocery market'},
-  {id:'restaurant',title:'Restaurants and cafés',detail:'Explore local restaurants, cafés, and places to meet.',query:'restaurant cafe'},
-  {id:'event',title:'Festivals and public events',detail:'Find public gatherings and confirm dates with each organizer.',query:'cultural festival community events'}
- ];
- const chosen=categories.filter(category=>S.communityCategory==='all'||category.id===S.communityCategory);
- const language=S.communityLanguage==='All languages'?'':S.communityLanguage;
- return `<header class="page-title"><h1>Communities</h1><p class="lead">Discover cultural places and local gatherings. Imminent does not host or verify listings; searches open external map or event results.</p><button class="btn o" data-a="nav" data-v="circle">Go to Community Circle</button></header>
- <section class="community-search" aria-labelledby="community-search-title"><h2 id="community-search-title">Set your search area</h2><form data-f="cloc" class="row"><div><label for="community-culture">Culture or community</label><select class="inp" id="community-culture" name="cult">${CULT.map(value=>`<option ${value===S.cult?'selected':''}>${e(value)}</option>`).join('')}</select></div><div><label for="community-location">City, county, or ZIP code</label><input class="inp" id="community-location" name="county" maxlength="80" value="${e(S.county)}" placeholder="e.g. King County, Washington"></div><div><label for="community-language">Language to include (optional)</label><select class="inp" id="community-language" name="language">${JOURNEY_LANGUAGES.map(value=>`<option ${value===S.communityLanguage?'selected':''}>${e(value)}</option>`).join('')}</select></div><div><label for="community-category">Place or event type</label><select class="inp" id="community-category" name="category"><option value="all" ${S.communityCategory==='all'?'selected':''}>All categories</option>${categories.map(category=>`<option value="${category.id}" ${S.communityCategory===category.id?'selected':''}>${e(category.title)}</option>`).join('')}</select></div><button class="btn">Update places</button></form><p class="sm community-note">A county or city is enough. Results are external and unverified; confirm the address, hours, cost, language access, and event details with the organizer.</p></section>
- <div class="community-section-head"><div><div class="eb">Explore nearby</div><h2>Places to start looking</h2></div><span class="sm">${chosen.length} search ${chosen.length===1?'category':'categories'}</span></div>
- <div class="community-list">${chosen.map(category=>{const terms=[S.cult,category.query,language,S.county.trim()].filter(Boolean).join(' '),url=category.id==='event'?'https://www.google.com/search?q='+encodeURIComponent(terms):map(terms);return `<article class="community-result"><div><span class="tag gr">${category.id==='event'?'Events':'Places'}</span><h3>${e(category.title)}</h3><p>${e(category.detail)} Search terms include ${e(S.cult)}${language?', '+e(language):''}${S.county?', near '+e(S.county):''}.</p></div>${ext(url,category.id==='event'?'Search events':'Search maps','o')}</article>`}).join('')}</div>
- <p class="sm" style="margin-top:1rem">For community conversations, questions, and language-learning discussions, visit <button class="btn o s" data-a="nav" data-v="circle">Community Circle</button>.</p>`;
+
+/* Community discovery integration */
+const community =
+    window.createImminentCommunity &&
+    window.ImminentCommunityData
+        ? window.createImminentCommunity({
+            S,
+            e,
+            CULT,
+            JOURNEY_LANGUAGES,
+            render
+        })
+        : null;
+
+function com() {
+    return community
+        ? community.render()
+        : `
+            <section class="notice">
+                <h2>Community discovery unavailable</h2>
+                <p>Check that the community scripts are loaded.</p>
+            </section>
+        `;
 }
 /* Community Circle posts are user-created and stored in this browser's IndexedDB. */
 function circle(){return `<header class="page-title"><h1>Community Circle</h1><p class="lead">Start a conversation about everyday life, language learning, housing, and new beginnings.</p></header>
@@ -782,6 +791,13 @@ document.addEventListener('keydown',ev=>{
 let rec,chunks=[];
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el||el.tagName==='SELECT'||el.tagName==='INPUT'&&el.type!=='checkbox')return;const a=el.dataset.a,v=el.dataset.v;
 if(a==='menu'){if(S.menuOpen){closeMenu(true)}else{S.menuOpen=true;render();requestAnimationFrame(()=>document.querySelector('#main-nav .nav-primary .nav-link')?.focus())}}else if(a==='nav'){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>go(v,el.dataset.sub),140)}else go(v,el.dataset.sub)}else if(a==='sub'){go(v==='pron'?'pron':'lang')}else if(a==='footerLang'){S.lang=v;try{localStorage.setItem('imminent-lang',v)}catch(err){}save();render();requestAnimationFrame(()=>document.querySelector('.nav-language-option.on')?.focus())}else if(a==='toggleMore'){S.moreOpen=!S.moreOpen;render()}
+else if (a === 'communityTab') {
+    community?.selectTab(v);
+}
+
+else if (a === 'communityReset') {
+    community?.reset();
+}
 else if (a === 'toggleStage') {
 
     S.openStage = el.dataset.stageid || v;
@@ -818,7 +834,10 @@ document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='q')
 const PII=/\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w+|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|passport|alien registration|receipt number|case number/i;
 document.addEventListener('submit',async ev=>{const f=ev.target.dataset.f;if(!f)return;ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
 if(f==='personalize'){S.goal=Object.prototype.hasOwnProperty.call(GOALS,d.goal)?d.goal:'settle';S.lv=LV.includes(d.lv)?d.lv:'A1';S.done.level=true;S.county=(d.county||'').trim().slice(0,80);save();toast('Your timeline has been updated.')}
- else if(f==='county'){S.county=(d.county||'').trim().slice(0,80);save();toast(S.county?'Area set to '+S.county:'Area cleared.')}
+else if(f==='county'){S.county=(d.county||'').trim().slice(0,80);save();toast(S.county?'Area set to '+S.county:'Area cleared.')}
+else if (f === 'communityFilters') {
+    community?.applyFilters(d);
+}
 else if(f==='cloc'){S.county=(d.county||'').trim().slice(0,80);S.cult=CULT.includes(d.cult)?d.cult:S.cult;S.communityLanguage=JOURNEY_LANGUAGES.includes(d.language)?d.language:'All languages';S.communityCategory=['all','culture','faith','market','restaurant','event'].includes(d.category)?d.category:'all';S.done.community=true;save();toast('Place searches updated.')}
 else if(f==='acct'){const n=(d.name||'').trim();if(n.length<2||PII.test(n)){return toast('Please enter a nickname (2+ characters, no personal identifiers).')}S.demoProfile=true;S.name=n.slice(0,30);S.pref=LANGS.includes(d.pref)?d.pref:'English';S.county=(d.county||'').trim().slice(0,80);S.lv=LV.includes(d.lv)?d.lv:'A1';S.done.level=true;save();saveSessionProfile();toast('Demo profile saved in this browser on this device.')}
 else if(f==='post'){const h=(d.h||'').trim(),b=(d.b||'').trim();if(h.length<5||b.length<10){S.err='Please add a title (5+ characters) and a post (10+ characters).';return render()}
