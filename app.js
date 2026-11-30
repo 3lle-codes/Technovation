@@ -53,7 +53,9 @@ for(const k in X2)Object.assign(T[k],X2[k]);
    User-selected goals, county, and learning progress personalize My Timeline.
 */
 const pageFromDocument=document.body.dataset.page||'home';
-const S={page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
+const S={page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',
+communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
+let closeActiveRoutePreview=null;
 const DEMO_PROFILE_KEY='imminent-demo-profile';
 if(location.hash.startsWith('#task-'))S.openTask=decodeURIComponent(location.hash.slice('#task-'.length));
 if(location.hash.startsWith('#stage-'))S.openStage=decodeURIComponent(location.hash.slice('#stage-'.length));
@@ -259,12 +261,157 @@ function journeyLanguageNote(){const copy={es:'Esta guía del recorrido está ac
 function personalTasksView(){return S.customTasks.map(task=>journeyTaskCard(task)).join('')}
 function journey(){
   const progress=journeyProgress(),next=nextJourneyTask(),active=activeTasks(),currentStage=next?stageForTask(next.id).id:null;
-  const openStage=S.openStage||(currentStage||JOURNEY[0].id);
+  const requestedStage =
+    S.openStage ||
+    (S.openTask ? stageForTask(S.openTask).id : null) ||
+    currentStage;
+
+  const openStage = JOURNEY.some(
+      stage => stage.id === requestedStage
+  )
+      ? requestedStage
+      : JOURNEY[0].id;
   return `${journeyLanguageNote()}<header class="journey-title"><div><h1>My Journey</h1><p class="lead">Six stages, in order. Open a task to see what to do and where to get help. Skip what does not apply to you.</p></div><div class="journey-progress-summary"><strong>${progress.completed} of ${progress.total} tasks done</strong><div class="bar" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${progress.percent}%"></i></div><span>Skipped tasks are not counted</span></div></header>
 ${next?`<section class="next-up"><p>Next up</p><h2>${e(next.title)}</h2><p>${e(next.what)}</p><span>Estimated ${e(next.time)}</span><div class="journey-actions"><button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Open this task</button><button class="btn o" data-a="scrollTo" data-target="resource-finder">Find local support</button></div></section>`:''}
 <section class="storage-notice notice">${S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. If you reload this page, your progress will be cleared. Create a demo profile to keep it on this device.'} <button class="text-action" data-a="nav" data-v="acc">${S.demoProfile?'Details':'Create demo profile'}</button></section>
-<div class="journey-layout"><nav class="stage-rail" aria-label="Journey stages">${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),isCurrent=stage.id===openStage;return `<button class="rail-stage ${isCurrent?'current':''}" data-a="toggleStage" data-stageid="${e(stage.id)}" aria-current="${isCurrent?'true':'false'}"><span class="rail-node ${stats.completed===stats.total?'complete':''}" aria-hidden="true"></span><span>${e(stage.title)}</span><small>${stats.completed}/${stats.total}</small></button>`}).join('')}</nav><div class="path-column">${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),isCurrent=stage.id===openStage,isComplete=stats.total>0&&stats.completed===stats.total;return `<section class="journey-stage ${isCurrent?'open':''}" id="stage-${e(stage.id)}" aria-labelledby="stage-title-${e(stage.id)}"><button class="stage-header" data-a="toggleStage" data-stageid="${e(stage.id)}" aria-expanded="${isCurrent}" aria-controls="stage-panel-${e(stage.id)}"><span class="stage-node ${isComplete?'complete':''}" aria-hidden="true">${isComplete?'✓':''}</span><span class="stage-heading-copy"><h2 id="stage-title-${e(stage.id)}">${e(stage.title)}</h2><p>${e(stage.summary)}</p></span><span class="stage-count">${stats.completed} of ${stats.total} tasks</span><span class="stage-chevron" aria-hidden="true">⌄</span></button><div class="stage-tasks" id="stage-panel-${e(stage.id)}" ${isCurrent?'':'hidden'}>${stage.tasks.map(task=>journeyTaskCard(task)).join('')}</div></section>`}).join('')}
-<section class="personal-stage"><h2>My personal tasks</h2><p>Add steps that matter to your own situation. Personal tasks are private to this browser.</p>${personalTasksView()||'<p class="empty-state">No personal tasks yet. Add one when you are ready.</p>'}<form data-f="personalTask"><label for="new-task-title">Your task</label><input class="inp" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"><label for="new-task-notes">A short note (optional)</label><textarea class="inp" id="new-task-notes" name="notes" maxlength="240" placeholder="What would help you get started?"></textarea><button class="btn" type="submit">Add personal task</button></form></section></div></div>
+
+<div class="journey-roadmap-layout">
+
+    <nav class="journey-roadmap" aria-label="Journey stages">
+
+        ${JOURNEY.map((stage, index) => {
+
+            const stats = stageProgress(stage);
+
+            const isCurrent = stage.id === openStage;
+
+            const isComplete =
+                stats.total > 0 &&
+                stats.completed === stats.total;
+
+            const isInProgress =
+                stats.completed > 0 ||
+                stage.tasks.some(
+                    task => taskState(task).status === 'in-progress'
+                );
+
+            const status =
+                stats.total === 0 ? 'All tasks skipped' :
+                isComplete ? 'Completed' :
+                isInProgress ? 'In progress' :
+                'Not started';
+
+            return `
+                <button
+                    type="button"
+                    class="roadmap-card
+                        ${isComplete ? 'complete' : ''}
+                        ${isCurrent ? 'current' : ''}"
+                    data-step="${index + 1}"
+                    data-a="toggleStage"
+                    data-stageid="${e(stage.id)}"
+                    data-v="${e(stage.id)}"
+                    aria-expanded="${isCurrent}"
+                    aria-controls="stage-${e(stage.id)}"
+                >
+
+                    <span class="roadmap-card-top">
+
+                        <span class="roadmap-number">
+                            ${String(index + 1).padStart(2, '0')}
+                        </span>
+
+                        <span class="roadmap-status">
+                            ${isComplete ? '✓ ' : ''}${status}
+                        </span>
+
+                    </span>
+
+                    <span class="roadmap-title">
+                        ${e(stage.title)}
+                    </span>
+
+                    <span class="roadmap-description">
+                        ${e(stage.summary)}
+                    </span>
+
+                    <span class="roadmap-card-bottom">
+
+                        <span class="roadmap-progress">
+                            <span style="width:${stats.percent}%"></span>
+                        </span>
+
+                        <span class="roadmap-count">
+                            ${stats.completed} of ${stats.total} tasks
+                        </span>
+
+                    </span>
+
+                    ${index < JOURNEY.length - 1 ? `
+                        <span class="roadmap-arrow" aria-hidden="true">
+                            <span class="roadmap-arrow-desktop">
+                                ${index < 2 ? '→' : index === 2 ? '↓' : '←'}
+                            </span>
+                            <span class="roadmap-arrow-mobile">↓</span>
+                        </span>
+                    ` : ''}
+
+                </button>
+            `;
+
+        }).join('')}
+
+    </nav>
+
+    <div class="roadmap-details">
+
+        ${JOURNEY.map((stage, index) => {
+
+            const stats = stageProgress(stage);
+            const isCurrent = stage.id === openStage;
+
+            return `
+                <section
+                    class="roadmap-stage-panel"
+                    id="stage-${e(stage.id)}"
+                    aria-labelledby="stage-title-${e(stage.id)}"
+                    ${isCurrent ? '' : 'hidden'}
+                >
+
+                    <header class="roadmap-detail-header">
+
+                        <span class="roadmap-detail-number">
+                            STAGE ${String(index + 1).padStart(2, '0')}
+                        </span>
+
+                        <h2 id="stage-title-${e(stage.id)}">
+                            ${e(stage.title)}
+                        </h2>
+
+                        <p>${e(stage.summary)}</p>
+
+                        <span class="roadmap-detail-count">
+                            ${stats.completed} of ${stats.total} tasks completed
+                        </span>
+
+                    </header>
+
+                    <div
+                        class="stage-tasks"
+                        id="stage-panel-${e(stage.id)}"
+                    >
+                        ${stage.tasks.map(
+                            task => journeyTaskCard(task)
+                        ).join('')}
+                    </div>
+
+                </section>
+            `;
+
+        }).join('')}
+<section class="personal-stage">
+    <h2>My personal tasks</h2>
+<p>Add steps that matter to your own situation. Personal tasks are private to this browser.</p>${personalTasksView()||'<p class="empty-state">No personal tasks yet. Add one when you are ready.</p>'}<form data-f="personalTask"><label for="new-task-title">Your task</label><input class="inp" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"><label for="new-task-notes">A short note (optional)</label><textarea class="inp" id="new-task-notes" name="notes" maxlength="240" placeholder="What would help you get started?"></textarea><button class="btn" type="submit">Add personal task</button></form></section></div></div>
 ${resourceFinder()}</div>`;
 }
 function timeline(){
@@ -292,13 +439,123 @@ function home(){
  const firstResources=RES.filter(resource=>resource.s==='legal').slice(0,4);
  const hardTasks=JOURNEY.flatMap(item=>item.tasks).filter(task=>task.obstacle&&task.resources?.some(id=>JOURNEY_RESOURCES[id])).slice(0,5);
  const languageLessonCount=Object.keys(LS).length;
- return `<section class="home-hero" aria-labelledby="home-title"><div class="hero-glow" aria-hidden="true"></div><svg class="hero-contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="white" stroke-width="1"><path d="M-80 120C180 20 340 240 580 120S980 15 1190 120s310 180 520 45"/><path d="M-80 175C180 75 340 295 580 175s400-105 610 0 310 180 520 45"/><path d="M-80 230C180 130 340 350 580 230s400-105 610 0 310 180 520 45"/><path d="M-80 285C180 185 340 405 580 285s400-105 610 0 310 180 520 45"/><path d="M-80 340C180 240 340 460 580 340s400-105 610 0 310 180 520 45"/><path d="M-80 395C180 295 340 515 580 395s400-105 610 0 310 180 520 45"/><path d="M-80 450C180 350 340 570 580 450s400-105 610 0 310 180 520 45"/></g></svg><div class="container hero-layout"><div class="hero-heading"><h1 id="home-title" class="home-display"><span class="line-mask"><span>${progress.completed?'Continue where you left off.':'Know your next step in the United States.'}</span></span></h1></div><div class="hero-intro"><div class="hero-copy"><p class="lead">Imminent breaks settling in into clear tasks. Each task links to trusted resources, English practice for that situation, and communities near you.</p><p class="hero-privacy">Educational prototype. Progress is saved in this browser only if you create a demo profile.</p></div><div class="hero-actions">${progress.completed?'<button class="btn" data-a="nav" data-v="journey">Continue your journey <span aria-hidden="true">→</span></button>':'<button class="btn" data-a="nav" data-v="journey">Start your journey <span aria-hidden="true">→</span></button>'}<button class="text-action" data-a="nav" data-v="imm">Find legal help <span aria-hidden="true">→</span></button></div></div><div class="hero-route" aria-label="Journey route" style="--stage-count:${JOURNEY.length};--route-progress:${routeProgress}"><div class="route-track" aria-hidden="true"><span class="route-track-fill"></span></div>${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),isCurrent=stage.id===currentStage.id,isComplete=stats.total>0&&stats.completed===stats.total,stageNext=stage.tasks.find(task=>taskState(task).status!=='completed'&&taskState(task).status!=='skipped');return `<button class="route-stop ${isCurrent?'current':''} ${isComplete?'complete':''} home-reveal" data-a="stageNav" data-stageid="${e(stage.id)}" style="--route-index:${index}" aria-label="${e(stage.title)} — ${stats.completed} of ${stats.total} tasks"><span class="route-flag-slot">${isCurrent?`<span class="route-here">${progress.completed?'You are here':'Start here'}</span>`:''}</span><span class="route-numeral">${String(index+1).padStart(2,'0')}</span><span class="route-node-slot"><span class="route-node" aria-hidden="true"><span class="route-node-core"></span></span></span><span class="route-label"><strong>${e(stage.title)}</strong><small>${stats.completed} of ${stats.total} tasks</small>${isCurrent&&stageNext?`<span class="route-next">Next: ${e(stageNext.title)}</span><span class="route-continue">Continue <i aria-hidden="true">→</i></span>`:''}</span></button>`}).join('')}</div><a class="hero-chevron" href="#stage-index" aria-label="Scroll to all journey stages"><span></span></a></div></section>
+ return `<section class="home-hero" aria-labelledby="home-title"><div class="hero-glow" aria-hidden="true"></div><svg class="hero-contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="white" stroke-width="1"><path d="M-80 120C180 20 340 240 580 120S980 15 1190 120s310 180 520 45"/><path d="M-80 175C180 75 340 295 580 175s400-105 610 0 310 180 520 45"/><path d="M-80 230C180 130 340 350 580 230s400-105 610 0 310 180 520 45"/><path d="M-80 285C180 185 340 405 580 285s400-105 610 0 310 180 520 45"/><path d="M-80 340C180 240 340 460 580 340s400-105 610 0 310 180 520 45"/><path d="M-80 395C180 295 340 515 580 395s400-105 610 0 310 180 520 45"/><path d="M-80 450C180 350 340 570 580 450s400-105 610 0 310 180 520 45"/></g></svg><div class="container hero-layout"><div class="hero-heading"><h1 id="home-title" class="home-display"><span class="line-mask"><span>${progress.completed?'Continue where you left off.':'Know your next step in the United States.'}</span></span></h1></div><div class="hero-intro"><div class="hero-copy"><p class="lead">Imminent breaks settling in into clear tasks. Each task links to trusted resources, English practice for that situation, and communities near you.</p><p class="hero-privacy">Educational prototype. Progress is saved in this browser only if you create a demo profile.</p></div><div class="hero-actions">${progress.completed?'<button class="btn" data-a="nav" data-v="journey">Continue your journey <span aria-hidden="true">→</span></button>':'<button class="btn" data-a="nav" data-v="journey">Start your journey <span aria-hidden="true">→</span></button>'}<button class="text-action" data-a="nav" data-v="imm">Find legal help <span aria-hidden="true">→</span></button></div></div><div class="hero-route" aria-label="Journey route" style="--stage-count:${JOURNEY.length};--route-progress:${routeProgress}"><div class="route-track" aria-hidden="true"><span class="route-track-fill"></span></div>${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),isCurrent=stage.id===currentStage.id,isComplete=stats.total>0&&stats.completed===stats.total,stageNext=stage.tasks.find(task=>taskState(task).status!=='completed'&&taskState(task).status!=='skipped');return `<button class="route-stop ${isCurrent?'current':''} ${isComplete?'complete':''} home-reveal" data-a="stageNav" data-stageid="${e(stage.id)}" style="--route-index:${index}" aria-label="${e(stage.title)} — ${stats.completed} of ${stats.total} tasks"><span class="route-flag-slot">${isCurrent?`<span class="route-here">${progress.completed?'You are here':'Start here'}</span>`:''}</span><span class="route-numeral">${String(index+1).padStart(2,'0')}</span><span class="route-node-slot"><span class="route-node" aria-hidden="true"><span class="route-node-core"></span></span></span><span class="route-label"><strong>${e(stage.title)}</strong><small>${stats.completed} of ${stats.total} tasks</small>${isCurrent&&stageNext?`<span class="route-next">Next: ${e(stageNext.title)}</span><span class="route-continue">Continue <i aria-hidden="true">→</i></span>`:''}</span></button>`}).join('')}<div class="route-preview" role="tooltip" aria-hidden="true"><div class="route-preview-content"></div></div></div><a class="hero-chevron" href="#stage-index" aria-label="Scroll to all journey stages"><span></span></a></div></section>
  <section class="stage-index" id="stage-index"><div class="container"><div class="stage-index-head"><h2>Every task has a way forward</h2></div><div class="stage-rows">${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),tasks=stage.tasks.slice(0,3);return `<article class="stage-index-item home-reveal" style="--reveal-index:${index}"><div class="stage-index-row" data-a="stageNav" data-stageid="${e(stage.id)}" data-stage-row aria-expanded="false"><span class="stage-index-num">${String(index+1).padStart(2,'0')}</span><span class="stage-index-name">${e(stage.title)}</span><span class="stage-index-count">${stats.completed}/${stats.total} tasks</span><button class="stage-index-arrow" data-a="stageNav" data-stageid="${e(stage.id)}" aria-label="Go to ${e(stage.title)}">→</button></div><div class="stage-index-details"><div class="stage-index-details-inner"><p>${e(stage.summary)}</p><div class="stage-index-tasks">${tasks.map(task=>`<button class="stage-task-link" data-a="openTask" data-taskid="${e(task.id)}"><i class="${taskState(task).status==='completed'?'done':''}"></i><span>${e(task.title)}</span><small>${e(task.time)}</small></button>`).join('')}</div><div class="stage-progress-dots" aria-label="${stats.completed} of ${stats.total} tasks complete">${stage.tasks.map(task=>`<i class="${taskState(task).status==='completed'?'done':''}"></i>`).join('')}</div></div></div></article>`}).join('')}</div></div></section>
  ${hardTasks.length?`<section class="hard-band"><div class="container"><h2>When a task gets hard</h2><div class="hard-layout"><div class="hard-task-list">${hardTasks.map((task,index)=>`<button class="hard-task ${index===0?'selected':''}" data-hard-task="${index}" aria-pressed="${index===0}">${e(task.title)}</button>`).join('')}</div><div class="hard-links">${hardTasks.map((task,index)=>`<div class="hard-resource-panel ${index===0?'selected':''}" data-hard-panel="${index}" aria-hidden="${index!==0}" ${index?'inert':''}><p>${e(task.obstacle.title)}</p>${task.resources.filter(id=>JOURNEY_RESOURCES[id]).slice(0,5).map(id=>`<a class="hard-row" href="${e(JOURNEY_RESOURCES[id].url)}" target="_blank" rel="noopener noreferrer"><small>Support</small><span>${e(JOURNEY_RESOURCES[id].name)}</span></a>`).join('')}</div>`).join('')}</div></div></div></section>`:''}
  <section class="support-bands"><div class="container"><article class="support-band immigration-band"><div><h2>Immigration Support</h2><button class="text-action" data-a="nav" data-v="imm">Go to Immigration Support <span aria-hidden="true">→</span></button></div><div>${firstResources.map(resource=>`<a class="support-resource" href="${e(resource.u)}" target="_blank" rel="noopener noreferrer"><span>${e(resource.t)}</span><small>${e(resource.org)}</small><i aria-hidden="true">→</i></a>`).join('')}</div></article>
  <article class="support-band language-band"><div><h2>Language Learning</h2><button class="text-action" data-a="nav" data-v="lang">Go to Language Learning <span aria-hidden="true">→</span></button></div><div><div class="level-staircase" role="group" aria-label="English level">${LV.map((level,index)=>`<button data-a="lv" data-v="${level}" data-level="${level}" class="${S.demoProfile&&S.lv===level?'selected':''}" style="--level-height:${72+index*32}px;--level-index:${index}" aria-label="${level}${S.demoProfile&&S.lv===level?', your level':''}" aria-pressed="${S.demoProfile&&S.lv===level}"><span>${level}</span><small>${languageLessonCount} lessons</small>${S.demoProfile&&S.lv===level?'<i class="level-you">You</i>':''}</button>`).join('')}</div><button class="plain-link" data-a="nav" data-v="lang">Choose a lesson <span aria-hidden="true">→</span></button></div></article>
  <article class="support-band communities-band"><div><h2>Communities</h2><button class="text-action" data-a="nav" data-v="com">Go to Communities <span aria-hidden="true">→</span></button></div><div><form class="home-location" data-f="cloc"><label class="visually-hidden" for="home-location">City, county, or ZIP code</label><div class="giant-search"><input id="home-location" name="county" value="${e(S.county)}" placeholder="City, county, or ZIP"><input type="hidden" name="cult" value="${e(S.cult)}"><input type="hidden" name="language" value="${e(S.communityLanguage)}"><input type="hidden" name="category" value="${e(S.communityCategory)}"><button class="round-arrow" type="submit" aria-label="Search communities">→</button></div></form></div></article></div></section>
  <section class="ice-band"><div class="container"><div><h2>What to do if immigration agents contact you</h2><p>The ICE information page brings together official agency information and independent rights and legal-help resources.</p></div><button class="ice-button" data-a="nav" data-v="ice">Read ICE information</button></div></section>`;
+}
+function setupRoutePreview(hero){
+ const route=hero.querySelector('.hero-route');
+ const preview=route?.querySelector('.route-preview');
+ const content=preview?.querySelector('.route-preview-content');
+ if(!route||!preview||!content)return;
+ const stops=[...route.querySelectorAll('.route-stop')];
+ const positions=new Map();
+ let routeWidth=0,heroRouteTop=0,heroHeight=0,previewStop=null,openTimer=0,closeTimer=0,contentFrame=0;
+ const cacheRects=()=>{
+  const routeRect=route.getBoundingClientRect(),heroRect=hero.getBoundingClientRect();
+  routeWidth=route.clientWidth;
+  heroRouteTop=routeRect.top-heroRect.top;
+  heroHeight=hero.clientHeight;
+  const numeralRow=stops[0]?.querySelector('.route-numeral')?.getBoundingClientRect();
+  if(numeralRow)preview.style.setProperty('--preview-bottom',`${route.clientHeight-(numeralRow.top-routeRect.top)+14}px`);
+  positions.clear();
+  stops.forEach(stop=>{
+   const node=stop.querySelector('.route-node-slot')?.getBoundingClientRect();
+   const stopRect=stop.getBoundingClientRect();
+   if(node)positions.set(stop,{
+    nodeCenter:node.left+node.width/2-routeRect.left,
+    stopTop:stopRect.top-routeRect.top,
+    stopBottom:stopRect.bottom-routeRect.top
+   });
+  });
+  preview.style.setProperty('--preview-y',`${Math.max(0,106-heroRouteTop)}px`);
+ };
+ cacheRects();
+ if(typeof ResizeObserver==='function'){
+  const resizeObserver=new ResizeObserver(cacheRects);
+  resizeObserver.observe(hero);
+  const heroLayout=hero.querySelector('.hero-layout');
+  if(heroLayout)resizeObserver.observe(heroLayout);
+  resizeObserver.observe(route);
+  stops.forEach(stop=>resizeObserver.observe(stop));
+ }
+ document.fonts?.ready.then(cacheRects);
+ document.fonts?.addEventListener('loadingdone',cacheRects);
+ const positionPreview=stop=>{
+  const position=positions.get(stop);
+  if(!position)return;
+  const maxLeft=Math.max(0,routeWidth-264);
+  const left=Math.max(0,Math.min(maxLeft,position.nodeCenter-28));
+  preview.style.setProperty('--preview-x',`${left}px`);
+  preview.style.setProperty('--preview-notch',`${position.nodeCenter-left}px`);
+  if(matchMedia('(max-width:1023px)').matches){
+   const belowTop=position.stopBottom+8;
+   preview.style.top=`${belowTop+124<=heroHeight?belowTop:Math.max(0,position.stopTop-132)}px`;
+   preview.style.bottom='auto';
+  }else{
+   preview.style.removeProperty('top');
+   preview.style.removeProperty('bottom');
+  }
+ };
+ const renderContent=stop=>{
+  const stage=JOURNEY[stops.indexOf(stop)];
+  if(!stage)return;
+  const html=`<span class="route-preview-copy">${e(stage.summary)}</span><span class="route-preview-dots" aria-hidden="true">${stage.tasks.map(task=>`<i class="${taskState(task).status==='completed'?'done':''}"></i>`).join('')}</span>`;
+  if(preview.classList.contains('is-visible')&&previewStop!==stop){
+   content.classList.add('is-changing');
+   cancelAnimationFrame(contentFrame);
+   contentFrame=requestAnimationFrame(()=>{
+    content.innerHTML=html;
+    contentFrame=requestAnimationFrame(()=>content.classList.remove('is-changing'));
+   });
+  }else content.innerHTML=html;
+ };
+ const hidePreview=()=>{
+  preview.classList.remove('is-visible','is-moving');
+  preview.setAttribute('aria-hidden','true');
+  preview.removeAttribute('data-stage-id');
+  previewStop=null;
+ };
+ const closePreview=(immediate=false)=>{
+  clearTimeout(openTimer);
+  clearTimeout(closeTimer);
+  if(immediate){hidePreview();return}
+  closeTimer=window.setTimeout(hidePreview,140);
+ };
+ closeActiveRoutePreview=()=>closePreview(true);
+ const openPreview=(stop,immediate=false)=>{
+  clearTimeout(closeTimer);
+  const open=()=>{
+   if(!positions.has(stop))return;
+   const moving=preview.classList.contains('is-visible')&&previewStop!==stop;
+   if(previewStop!==stop)renderContent(stop);
+   positionPreview(stop);
+   previewStop=stop;
+   preview.dataset.stageId=stop.dataset.stageid||'';
+   preview.classList.toggle('is-moving',moving);
+   preview.classList.add('is-visible');
+   preview.setAttribute('aria-hidden','false');
+  };
+  clearTimeout(openTimer);
+  if(immediate)open();else openTimer=window.setTimeout(open,70);
+ };
+ stops.forEach(stop=>{
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+   stop.addEventListener('pointerenter',()=>openPreview(stop));
+   stop.addEventListener('pointerleave',()=>closePreview());
+  }
+  stop.addEventListener('focus',()=>openPreview(stop,true));
+  stop.addEventListener('blur',event=>{
+   if(!event.relatedTarget?.closest('.route-stop'))closePreview(true);
+  });
+  stop.addEventListener('route-preview:open-touch',()=>openPreview(stop,true));
+ });
+ preview.addEventListener('pointerenter',()=>clearTimeout(closeTimer));
+ preview.addEventListener('pointerleave',()=>closePreview());
 }
 function setupHomeEnhancements(){
  const hero=document.querySelector('.home-hero');
@@ -308,6 +565,7 @@ function setupHomeEnhancements(){
  const revealItems=[...document.querySelectorAll('.home-reveal,.language-band,.ice-band')];
  const hardButtons=[...document.querySelectorAll('[data-hard-task]')];
  let activeHard=0,hardTimer=0,scrollFrame=0,pointerFrame=0;
+ setupRoutePreview(hero);
  if(reduced||typeof IntersectionObserver!=='function')return;
  const headline=hero.querySelector('h1');
  const prepareHeadline=()=>{
@@ -403,59 +661,6 @@ function setupHomeEnhancements(){
  };
  window.addEventListener('scroll',onScroll,{passive:true});
  onScroll();
- const preview=document.createElement('div');
- preview.className='route-preview';
- preview.setAttribute('role','tooltip');
- preview.setAttribute('aria-hidden','true');
- document.body.append(preview);
- let previewStop=null,previewOpenTimer=0,previewCloseTimer=0;
- const positionPreview=stop=>{
-  const node=stop.querySelector('.route-node-slot');
-  const nodeRect=node.getBoundingClientRect();
-  const width=264;
-  let left=nodeRect.left+nodeRect.width/2-width/2;
-  left=Math.max(16,Math.min(innerWidth-width-16,left));
-  const top=nodeRect.top-12-132;
-  preview.style.left=`${left}px`;
-  preview.style.top=`${Math.max(88,top)}px`;
- };
- const closePreview=()=>{
-  clearTimeout(previewOpenTimer);
-  previewCloseTimer=window.setTimeout(()=>{
-   preview.classList.remove('is-visible');
-   preview.setAttribute('aria-hidden','true');
-   previewStop=null;
-  },120);
- };
- const openPreview=(stop,immediate=false)=>{
-  clearTimeout(previewCloseTimer);
-  const open=()=>{
-   if(previewStop&&previewStop!==stop)preview.classList.remove('is-visible');
-   previewStop=stop;
-   const stops=[...document.querySelectorAll('.route-stop')];
-   const stage=stops.indexOf(stop);
-   const item=JOURNEY[stage];
-   if(!item)return;
-   const task=item.tasks.find(entry=>taskState(entry).status!=='completed'&&taskState(entry).status!=='skipped');
-   preview.innerHTML=`<span class="route-preview-copy">${e(item.summary)}</span><span class="route-preview-dots">${item.tasks.map(entry=>`<i class="${taskState(entry).status==='completed'?'done':''}"></i>`).join('')}</span>${task?`<span class="route-preview-next">${e(task.title)}</span>`:''}`;
-   positionPreview(stop);
-   preview.classList.add('is-visible');
-   preview.setAttribute('aria-hidden','false');
-  };
-  clearTimeout(previewOpenTimer);
-  if(immediate)open();else previewOpenTimer=window.setTimeout(open,70);
- };
- document.querySelectorAll('.route-stop').forEach(stop=>{
-  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
-   stop.addEventListener('pointerenter',()=>openPreview(stop));
-   stop.addEventListener('pointerleave',closePreview);
-  }
-  stop.addEventListener('pointerenter',()=>previewStop=stop,{passive:true});
-  stop.addEventListener('focus',()=>openPreview(stop,true));
-  stop.addEventListener('blur',closePreview);
- });
- preview.addEventListener('pointerenter',()=>clearTimeout(previewCloseTimer));
- preview.addEventListener('pointerleave',closePreview);
  document.addEventListener('click',event=>{
   if(event.target.closest('.stage-index-item'))return;
   document.querySelectorAll('.stage-index-item.is-expanded').forEach(item=>{
@@ -591,7 +796,10 @@ function pageFooter(){
  const storage=S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. If you reload this page, your progress will be cleared. Create a demo profile to keep it on this device.';
  return `<footer class="site-footer"><div><h2>Main</h2><button data-a="nav" data-v="home">Home</button><button data-a="nav" data-v="journey">My Journey</button><button data-a="nav" data-v="timeline">My Timeline</button></div><div><h2>Quick help</h2><button data-a="nav" data-v="imm">Immigration Support</button><button data-a="nav" data-v="ice">ICE information</button><button data-a="nav" data-v="com">Communities</button></div><div><h2>Account</h2><button data-a="nav" data-v="acc">${S.name?'Profile':'Log In'}</button><button data-a="nav" data-v="timeline">Personalize timeline</button></div><div><h2>Information</h2><button data-a="nav" data-v="lang">Language Learning</button><button data-a="nav" data-v="circle">Community Circle</button><div class="footer-languages"><button data-a="footerLang" data-v="en" lang="en">English</button><button data-a="footerLang" data-v="es" lang="es">Español</button><button data-a="footerLang" data-v="ko" lang="ko">한국어</button><button data-a="footerLang" data-v="zh" lang="zh-Hans">中文</button></div></div><p class="prototype-line">Imminent is an educational prototype, not immigration or legal advice. ${storage}</p></footer>`;
 }
+let initialHashScroll=true;
 function render(){
+ closeActiveRoutePreview?.();
+ closeActiveRoutePreview=null;
  const V={home,timeline,journey,imm,ice,lang,com,circle,acc};
  const primaryNav=['home','journey','imm','lang','com'];
  const page=S.page==='pron'?'lang':S.page;
@@ -618,22 +826,48 @@ function render(){
  <div class="nav-language"><h2>Language</h2>${Object.keys(T).map(k=>`<button data-a="footerLang" data-v="${k}" class="nav-language-option ${S.lang===k?'on':''}" lang="${k==='zh'?'zh-Hans':k}" ${S.lang===k?'aria-current="true"':''}>${T[k].n}</button>`).join('')}<span class="nav-language-note">Imminent is an educational prototype, not immigration or legal advice.</span></div></div></nav>
  </header>
  <main class="main" id="main" tabindex="-1" ${S.menuOpen?'inert':''}><div class="${S.page==='home'?'home-content':'wrap'}"><div class="warn" role="status" data-storage-warning style="${S.storageIssue?'':'display:none'}">${e(S.storageIssue)}</div>${S.lang!=='en'&&t('untr')?`<div class="warn translation-note" lang="${S.lang==='zh'?'zh-Hans':S.lang}">${e(t('untr'))}</div>`:''}${S.toast?`<div class="ok toast" role="status">${e(S.toast)} <button class="btn o s" data-a="x">Dismiss</button></div>`:''}${V[S.page]()}</div>${pageFooter()}</main></div>`;
+ document.body.append($('#main-nav'));
+ $('.skip').inert=S.menuOpen;
+ $('#main').inert=S.menuOpen;
  document.documentElement.classList.add('js');
  if(S.page==='home')setupHomeEnhancements();
  if(S.page==='imm')applyImmigrationFilters();
- if(location.hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
+ if(initialHashScroll&&location.hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
+ initialHashScroll=false;
 }
 
 const $=s=>document.querySelector(s);
 const go=(p,sub,hash='')=>{const page=sub==='pron'?'pron':p,url=PAGE_URL[page];if(url)location.href=url+(hash?'#'+encodeURIComponent(hash):'')};
 const toast=m=>{S.toast=m;render()};
+const updateMenuPresentation=open=>{
+ const header=document.querySelector('.site-header'),toggle=document.querySelector('.menu-toggle'),nav=document.querySelector('#main-nav');
+ document.body.classList.toggle('menu-open',open);
+ document.documentElement.classList.toggle('menu-open',open);
+ header?.classList.toggle('menu-open',open);
+ if(toggle){
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.setAttribute('aria-label',open?'Close menu':'Menu');
+ }
+ if(nav){
+  nav.classList.toggle('is-open',open);
+  nav.classList.remove('is-closing');
+  nav.setAttribute('aria-hidden',String(!open));
+  nav.inert=!open;
+ }
+ const main=document.querySelector('#main'),skip=document.querySelector('.skip');
+ if(main)main.inert=open;
+ if(skip)skip.inert=open;
+};
  const closeMenu=restoreFocus=>{
   const nav=document.querySelector('#main-nav');
   if(nav)nav.classList.add('is-closing');
-  window.setTimeout(()=>{S.menuOpen=false;render();if(restoreFocus)requestAnimationFrame(()=>document.querySelector('.menu-toggle')?.focus())},220);
+  const finish=()=>{S.menuOpen=false;updateMenuPresentation(false);if(restoreFocus)requestAnimationFrame(()=>document.querySelector('.menu-toggle')?.focus({preventScroll:true}))};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+  else window.setTimeout(finish,220);
  };
 document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'&&S.menuOpen){closeMenu(true);return}
+ if(ev.key==='Escape')closeActiveRoutePreview?.();
  if(ev.key==='Tab'&&S.menuOpen){
   const items=[...document.querySelectorAll('#main-nav button:not([disabled]), #main-nav summary, #main-nav select')].filter(item=>item.getClientRects().length);
   if(!items.length)return;
@@ -642,13 +876,46 @@ document.addEventListener('keydown',ev=>{
   else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}
  }
 });
+document.addEventListener('pointerdown',event=>{
+ if(event.pointerType==='touch'&&!event.target.closest('.route-stop,.route-preview'))closeActiveRoutePreview?.();
+});
 /* ===== USER INTERACTIONS =====
    Click handlers control navigation, timeline completion, lessons, and demo posts.
    Form handlers update settings and basic non-sensitive local preferences.
 */
 let rec,chunks=[];
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el||el.tagName==='SELECT'||el.tagName==='INPUT'&&el.type!=='checkbox')return;const a=el.dataset.a,v=el.dataset.v;
-if(a==='menu'){if(S.menuOpen){closeMenu(true)}else{S.menuOpen=true;render();requestAnimationFrame(()=>document.querySelector('#main-nav .nav-primary .nav-link')?.focus())}}else if(a==='nav'){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>go(v,el.dataset.sub),140)}else go(v,el.dataset.sub)}else if(a==='sub'){go(v==='pron'?'pron':'lang')}else if(a==='footerLang'){S.lang=v;try{localStorage.setItem('imminent-lang',v)}catch(err){}save();render();requestAnimationFrame(()=>document.querySelector('.nav-language-option.on')?.focus())}else if(a==='toggleMore'){S.moreOpen=!S.moreOpen;render()}else if(a==='toggleStage'){S.openStage=v;render()}else if(a==='toggleTask'){S.openTask=S.openTask===el.dataset.taskid?'':el.dataset.taskid;render()}else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv=v;S.done.level=true;S.pick=null;save();render()}else if(a==='cx'){S.cx=v;S.pick=null;render()}
+if(a==='menu'){if(S.menuOpen){closeMenu(true)}else{S.menuOpen=true;updateMenuPresentation(true);requestAnimationFrame(()=>document.querySelector('#main-nav .nav-primary .nav-link')?.focus({preventScroll:true}))}}else if(a==='nav'){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>go(v,el.dataset.sub),140)}else go(v,el.dataset.sub)}else if(a==='sub'){go(v==='pron'?'pron':'lang')}else if(a==='footerLang'){S.lang=v;try{localStorage.setItem('imminent-lang',v)}catch(err){}save();render();requestAnimationFrame(()=>document.querySelector('.nav-language-option.on')?.focus())}else if(a==='toggleMore'){S.moreOpen=!S.moreOpen;render()}
+else if (a === 'communityTab') {
+    community?.selectTab(v);
+}
+
+else if (a === 'communityReset') {
+    community?.reset();
+}
+else if (a === 'toggleStage') {
+
+    S.openStage = el.dataset.stageid || v;
+    S.openTask = '';
+
+    if (location.hash) {
+        history.replaceState(
+            history.state,
+            '',
+            location.pathname + location.search
+        );
+    }
+
+    render();
+
+    requestAnimationFrame(() => {
+        document.querySelector(
+            `.roadmap-card[data-stageid="${CSS.escape(S.openStage)}"]`
+        )?.focus({ preventScroll: true });
+    });
+
+}
+else if(a==='toggleTask'){S.openTask=S.openTask===el.dataset.taskid?'':el.dataset.taskid;render()}else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv=v;S.done.level=true;S.pick=null;save();render()}else if(a==='cx'){S.cx=v;S.pick=null;render()}
 else if(a==='pick'){if(+v===-1)S.pick=null;else if(S.pick===null){S.pick=+v;if(S.pick===lesson()[4]){S.ld[lk()]=1;S.done.english=true;save()}}render()}
 else if(a==='say'){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang='en-US';u.rate=el.dataset.slow?.6:.9;speechSynthesis.speak(u)}else toast('Audio is not supported in this browser.')}
 else if(a==='save'){S.saved[v]=!S.saved[v];save();render()}else if(a==='compose'){S.compose=!S.compose;S.err='';render()}
@@ -675,9 +942,9 @@ document.addEventListener('click',ev=>{
  const a=el.dataset.a,id=el.dataset.taskid;
  if(a==='immCategoryRail'){S.immCategory=el.dataset.v||'all';render()}
  else if(a==='stageNav'){
-  if(ev.detail&&matchMedia('(max-width:1023px)').matches&&el.matches('.route-stop')&&!el.classList.contains('preview-open')){
-   el.classList.add('preview-open');
-   el.querySelector('.route-preview')?.setAttribute('aria-hidden','false');
+  const preview=document.querySelector('.route-preview');
+  if(ev.detail&&matchMedia('(max-width:1023px)').matches&&el.matches('.route-stop')&&(!preview?.classList.contains('is-visible')||preview.dataset.stageId!==el.dataset.stageid)){
+   el.dispatchEvent(new Event('route-preview:open-touch'));
    return;
   }
   const stageRow=el.matches('[data-stage-row]')?el:el.closest('[data-stage-row]');

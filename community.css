@@ -1,0 +1,47 @@
+/* ===== COMMUNITIES: structured discovery feed ===== */
+.discover-page { padding:64px 0 96px; }
+.discover-hero { background:var(--navy-950); color:var(--white); padding:clamp(28px,5vw,64px); border-radius:20px; }
+.discover-eyebrow { display:block; color:var(--blue); font-size:12px; font-weight:800; letter-spacing:.12em; margin-bottom:12px; }
+.discover-hero .discover-eyebrow { color:var(--blue-300); }
+.discover-hero h1 { font-size:clamp(40px,6vw,76px); line-height:1.08; max-width:15ch; }
+.discover-hero p { max-width:560px; color:#d3deef; margin:20px 0 24px; }
+.discover-hero .btn.o { color:var(--white); border-color:var(--white); }
+.discover-hero .btn.o:hover { background:rgba(255,255,255,.12); }
+.discover-prototype { display:flex; gap:12px; flex-wrap:wrap; align-items:baseline; margin:24px 0 36px; padding:14px 18px; background:var(--blue-50); border-left:3px solid var(--blue); font-size:14px; }
+.discover-prototype span { color:var(--text-2); }
+.discover-tabs { display:flex; gap:24px; border-bottom:1px solid var(--line); overflow-x:auto; }
+.discover-tab { background:transparent; color:var(--text-3); border:0; border-bottom:3px solid transparent; min-height:52px; padding:0 4px; font-weight:700; white-space:nowrap; }
+.discover-tab.selected { color:var(--blue); border-bottom-color:var(--blue); }
+.discover-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin:24px 0 48px; padding:24px; background:var(--white); border:1px solid var(--line); border-radius:14px; align-items:end; }
+.discover-filters > div { min-width:0; }
+.discover-filters label { font-size:13px; }
+.discover-filters input,.discover-filters select { font-size:15px; }
+.discover-query { grid-column:span 2; }
+.discover-filter-actions { grid-column:span 2; display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-end; }
+.discover-filter-actions .btn { min-height:52px; }
+.discover-results-head { display:flex; justify-content:space-between; align-items:end; gap:12px; margin-bottom:24px; }
+.discover-results-head h2 { font-size:clamp(30px,4vw,44px); }
+.discover-results-head p { margin:10px 0 0; color:var(--text-3); font-size:14px; }
+.discover-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; }
+.discover-card { display:flex; flex-direction:column; gap:10px; padding:24px; border:1px solid var(--line); background:var(--white); border-radius:14px; min-width:0; }
+.discover-card:hover { border-color:var(--blue-300); }
+.discover-card-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.discover-card-type { font-size:13px; font-weight:700; color:var(--blue); }
+.discover-demo-label { font-size:12px; color:var(--text-3); }
+.discover-card-date { font-size:13px; color:var(--text-2); font-weight:600; }
+.discover-card h3 { font-size:clamp(20px,2.3vw,25px); }
+.discover-card-location { color:var(--text-3); font-size:14px; margin:0; }
+.discover-card-copy { font-size:15px; color:var(--text-2); margin:0; }
+.discover-chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0; }
+.discover-chips span { background:var(--blue-50); color:var(--ink); padding:3px 9px; border-radius:5px; font-size:12px; }
+.discover-details { border-top:1px solid var(--line); margin-top:4px; }
+.discover-details summary { cursor:pointer; padding:12px 0 2px; color:var(--blue); font-size:15px; font-weight:700; }
+.discover-details dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:8px; font-size:14px; }
+.discover-details dt { color:var(--text-3); }
+.discover-details dd { margin:0; }
+.discover-details p { color:var(--text-3); }
+.discover-empty { grid-column:1/-1; background:var(--white); border:1px dashed var(--line-input); border-radius:14px; padding:32px; }
+.discover-empty p,.discover-footer p { color:var(--text-2); }
+.discover-footer { margin-top:48px; padding-top:32px; border-top:1px solid var(--line); }
+@media(max-width:900px){ .discover-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px){ .discover-page { padding-top:32px; } .discover-list,.discover-filters { grid-template-columns:minmax(0,1fr); } .discover-query,.discover-filter-actions { grid-column:1; } .discover-filter-actions { justify-content:flex-start; } .discover-filters,.discover-card { padding:18px; } .discover-tabs { gap:16px; } }
