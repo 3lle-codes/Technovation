@@ -208,6 +208,16 @@ const JOURNEY=[
 ];
 const JOURNEY_CATEGORIES=['All services','Housing','Legal help','Education','English learning','Jobs','Health care','Food & essentials','Transportation','Community'];
 const JOURNEY_LANGUAGES=['All languages','English','Spanish','Korean','Chinese','Vietnamese','Arabic','Other'];
+const communitySearchParams=new URLSearchParams(location.search);
+if(S.page==='com'&&communitySearchParams.has('county')){
+  S.county=(communitySearchParams.get('county')||'').trim().slice(0,80);
+  const cult=communitySearchParams.get('cult');
+  if(CULT.includes(cult))S.cult=cult;
+  const language=communitySearchParams.get('language');
+  if(JOURNEY_LANGUAGES.includes(language))S.communityLanguage=language;
+  const category=communitySearchParams.get('category');
+  if(['all','culture','faith','market','restaurant','event'].includes(category))S.communityCategory=category;
+}
 const allJourneyTasks=()=>[...JOURNEY.flatMap(stage=>stage.tasks),...S.customTasks];
 const findTask=id=>allJourneyTasks().find(task=>task.id===id);
 const taskState=task=>S.journey[task.id]||{status:'not-started',notes:'',date:''};
@@ -434,7 +444,7 @@ function home(){
  ${hardTasks.length?`<section class="hard-band"><div class="container"><h2>When a task gets hard</h2><div class="hard-layout"><div class="hard-task-list">${hardTasks.map((task,index)=>`<button class="hard-task ${index===0?'selected':''}" data-hard-task="${index}" aria-pressed="${index===0}">${e(task.title)}</button>`).join('')}</div><div class="hard-links">${hardTasks.map((task,index)=>`<div class="hard-resource-panel ${index===0?'selected':''}" data-hard-panel="${index}" aria-hidden="${index!==0}" ${index?'inert':''}><p>${e(task.obstacle.title)}</p>${task.resources.filter(id=>JOURNEY_RESOURCES[id]).slice(0,5).map(id=>`<a class="hard-row" href="${e(JOURNEY_RESOURCES[id].url)}" target="_blank" rel="noopener noreferrer"><small>Support</small><span>${e(JOURNEY_RESOURCES[id].name)}</span></a>`).join('')}</div>`).join('')}</div></div></div></section>`:''}
  <section class="support-bands"><div class="container"><article class="support-band immigration-band"><div><h2>Immigration Support</h2><button class="text-action" data-a="nav" data-v="imm">Go to Immigration Support <span aria-hidden="true">→</span></button></div><div>${firstResources.map(resource=>`<a class="support-resource" href="${e(resource.u)}" target="_blank" rel="noopener noreferrer"><span>${e(resource.t)}</span><small>${e(resource.org)}</small><i aria-hidden="true">→</i></a>`).join('')}</div></article>
  <article class="support-band language-band"><div><h2>Language Learning</h2><button class="text-action" data-a="nav" data-v="lang">Go to Language Learning <span aria-hidden="true">→</span></button></div><div><div class="level-staircase" role="group" aria-label="English level">${LV.map((level,index)=>`<button data-a="lv" data-v="${level}" data-level="${level}" class="${S.demoProfile&&S.lv===level?'selected':''}" style="--level-height:${72+index*32}px;--level-index:${index}" aria-label="${level}${S.demoProfile&&S.lv===level?', your level':''}" aria-pressed="${S.demoProfile&&S.lv===level}"><span>${level}</span><small>${languageLessonCount} lessons</small>${S.demoProfile&&S.lv===level?'<i class="level-you">You</i>':''}</button>`).join('')}</div><button class="plain-link" data-a="nav" data-v="lang">Choose a lesson <span aria-hidden="true">→</span></button></div></article>
- <article class="support-band communities-band"><div><h2>Communities</h2><button class="text-action" data-a="nav" data-v="com">Go to Communities <span aria-hidden="true">→</span></button></div><div><form class="home-location" data-f="cloc"><label class="visually-hidden" for="home-location">City, county, or ZIP code</label><div class="giant-search"><input id="home-location" name="county" value="${e(S.county)}" placeholder="City, county, or ZIP"><input type="hidden" name="cult" value="${e(S.cult)}"><input type="hidden" name="language" value="${e(S.communityLanguage)}"><input type="hidden" name="category" value="${e(S.communityCategory)}"><button class="round-arrow" type="submit" aria-label="Search communities">→</button></div></form><button class="plain-link" data-a="nav" data-v="circle">Community Circle <span aria-hidden="true">→</span></button></div></article></div></section>
+ <article class="support-band communities-band"><div><h2>Communities</h2><button class="text-action" data-a="nav" data-v="com">Go to Communities <span aria-hidden="true">→</span></button></div><div><form class="home-location" data-f="cloc"><label class="visually-hidden" for="home-location">City, county, or ZIP code</label><div class="giant-search"><input id="home-location" name="county" value="${e(S.county)}" placeholder="City, county, or ZIP"><input type="hidden" name="cult" value="${e(S.cult)}"><input type="hidden" name="language" value="${e(S.communityLanguage)}"><input type="hidden" name="category" value="${e(S.communityCategory)}"><button class="round-arrow" type="submit" aria-label="Search communities">→</button></div></form></div></article></div></section>
  <section class="ice-band"><div class="container"><div><h2>What to do if immigration agents contact you</h2><p>The ICE information page brings together official agency information and independent rights and legal-help resources.</p></div><button class="ice-button" data-a="nav" data-v="ice">Read ICE information</button></div></section>`;
 }
 function setupRoutePreview(hero){
@@ -752,29 +762,23 @@ function lang(){
 }
 function fitems(){const q=S.q.trim().toLowerCase();const a=S.posts.filter(p=>(S.fl==='All'||p.l===S.fl)&&(S.ft==='All'||p.t===S.ft)&&(!q||(p.h+' '+p.b).toLowerCase().includes(q)));
 return a.length?a.map(p=>`<article class="fi"><div class="meta"><span class="tag">${e(p.t)}</span><span>${e(p.l)}</span>${p.createdAt?`<time datetime="${e(p.createdAt)}">${e(new Date(p.createdAt).toLocaleDateString())}</time>`:''}</div><h3>${e(p.h)}</h3><p style="margin:0 0 8px;color:var(--mut)">${e(p.b)}</p><div class="meta">By ${e(p.a)}</div></article>`).join(''):'<div class="empty-state"><b>No posts yet.</b><br>Start the first discussion, or adjust the filters.</div>'}
-
-/* Community discovery integration */
-const community =
-    window.createImminentCommunity &&
-    window.ImminentCommunityData
-        ? window.createImminentCommunity({
-            S,
-            e,
-            CULT,
-            JOURNEY_LANGUAGES,
-            render
-        })
-        : null;
-
-function com() {
-    return community
-        ? community.render()
-        : `
-            <section class="notice">
-                <h2>Community discovery unavailable</h2>
-                <p>Check that the community scripts are loaded.</p>
-            </section>
-        `;
+function com(){
+ const categories=[
+  {id:'culture',title:'Cultural organizations and community centers',detail:'Look for cultural associations, community centers, and welcoming groups.',query:'cultural community center'},
+  {id:'faith',title:'Faith and spiritual communities',detail:'Search for places of worship and community gatherings.',query:'church temple mosque spiritual community'},
+  {id:'market',title:'Markets and grocery stores',detail:'Find grocery stores, markets, and familiar ingredients nearby.',query:'grocery market'},
+  {id:'restaurant',title:'Restaurants and cafés',detail:'Explore local restaurants, cafés, and places to meet.',query:'restaurant cafe'},
+  {id:'event',title:'Festivals and public events',detail:'Find public gatherings and confirm dates with each organizer.',query:'cultural festival community events'}
+ ];
+ const chosen=categories.filter(category=>S.communityCategory==='all'||category.id===S.communityCategory);
+ const language=S.communityLanguage==='All languages'?'':S.communityLanguage;
+ return `<div class="communities-page">
+ <header class="community-intro"><h1>Communities</h1><p>Discover cultural places and local gatherings. Imminent does not host or verify listings; searches open external map or event results.</p></header>
+ <section class="community-search" aria-labelledby="community-search-title"><h2 id="community-search-title">Set your search area</h2><form data-f="cloc" class="row"><div><label for="community-location">City, county, or ZIP code</label><input class="inp" id="community-location" name="county" maxlength="80" value="${e(S.county)}" placeholder="e.g. King County, Washington"></div><div><label for="community-culture">Culture or community</label><select class="inp" id="community-culture" name="cult">${CULT.map(value=>`<option ${value===S.cult?'selected':''}>${e(value)}</option>`).join('')}</select></div><div><label for="community-language">Language to include (optional)</label><select class="inp" id="community-language" name="language">${JOURNEY_LANGUAGES.map(value=>`<option ${value===S.communityLanguage?'selected':''}>${e(value)}</option>`).join('')}</select></div><div><label for="community-category">Place or event type</label><select class="inp" id="community-category" name="category"><option value="all" ${S.communityCategory==='all'?'selected':''}>All categories</option>${categories.map(category=>`<option value="${category.id}" ${S.communityCategory===category.id?'selected':''}>${e(category.title)}</option>`).join('')}</select></div><button class="community-submit" type="submit">Search places <span aria-hidden="true">→</span></button></form><p class="community-note">A county or city is enough. Results are external and unverified; confirm the address, hours, cost, language access, and event details with the organizer.</p></section>
+ <section class="community-explore" aria-labelledby="community-results-title"><div class="community-section-head"><div><p class="community-kicker">Explore nearby</p><h2 id="community-results-title">Places to start looking</h2></div><span class="community-count">${chosen.length} search ${chosen.length===1?'category':'categories'}</span></div>
+ <div class="community-list">${chosen.map((category,index)=>{const terms=[S.cult,category.query,language,S.county.trim()].filter(Boolean).join(' '),url=category.id==='event'?'https://www.google.com/search?q='+encodeURIComponent(terms):map(terms);return `<article class="community-result" style="--community-index:${index}"><div><h3>${e(category.title)}</h3><p>${e(category.detail)} Search terms include ${e(S.cult)}${language?', '+e(language):''}${S.county?', near '+e(S.county):''}.</p></div>${ext(url,category.id==='event'?'Search events':'Search maps','community-result-link')}</article>`}).join('')}</div></section>
+ <p class="community-circle-note">Looking for conversations and connections? <a href="community-circle.html">Explore Community Circle <span aria-hidden="true">→</span></a></p>
+ </div>`;
 }
 /* Community Circle posts are user-created and stored in this browser's IndexedDB. */
 function circle(){return `<header class="page-title"><h1>Community Circle</h1><p class="lead">Start a conversation about everyday life, language learning, housing, and new beginnings.</p></header>
@@ -925,11 +929,8 @@ document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='q')
 const PII=/\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w+|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|passport|alien registration|receipt number|case number/i;
 document.addEventListener('submit',async ev=>{const f=ev.target.dataset.f;if(!f)return;ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
 if(f==='personalize'){S.goal=Object.prototype.hasOwnProperty.call(GOALS,d.goal)?d.goal:'settle';S.lv=LV.includes(d.lv)?d.lv:'A1';S.done.level=true;S.county=(d.county||'').trim().slice(0,80);save();toast('Your timeline has been updated.')}
-else if(f==='county'){S.county=(d.county||'').trim().slice(0,80);save();toast(S.county?'Area set to '+S.county:'Area cleared.')}
-else if (f === 'communityFilters') {
-    community?.applyFilters(d);
-}
-else if(f==='cloc'){S.county=(d.county||'').trim().slice(0,80);S.cult=CULT.includes(d.cult)?d.cult:S.cult;S.communityLanguage=JOURNEY_LANGUAGES.includes(d.language)?d.language:'All languages';S.communityCategory=['all','culture','faith','market','restaurant','event'].includes(d.category)?d.category:'all';S.done.community=true;save();toast('Place searches updated.')}
+ else if(f==='county'){S.county=(d.county||'').trim().slice(0,80);save();toast(S.county?'Area set to '+S.county:'Area cleared.')}
+else if(f==='cloc'){S.county=(d.county||'').trim().slice(0,80);S.cult=CULT.includes(d.cult)?d.cult:S.cult;S.communityLanguage=JOURNEY_LANGUAGES.includes(d.language)?d.language:'All languages';S.communityCategory=['all','culture','faith','market','restaurant','event'].includes(d.category)?d.category:'all';S.done.community=true;save();const params=new URLSearchParams({county:S.county,cult:S.cult,language:S.communityLanguage,category:S.communityCategory});if(S.page==='home'){location.href=`${PAGE_URL.com}?${params}`}else{history.replaceState(null,'',`${PAGE_URL.com}?${params}`);toast('Place searches updated.')}}
 else if(f==='acct'){const n=(d.name||'').trim();if(n.length<2||PII.test(n)){return toast('Please enter a nickname (2+ characters, no personal identifiers).')}S.demoProfile=true;S.name=n.slice(0,30);S.pref=LANGS.includes(d.pref)?d.pref:'English';S.county=(d.county||'').trim().slice(0,80);S.lv=LV.includes(d.lv)?d.lv:'A1';S.done.level=true;save();saveSessionProfile();toast('Demo profile saved in this browser on this device.')}
 else if(f==='post'){const h=(d.h||'').trim(),b=(d.b||'').trim();if(h.length<5||b.length<10){S.err='Please add a title (5+ characters) and a post (10+ characters).';return render()}
 if(PII.test(h+' '+b)){S.err='This looks like it may include private information (such as an email, phone, ID or case number). Please remove it and post again.';return render()}
