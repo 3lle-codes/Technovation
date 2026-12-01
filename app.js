@@ -302,6 +302,11 @@ function journey(){
 const journeyHashForView=view=>typeof view==='number'?`stage-${view+1}`:view==='personal'?'personal':'local-help';
 const replaceJourneyHash=hash=>history.replaceState(history.state,'',`${location.pathname}${location.search}#${encodeURIComponent(hash)}`);
 function journeyHeaderHeight(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h'))||76}
+function scrollJourneyRailToCurrentView(){
+  if(!matchMedia('(max-width:1023px)').matches)return;
+  const current=document.querySelector('.journey-rail-row[aria-current="true"]'),rail=document.querySelector('.journey-rail');
+  if(current&&rail)rail.scrollTo({left:current.offsetLeft-rail.offsetLeft,behavior:'auto'});
+}
 function focusAndScrollJourneyTask(taskId){
   const row=document.getElementById(`task-${CSS.escape(taskId)}`);
   const button=row?.querySelector('.task-toggle');
@@ -373,10 +378,7 @@ function selectJourneyView(view){
   replaceJourneyHash(journeyHashForView(S.activeView));
   render();
   requestAnimationFrame(()=>{
-    if(matchMedia('(max-width:1023px)').matches){
-      const current=document.querySelector('.journey-rail-row[aria-current="true"]'),rail=document.querySelector('.journey-rail');
-      if(current&&rail)rail.scrollTo({left:current.offsetLeft-rail.offsetLeft,behavior:'auto'});
-    }
+    scrollJourneyRailToCurrentView();
     const target=document.querySelector('.journey-stage-header,.journey-personal-view h2,.journey-local-view h2');
     if(shouldScroll&&target){
       const top=target.getBoundingClientRect().top+window.scrollY-journeyHeaderHeight()-24;
@@ -825,6 +827,7 @@ function render(){
  if(S.page==='home')setupHomeEnhancements();
  if(S.page==='imm')applyImmigrationFilters();
  if(initialHashScroll&&location.hash&&S.page!=='journey')requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
+ if(S.page==='journey')requestAnimationFrame(scrollJourneyRailToCurrentView);
  initialHashScroll=false;
 }
 
