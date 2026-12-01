@@ -173,7 +173,7 @@ const JOURNEY=[
     {id:'understand-area',title:'Understand your local area',what:'Get familiar with the places and services near where you live or plan to live.',why:'Knowing where to find everyday services can make settling in feel more manageable.',how:['Write down your city, county, and state.','Look at a map for nearby libraries, clinics, transit stops, and community centers.','Ask a trusted local organization which services are useful for newcomers.'],needs:'A general city or county is enough to start. You do not need to share a home address.',time:'20–45 minutes',resources:['local','findhelp'],related:['find-services','discover-support']},
     {id:'find-services',title:'Find essential services',what:'Make a short list of places to ask about food, health care, transportation, and other immediate needs.',why:'A few reliable contacts can help you get practical support when something comes up.',how:['Choose the service you need first.','Search 211 or Findhelp using your city or county.','Contact the organization directly to confirm its service area, hours, cost, and language options.'],needs:'A city, county, or ZIP code may help a directory suggest nearby services. Share only what is needed.',time:'20–60 minutes',resources:['local','findhelp','usagov'],related:['understand-area','discover-support']},
     {id:'discover-support',title:'Learn about newcomer support',what:'Explore nonprofit, community, and public programs that welcome newcomers.',why:'Local groups may offer orientation, referrals, interpretation, classes, or community connections.',how:['Search for newcomer or immigrant-serving organizations in your area.','Ask what services are available and whether there is a cost.','If a service is not available, ask for a referral to another organization.'],needs:'A general location and the type of support you want to ask about.',time:'30–60 minutes',resources:['local','findhelp'],related:['find-services','join-community']},
-    {id:'first-steps',title:'Choose your first priorities',what:'Pick the few tasks that matter most for your current circumstances. This timeline is a flexible guide, not a required order.',why:'Every person arrives with different needs; focusing on what matters to you can reduce overwhelm.',how:['Review the stages and skip anything that does not apply.','Choose one immediate task and one task for later.','Set an optional target date only if it is useful to you.'],needs:'Nothing beyond your own priorities. No immigration status or case details are needed.',time:'10–15 minutes',resources:['local'],related:['find-services','understand-area']}
+    {id:'first-steps',title:'Choose your first priorities',what:'Pick the few tasks that matter most for your current circumstances. This timeline is a flexible guide, not a required order.',why:'Every person arrives with different needs; focusing on what matters to you can reduce overwhelm.',how:['Review the stages and skip anything that does not apply.','Choose one task that feels useful now; the rest can wait.'],needs:'Nothing beyond your own priorities. No immigration status or case details are needed.',time:'10–15 minutes',resources:['local'],related:['find-services','understand-area']}
   ]},
   {id:'documents-legal',title:'Documents and Legal Support',summary:'Find reliable information and qualified help. This section does not provide legal advice.',tasks:[
     {id:'understand-documents',title:'Understand your documents',what:'Learn what official information sources say about documents that may be relevant to your own situation.',why:'Using the right source can help you understand general information without relying on rumors or unqualified advice.',how:['Use official government pages for general information.','Write down questions you want a qualified legal service provider to answer.','Do not post or send private document numbers in community forums or to unverified contacts.'],needs:'Do not upload documents here. What is relevant depends on each person; this site cannot tell you what to file or carry.',time:'20–45 minutes',resources:['uscis','immDir'],related:['find-reliable-legal','find-legal-help','avoid-scams']},
@@ -226,42 +226,57 @@ const findTask=id=>allJourneyTasks().find(task=>task.id===id);
 const taskState=task=>S.journey[task.id]||{status:'not-started',notes:'',date:''};
 const activeTasks=()=>allJourneyTasks().filter(task=>taskState(task).status!=='skipped');
 const journeyProgress=()=>{const tasks=activeTasks(),completed=tasks.filter(task=>taskState(task).status==='completed').length;return {completed,total:tasks.length,percent:tasks.length?Math.round(completed/tasks.length*100):0}};
-const nextJourneyTask=()=>activeTasks().find(task=>taskState(task).status!=='completed');
+const nextJourneyTask=(tasks=activeTasks())=>tasks.find(task=>!['completed','skipped'].includes(taskState(task).status));
 const stageProgress=stage=>{const tasks=stage.tasks.filter(task=>taskState(task).status!=='skipped'),completed=tasks.filter(task=>taskState(task).status==='completed').length;return {completed,total:tasks.length,percent:tasks.length?Math.round(completed/tasks.length*100):0}};
 const stageForTask=id=>JOURNEY.find(stage=>stage.tasks.some(task=>task.id===id))||{id:'personal',title:'My personal tasks'};
 const taskFinderCategory=id=>({'understand-renting':'Housing','find-housing-help':'Housing','find-legal-help':'Legal help','job-applications':'Jobs','interview-preparation':'Jobs'}[id]||'All services');
-const journeyPropertyIcon=name=>name==='clock'?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>':name==='status'?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9h17"/></svg>';
+const JOURNEY_TASK_SAFETY={
+  'understand-documents':'Do not upload documents here or post private document numbers in public forums.',
+  'find-reliable-legal':'Confirm who you are contacting before sharing sensitive information.',
+  'find-legal-help':'Do not share case numbers in a public search.',
+  'understand-renting':'Local rental rules vary. Do not pay a fee or deposit until you understand who receives it and what it covers.',
+  'find-housing-help':'Do not enter personal documents into a public directory.',
+  'utilities-services':'An address is not needed in this app. Share it directly with a provider only if needed.',
+  banking:'Bank requirements vary; ask the bank what it accepts before sharing information.',
+  'school-enrollment':'Enrollment requirements vary by district; ask the school directly.',
+  'prepare-resume':'Do not include sensitive identification numbers on a resume.',
+  'job-applications':'This guide does not establish work authorization or other legal requirements; ask a qualified professional about personal legal questions.',
+  'workplace-expectations':'Workplace rules vary by job and location; seek qualified help for personal legal questions.',
+  'local-events':'Requirements vary by event; check with the organizer before traveling.'
+};
 
 function journeyTaskCard(task){
   const state=taskState(task),open=S.openTask===task.id;
   const pending=S.pendingTaskOpen===task.id;
-  const next=nextJourneyTask()?.id===task.id;
-  const statusText=state.status==='completed'?'Done':state.status==='in-progress'?'In progress':state.status==='skipped'?'Skipped':'';
+  const stage=JOURNEY.find(item=>item.tasks.some(candidate=>candidate.id===task.id));
+  const next=nextJourneyTask(stage?.tasks||S.customTasks)?.id===task.id;
+  const statusText=state.status==='completed'?'Done':state.status==='skipped'?'Skipped':'';
   const resources=(task.resources||[]).map(id=>{
     const resource=JOURNEY_RESOURCES[id];
     return resource?`<article class="task-resource"><a class="task-resource-title" href="${e(resource.url)}" target="_blank" rel="noopener noreferrer" aria-label="${e(resource.name)}. Visit resource; opens in new tab">${e(resource.name)}<span aria-hidden="true">↗</span></a><p>${e(resource.detail)}</p><span class="task-resource-kind">${e(resource.kind)}</span></article>`:'';
   }).join('');
-  const obstacle=task.obstacle?`<section class="task-help callout"><h3>If you get stuck</h3><h4>${e(task.obstacle.title)}</h4><p>${e(task.obstacle.text)}</p><h4>Helpful words</h4><ul>${task.obstacle.vocabulary.map(word=>`<li>${e(word)}</li>`).join('')}</ul><p><b>Try saying:</b> ${e(task.obstacle.phrase)}</p><div class="task-help-links"><button class="journey-text-link" data-a="openFinder" data-category="${e(taskFinderCategory(task.id))}">Find local support by county and language</button>${task.id==='interview-preparation'||task.id==='job-applications'?'<button class="journey-text-link" data-a="nav" data-v="lang">Practice English phrases</button>':''}</div></section>`:'';
+  const obstacle=task.obstacle?`<section class="task-extra task-help"><h3>If you get stuck</h3><h4>${e(task.obstacle.title)}</h4><p>${e(task.obstacle.text)}</p><h4>Helpful words</h4><ul>${task.obstacle.vocabulary.map(word=>`<li>${e(word)}</li>`).join('')}</ul><p><b>Try saying:</b> ${e(task.obstacle.phrase)}</p><div class="task-help-links"><button class="journey-text-link" data-a="openFinder" data-category="${e(taskFinderCategory(task.id))}">Find local support by county and language</button>${task.id==='interview-preparation'||task.id==='job-applications'?'<button class="journey-text-link" data-a="nav" data-v="lang">Practice English phrases</button>':''}</div></section>`:'';
+  const related=task.related?.length?`<section class="task-extra"><h3>Related tasks</h3><div class="task-related">${task.related.map(id=>{const item=findTask(id);return item?`<button class="journey-related-link" data-a="openTask" data-taskid="${e(id)}">${e(item.title)} <span aria-hidden="true">→</span></button>`:''}).join('')}</div></section>`:'';
+  const safetyNote=JOURNEY_TASK_SAFETY[task.id];
   const expanded=Boolean(open&&!pending);
-  return `<article class="task ${next?'is-next':''} ${state.status==='skipped'?'is-skipped':''}" id="task-${e(task.id)}" data-status="${e(state.status)}">
+  return `<article class="task ${next?'is-next':''} ${open?'is-open':''} ${state.status==='skipped'?'is-skipped':''}" id="task-${e(task.id)}" data-status="${e(state.status)}">
 <div class="task-row ${state.status==='skipped'?'has-restore':''}">
-<button class="task-check" type="button" data-a="toggleCompletion" data-taskid="${e(task.id)}" aria-label="${state.status==='completed'?'Mark as not done':'Mark as done'}: ${e(task.title)}" aria-pressed="${state.status==='completed'}"><span class="task-marker" aria-hidden="true">${state.status==='completed'?'✓':''}</span></button>
+${state.status==='skipped'?'<span class="task-check task-check-static" aria-hidden="true"><span class="task-marker"></span></span>':`<button class="task-check" type="button" data-a="toggleCompletion" data-taskid="${e(task.id)}" aria-label="${state.status==='completed'?'Mark as not done':'Mark as done'}: ${e(task.title)}" aria-pressed="${state.status==='completed'}"><span class="task-marker" aria-hidden="true">${state.status==='completed'?'✓':''}</span></button>`}
 <button class="task-toggle" type="button" data-a="toggleTask" data-taskid="${e(task.id)}" aria-expanded="${open}" aria-controls="task-panel-${e(task.id)}"><span class="task-title" id="task-title-${e(task.id)}">${e(task.title)}</span><span class="task-meta">${statusText?`${statusText} <span aria-hidden="true">·</span> `:''}${e(task.time)}</span><span class="task-chevron" aria-hidden="true">›</span></button>
-${state.status==='skipped'?`<button class="task-row-restore" data-a="restoreTask" data-taskid="${e(task.id)}">Add this task back</button>`:''}
+${state.status==='skipped'?`<button class="task-row-restore" data-a="restoreTask" data-taskid="${e(task.id)}">Restore task</button>`:''}
 </div>
 <div class="task-detail ${expanded?'is-open':''} ${pending?'is-pending':''}" id="task-panel-${e(task.id)}" role="region" aria-labelledby="task-title-${e(task.id)}" aria-hidden="${!expanded}">
 <div class="task-detail-inner">
-<dl class="task-properties"><div><dt>${journeyPropertyIcon('clock')}Time</dt><dd>${e(task.time)}</dd></div><div><dt>${journeyPropertyIcon('status')}Status</dt><dd><select class="task-inline-select" id="status-${e(task.id)}" aria-label="Progress status" data-a="taskStatus" data-taskid="${e(task.id)}"><option value="not-started" ${state.status==='not-started'?'selected':''}>Not started</option><option value="in-progress" ${state.status==='in-progress'?'selected':''}>In progress</option><option value="completed" ${state.status==='completed'?'selected':''}>Completed</option></select></dd></div><div><dt>${journeyPropertyIcon('calendar')}Target date</dt><dd><input class="task-inline-date" type="date" id="date-${e(task.id)}" aria-label="Optional target date" data-a="taskDate" data-taskid="${e(task.id)}" value="${e(state.date||'')}"></dd></div></dl>
-<section class="task-copy-block"><h3>What you need to do</h3><p class="task-what">${e(task.what)}</p></section>
-<section class="task-copy-block"><h3>Why it matters</h3><p>${e(task.why)}</p></section>
-<section class="task-copy-block"><h3>How to do it</h3><ol>${task.how.map(step=>`<li>${e(step)}</li>`).join('')}</ol></section>
-<section class="task-copy-block"><h3>What you may need</h3><p>${e(task.needs)}</p></section>
-<aside class="task-education callout"><b>General educational information:</b> This is not legal, financial, housing, or benefits advice. Rules and services vary by location and individual circumstances. Confirm details with an official source or qualified provider.</aside>
-<section class="task-copy-block"><h3>Helpful resources</h3><div class="task-resources">${resources}</div></section>
+<div class="task-reading">
+<section class="task-content-block task-instructions"><h3>What you need to do</h3><p class="task-what">${e(task.what)}</p><h4>Steps</h4><ol>${task.how.map(step=>`<li>${e(step)}</li>`).join('')}</ol></section>
+${state.status==='skipped'?'':`<div class="task-actions"><button class="journey-text-link" data-a="skipTask" data-taskid="${e(task.id)}">Skip — not relevant to me</button><button class="btn task-done-button" data-a="toggleCompletion" data-taskid="${e(task.id)}">${state.status==='completed'?'Mark as not done':'Mark as done'}</button></div>`}
+</div>
+<section class="task-content-block"><h3>Why this matters</h3><p>${e(task.why)}</p></section>
+<section class="task-content-block"><h3>What you may need</h3><p>${e(task.needs)}</p></section>
+${safetyNote?`<aside class="task-safety-note" role="note"><strong>Keep in mind</strong><p>${e(safetyNote)}</p></aside>`:''}
+${resources?`<section class="task-content-block"><h3>Helpful resources</h3><div class="task-resources">${resources}</div></section>`:''}
 ${obstacle}
-<section class="task-copy-block"><label for="notes-${e(task.id)}">Personal notes (stored only in this browser)</label><textarea class="task-notes" rows="3" maxlength="1200" id="notes-${e(task.id)}" data-a="taskNotes" data-taskid="${e(task.id)}" placeholder="Write questions, reminders, or next steps for yourself. Avoid sensitive case or document numbers.">${e(state.notes||'')}</textarea></section>
-<div class="task-actions">${state.status==='skipped'?'':`<button class="journey-text-link" data-a="skipTask" data-taskid="${e(task.id)}">Skip — not relevant to me</button>`}${state.status==='completed'?'':`<button class="btn task-done-button" data-a="markTaskDone" data-taskid="${e(task.id)}">Mark as done</button>`}</div>
-${task.related?.length?`<section class="task-copy-block"><h3>Related tasks</h3><div class="task-related">${task.related.map(id=>{const related=findTask(id);return related?`<button class="journey-related-link" data-a="openTask" data-taskid="${e(id)}">${e(related.title)} <span aria-hidden="true">→</span></button>`:''}).join('')}</div></section>`:''}
+${related}
 </div></div></article>`;
 }
 function resourceFinder(){
@@ -276,12 +291,13 @@ function resourceFinder(){
 <section class="journey-resource-group"><h3>Search outside this app</h3><p>Search terms: <b>${e(terms||'newcomer support')}</b>. External search results are not reviewed or endorsed by Imminent.</p><div class="journey-resource-links">${external(webQuery,'Search web')}${external(mapQuery,'Search maps')}</div></section></section>`;
 }
 function journeyLanguageNote(){const copy={es:'Esta guía del recorrido está actualmente en inglés. Pregunta a una organización local si ofrece interpretación. Para información importante, consulta la fuente oficial en tu idioma. Imminent no ofrece asesoría legal.',ko:'이 여정 안내는 현재 영어로 제공됩니다. 지역 단체에 통역 지원이 있는지 문의하세요. 중요한 정보는 공식 출처의 해당 언어 자료를 확인하세요. Imminent는 법률 자문을 제공하지 않습니다.',zh:'本旅程指南目前为英文。可向当地机构询问是否提供口译服务。重要信息请查看官方来源的对应语言资料。Imminent 不提供法律建议。'};return S.lang==='en'?'':`<div class="warn" role="note">${e(copy[S.lang]||'This journey guide is currently in English. Ask a local organization whether interpretation is available.')}</div>`}
-function personalTasksView(){return S.customTasks.map(task=>journeyTaskCard(task)).join('')}
 function journey(){
-  const progress=journeyProgress(),next=nextJourneyTask();
+  const progress=stageProgress({tasks:JOURNEY.flatMap(stage=>stage.tasks)});
   const viewFromHash=location.hash==='#personal'?'personal':location.hash==='#local-help'?'local':null;
-  if(viewFromHash)S.activeView=viewFromHash;
-  if(S.openTask){const task=findTask(S.openTask);if(task)S.activeView=task.custom?'personal':JOURNEY.findIndex(stage=>stage.id===stageForTask(task.id).id)}
+  if(viewFromHash==='personal'){S.activeView=0;replaceJourneyHash('stage-1')}
+  else if(viewFromHash)S.activeView=viewFromHash;
+  if(S.openTask){const task=findTask(S.openTask);if(task&&!task.custom)S.activeView=JOURNEY.findIndex(stage=>stage.id===stageForTask(task.id).id);else if(task?.custom){S.openTask='';S.pendingTaskOpen='';S.activeView=0;replaceJourneyHash('stage-1')}}
+  if(S.activeView==='personal')S.activeView=0;
   if(S.openStage&&typeof S.activeView==='number'){const stageIndex=JOURNEY.findIndex(stage=>stage.id===S.openStage);const hashIndex=Number(S.openStage)-1;if(stageIndex>=0)S.activeView=stageIndex;else if(Number.isInteger(hashIndex)&&hashIndex>=0&&hashIndex<JOURNEY.length)S.activeView=hashIndex}
   if(typeof S.activeView==='number'&&(S.activeView<0||S.activeView>=JOURNEY.length))S.activeView=0;
   const activeStage=typeof S.activeView==='number';
@@ -289,23 +305,25 @@ function journey(){
   const selectedStage=JOURNEY[stageIndex];
   S.openStage=activeStage?selectedStage?.id||'':'';
   if(selectedStage&&location.hash.startsWith('#stage-')&&!/^#stage-\d+$/.test(location.hash))replaceJourneyHash(`stage-${stageIndex+1}`);
-  const personalStats=stageProgress({tasks:S.customTasks});
   const navRows=JOURNEY.map((stage,index)=>{
     const stats=stageProgress(stage),selected=activeStage&&index===stageIndex;
-    return `<button type="button" class="journey-rail-row ${selected?'is-current':''}" data-a="selectJourneyView" data-view="${index}" ${selected?'aria-current="true"':''}><span>${e(stage.title)}</span><span class="journey-rail-count">${stats.completed}/${stats.total}</span></button>`;
+    return `<button type="button" class="journey-rail-row ${selected?'is-current':''}" data-a="selectJourneyView" data-view="${index}" ${selected?'aria-current="page"':''}><span class="journey-stage-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="journey-stage-label">${e(stage.title)}</span><span class="journey-rail-count">${stats.completed}/${stats.total}</span></button>`;
   }).join('');
-  const localSupport=next?`<section class="next-up"><span class="next-up-arrow" aria-hidden="true">→</span><div class="next-up-copy"><p>Next up</p><div><strong>${e(next.title)}</strong><span> · ${e(next.time)}</span></div></div><div class="next-up-actions"><button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Open this task</button><button class="journey-text-link" data-a="selectJourneyView" data-view="local">Find local support</button></div></section>`:'';
-  const stageView=`${localSupport}<section class="journey-stage-view" aria-labelledby="journey-stage-title"><header class="journey-stage-header"><div class="journey-stage-heading"><h2 id="journey-stage-title">${e(selectedStage.title)}</h2><span>${stageProgress(selectedStage).completed} of ${stageProgress(selectedStage).total} done</span></div><p>${e(selectedStage.summary)}</p></header><div class="journey-task-list">${selectedStage.tasks.map(journeyTaskCard).join('')}</div></section>`;
-  const personalView=`<section class="journey-personal-view"><h2>My personal tasks</h2><p>Add steps that matter to your own situation. Personal tasks are private to this browser.</p><div class="journey-task-list">${personalTasksView()||'<p class="empty-state">No personal tasks yet. Add one when you are ready.</p>'}</div><form data-f="personalTask" class="journey-personal-form"><div><label for="new-task-title">Your task</label><input class="journey-field" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"></div><button class="btn" type="submit">Add personal task</button><div class="journey-personal-note"><label for="new-task-notes">A short note (optional)</label><textarea class="journey-field" id="new-task-notes" name="notes" maxlength="240" placeholder="What would help you get started?"></textarea></div></form></section>`;
-  return `<div class="journey-page ${findTask(S.openTask)?'has-open-task':''}">${journeyLanguageNote()}<header class="journey-title"><h1>My Journey</h1><p class="journey-intro">Six stages, in order. Open a task to see what to do and where to get help. Skip what does not apply to you.</p><div class="journey-progress-summary"><strong>${progress.completed} of ${progress.total} tasks done</strong><span>Skipped tasks are not counted</span></div><div class="bar" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${progress.percent}%"></i></div><p class="storage-notice">${S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. If you reload this page, your progress will be cleared. <button class="journey-text-link" data-a="nav" data-v="acc">Create demo profile</button> to keep it on this device.'}</p></header><div class="journey-workspace"><nav class="journey-rail" aria-label="Stages"><span class="journey-rail-label">Stages</span>${navRows}<div class="journey-rail-extra"><button type="button" class="journey-rail-row ${S.activeView==='personal'?'is-current':''}" data-a="selectJourneyView" data-view="personal" ${S.activeView==='personal'?'aria-current="true"':''}><span>My personal tasks</span><span class="journey-rail-count">${personalStats.completed}/${personalStats.total}</span></button><button type="button" class="journey-rail-row ${S.activeView==='local'?'is-current':''}" data-a="selectJourneyView" data-view="local" ${S.activeView==='local'?'aria-current="true"':''}><span>Find local resources</span></button></div></nav><div class="journey-main">${activeStage?stageView:S.activeView==='personal'?personalView:resourceFinder()}</div></div><div class="journey-live visually-hidden" aria-live="polite" aria-atomic="true">${e(S.journeyAnnouncement)}</div></div>`;
+  const stageOptions=JOURNEY.map((stage,index)=>`<option value="${index}" ${activeStage&&index===stageIndex?'selected':''}>${e(stage.title)} · ${stageProgress(stage).completed}/${stageProgress(stage).total}</option>`).join('');
+  const stageNext=activeStage?nextJourneyTask(selectedStage.tasks):null;
+  const stageCompleted=activeStage?stageProgress(selectedStage).completed:0;
+  const localSupport=activeStage&&!S.openTask?(stageNext?`<section class="next-up"><p class="next-up-label">${stageCompleted?'Next up in '+e(selectedStage.title):'A good place to start'}</p><div class="next-up-task"><strong>${e(stageNext.title)}</strong><span>${e(stageNext.time)}</span></div><button class="journey-text-link" data-a="openTask" data-taskid="${e(stageNext.id)}">See the steps <span aria-hidden="true">→</span></button></section>`:`<section class="next-up next-up-complete" role="status"><p>You’re all set with this stage. Revisit any task or choose another stage.</p></section>`):'';
+  const stageView=`<section class="journey-stage-view" aria-labelledby="journey-stage-title"><header class="journey-stage-header"><p class="journey-stage-kicker">Stage ${String(stageIndex+1).padStart(2,'0')} / ${String(JOURNEY.length).padStart(2,'0')}</p><div class="journey-stage-heading"><h2 id="journey-stage-title">${e(selectedStage.title)}</h2><span>${stageProgress(selectedStage).completed} of ${stageProgress(selectedStage).total} complete</span></div><p>${e(selectedStage.summary)}</p></header>${localSupport}<div class="journey-task-list">${selectedStage.tasks.map(journeyTaskCard).join('')}</div></section>`;
+  const localNav=`<button type="button" class="journey-rail-row journey-resource-nav ${S.activeView==='local'?'is-current':''}" data-a="selectJourneyView" data-view="local" ${S.activeView==='local'?'aria-current="page"':''}><span>Find local resources</span><span aria-hidden="true">→</span></button>`;
+  const welcomeProgress=progress.completed?`<p class="journey-progress-summary">${progress.completed} ${progress.completed===1?'step':'steps'} completed</p>`:'';
+  return `<div class="journey-page ${findTask(S.openTask)&&!findTask(S.openTask).custom?'has-open-task':''}">${journeyLanguageNote()}<header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="journey-intro">Start anywhere. Take one step at a time. Skip what doesn’t apply. No account required.</p></div>${welcomeProgress}</header><div class="journey-workspace"><nav class="journey-rail" aria-label="Journey stages"><span class="journey-rail-label">Choose a stage</span><div class="journey-rail-list">${navRows}</div><label class="visually-hidden" for="journey-stage-select">Choose a stage</label><select class="journey-stage-select" id="journey-stage-select" data-a="selectJourneyStage">${stageOptions}</select><div class="journey-rail-extra">${localNav}</div></nav><div class="journey-main">${activeStage?stageView:resourceFinder()}</div></div><div class="journey-live visually-hidden" aria-live="polite" aria-atomic="true">${e(S.journeyAnnouncement)}</div></div>`;
 }
-const journeyHashForView=view=>typeof view==='number'?`stage-${view+1}`:view==='personal'?'personal':'local-help';
+const journeyHashForView=view=>typeof view==='number'?`stage-${view+1}`:view==='local'?'local-help':'stage-1';
 const replaceJourneyHash=hash=>history.replaceState(history.state,'',`${location.pathname}${location.search}#${encodeURIComponent(hash)}`);
 function journeyHeaderHeight(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h'))||76}
 function scrollJourneyRailToCurrentView(){
   if(!matchMedia('(max-width:1023px)').matches)return;
-  const current=document.querySelector('.journey-rail-row[aria-current="true"]'),rail=document.querySelector('.journey-rail');
-  if(current&&rail)rail.scrollTo({left:current.offsetLeft-rail.offsetLeft,behavior:'auto'});
+  document.querySelector('.journey-rail-row[aria-current="page"]')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
 }
 function focusAndScrollJourneyTask(taskId){
   const row=document.getElementById(`task-${CSS.escape(taskId)}`);
@@ -318,9 +336,10 @@ function focusAndScrollJourneyTask(taskId){
 function openTask(taskId,{source='interaction'}={}){
   const task=findTask(taskId);
   if(!task)return;
+  if(task.custom&&S.page==='journey'){selectJourneyView(0);return}
   const stage=stageForTask(taskId);
   const stageIndex=JOURNEY.findIndex(item=>item.id===stage.id);
-  const view=task.custom?'personal':Math.max(0,stageIndex);
+  const view=task.custom?0:Math.max(0,stageIndex);
   if(S.page!=='journey'){
     S.activeView=view;
     S.openStage=stage.id;
@@ -371,7 +390,7 @@ function closeJourneyTask(taskId){
 function selectJourneyView(view){
   const main=document.querySelector('.journey-main');
   const shouldScroll=main&&main.getBoundingClientRect().top<journeyHeaderHeight();
-  S.activeView=typeof view==='number'?view:view==='personal'?'personal':'local';
+  S.activeView=Number.isInteger(view)&&view>=0&&view<JOURNEY.length?view:view==='local'?'local':0;
   S.openTask='';
   S.pendingTaskOpen='';
   S.openStage=typeof S.activeView==='number'?JOURNEY[S.activeView]?.id||JOURNEY[0].id:'';
@@ -379,7 +398,7 @@ function selectJourneyView(view){
   render();
   requestAnimationFrame(()=>{
     scrollJourneyRailToCurrentView();
-    const target=document.querySelector('.journey-stage-header,.journey-personal-view h2,.journey-local-view h2');
+    const target=document.querySelector('.journey-stage-header,.journey-local-view h2');
     if(shouldScroll&&target){
       const top=target.getBoundingClientRect().top+window.scrollY-journeyHeaderHeight()-24;
       window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -391,8 +410,8 @@ function setJourneyTaskStatus(taskId,status){
   if(status==='completed')state.completedAt=new Date().toISOString();
   S.journey[taskId]=state;
   save();
-  const progress=journeyProgress();
-  S.journeyAnnouncement=status==='completed'?`Task marked done. ${progress.completed} of ${progress.total} tasks done.`:`Task status updated. ${progress.completed} of ${progress.total} tasks done.`;
+  const progress=stageProgress({tasks:JOURNEY.flatMap(stage=>stage.tasks)});
+  S.journeyAnnouncement=status==='completed'?`Task marked done. ${progress.completed} of ${progress.total} tasks done.`:`Task marked not done. ${progress.completed} of ${progress.total} tasks done.`;
   S.toast=status==='completed'?'Task marked completed':'';
   render();
   requestAnimationFrame(()=>document.querySelector(`#task-${CSS.escape(taskId)} .task-toggle`)?.focus({preventScroll:true}));
@@ -401,7 +420,7 @@ window.addEventListener('hashchange',()=>{
   if(S.page!=='journey')return;
   const hash=decodeURIComponent(location.hash.slice(1));
   if(hash.startsWith('task-')){openTask(hash.slice(5),{source:'hash'});return}
-  if(hash==='personal'||hash==='local-help'){selectJourneyView(hash==='personal'?'personal':'local');return}
+  if(hash==='personal'||hash==='local-help'){selectJourneyView(hash==='personal'?0:'local');return}
   if(hash.startsWith('stage-')){
     const value=hash.slice(6),index=Number(value)-1;
     const stageIndex=Number.isInteger(index)&&index>=0&&index<JOURNEY.length?index:JOURNEY.findIndex(stage=>stage.id===value);
@@ -955,17 +974,17 @@ document.addEventListener('click',ev=>{
   S.openStage=el.dataset.stageid||'';
   go('journey',null,'stage-'+S.openStage);
  }else if(a==='openTask'&&id){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>openTask(id,{source:'menu'}),140)}else openTask(id,{source:'related'})}
- else if(a==='selectJourneyView'){const value=el.dataset.view;selectJourneyView(value==='personal'||value==='local'?value:Number(value))}
+ else if(a==='selectJourneyView'){const value=el.dataset.view;selectJourneyView(value==='local'?value:Number(value))}
  else if(a==='toggleTask'&&id){if(S.openTask===id)closeJourneyTask(id);else openTask(id,{source:'row'})}
- else if((a==='toggleCompletion'||a==='markTaskDone')&&id){const status=a==='markTaskDone'?'completed':taskState(findTask(id)).status==='completed'?'not-started':'completed';setJourneyTaskStatus(id,status)}
+ else if(a==='toggleCompletion'&&id){const status=taskState(findTask(id)).status==='completed'?'not-started':'completed';setJourneyTaskStatus(id,status)}
  else if(a==='skipTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'skipped'};if(S.openTask===id)S.openTask='';S.pendingTaskOpen='';save();replaceJourneyHash(journeyHashForView(S.activeView));render()}
  else if(a==='restoreTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'not-started'};save();render()}
  else if(a==='openFinder'){S.rfCategory=el.dataset.category||'All services';selectJourneyView('local');save()}
  else if(a==='scrollTo'){document.getElementById(el.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})}
 });
-document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a,id=el.dataset.taskid;if(a==='taskStatus'&&id){setJourneyTaskStatus(id,el.value)}else if(a==='taskDate'&&id){S.journey[id]={...(S.journey[id]||{status:'not-started',notes:''}),date:el.value};save();render()}else if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
-document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='taskNotes'&&el.dataset.taskid){const id=el.dataset.taskid;S.journey[id]={...(S.journey[id]||{status:'not-started',date:''}),notes:el.value};save()}else if(el.id==='resource-county'){S.rfCounty=el.value}});
-document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={id:'personal-'+Date.now().toString(36),title,what:notes||title,why:'A personal reminder can help you focus on a step that matters to you.',how:['Choose one small next action.','Reach out to a trusted local organization if you need support.'],needs:'This depends on your situation. Avoid recording sensitive identity, immigration, or case details.',time:'Your choice',resources:['local'],related:[],custom:true};S.customTasks.unshift(task);S.journey[task.id]={status:'not-started',notes:'',date:''};S.activeView='personal';save();openTask(task.id,{source:'personal-form'})}});
+document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a;if(a==='selectJourneyStage'){selectJourneyView(Number(el.value))}else if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
+document.addEventListener('input',ev=>{const el=ev.target;if(el.id==='resource-county')S.rfCounty=el.value});
+document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}});
 const done=()=>{if(S.page==='imm'&&S.done)0};
 if(S.page==='journey'&&S.openTask&&findTask(S.openTask))S.pendingTaskOpen=S.openTask;
 render();
