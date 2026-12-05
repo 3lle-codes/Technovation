@@ -480,6 +480,30 @@ window.createImminentCommunity = ({
                     </div>
 
                 </div>
+                <!-- INTERACTIVE COMMUNITY MAP -->
+
+                <section class="discover-map-section">
+
+                    <div class="discover-map-heading">
+
+                        <h3>Explore your area</h3>
+
+                        <p>
+                            Select a marker to explore matching community listings.
+                        </p>
+
+                    </div>
+
+                    <div id="community-map"
+                        aria-label="Map of community listing areas">
+                    </div>
+
+                    <p class="discover-map-note">
+                        Preview mode: markers indicate approximate city locations,
+                        not actual event venues.
+                    </p>
+
+                </section>
 
                 <!-- LISTING RESULTS -->
 
@@ -620,7 +644,8 @@ window.createImminentCommunity = ({
         render: com,
         selectTab,
         reset,
-        applyFilters
+        applyFilters,
+        getListings: communityFiltered
     };
 
 };

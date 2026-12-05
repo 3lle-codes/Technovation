@@ -805,6 +805,9 @@ function pageFooter(){
 }
 let initialHashScroll=true;
 function render(){
+ if (window.ImminentCommunityMap) {
+      window.ImminentCommunityMap.destroy();
+  }
  closeActiveRoutePreview?.();
  closeActiveRoutePreview=null;
  const V={home,timeline,journey,imm,ice,lang,com,circle,acc};
@@ -839,6 +842,15 @@ function render(){
  document.documentElement.classList.add('js');
  if(S.page==='home')setupHomeEnhancements();
  if(S.page==='imm')applyImmigrationFilters();
+ if (
+    S.page === 'com' &&
+    community &&
+    window.ImminentCommunityMap
+) {
+    window.ImminentCommunityMap.mount(
+        community.getListings()
+    );
+}
  if(initialHashScroll&&location.hash&&S.page!=='journey')requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
  if(S.page==='journey')requestAnimationFrame(scrollJourneyRailToCurrentView);
  initialHashScroll=false;

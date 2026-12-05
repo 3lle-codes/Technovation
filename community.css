@@ -45,3 +45,99 @@
 .discover-footer { margin-top:48px; padding-top:32px; border-top:1px solid var(--line); }
 @media(max-width:900px){ .discover-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px){ .discover-page { padding-top:32px; } .discover-list,.discover-filters { grid-template-columns:minmax(0,1fr); } .discover-query,.discover-filter-actions { grid-column:1; } .discover-filter-actions { justify-content:flex-start; } .discover-filters,.discover-card { padding:18px; } .discover-tabs { gap:16px; } }
+
+/* ===== INTERACTIVE COMMUNITY MAP ===== */
+
+.discover-map-section {
+    margin: 24px 0 40px;
+}
+
+.discover-map-heading {
+    margin-bottom: 16px;
+}
+
+.discover-map-heading h3 {
+    font-size: 24px;
+    color: var(--ink);
+}
+
+.discover-map-heading p {
+    margin: 6px 0 0;
+    color: var(--text-3);
+    font-size: 15px;
+}
+
+#community-map {
+    width: 100%;
+    height: 420px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--blue-50);
+    overflow: hidden;
+    isolation: isolate;
+    z-index: 1;
+}
+
+/* Prevent global image styles from affecting map tiles */
+
+#community-map img {
+    max-width: none;
+}
+
+/* Map description */
+
+.discover-map-note {
+    margin: 10px 0 0;
+    color: var(--text-3);
+    font-size: 13px;
+}
+
+/* Map marker popups */
+
+.community-map-popup {
+    font-family: var(--font);
+    min-width: 180px;
+    color: var(--ink);
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.community-map-popup h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.community-map-popup p {
+    font-size: 13px;
+    color: var(--text-3);
+    margin: 6px 0;
+}
+
+.community-popup-listing {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+}
+
+.community-popup-listing strong {
+    font-size: 14px;
+    color: var(--blue);
+}
+
+/* ===== MOBILE RESPONSIVENESS ===== */
+
+@media (max-width: 600px) {
+
+    #community-map {
+        height: 320px;
+        border-radius: 12px;
+    }
+
+    .discover-map-section {
+        margin-bottom: 28px;
+    }
+
+    .discover-map-heading h3 {
+        font-size: 21px;
+    }
+
+}
