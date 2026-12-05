@@ -775,23 +775,17 @@ function lang(){
 }
 function fitems(){const q=S.q.trim().toLowerCase();const a=S.posts.filter(p=>(S.fl==='All'||p.l===S.fl)&&(S.ft==='All'||p.t===S.ft)&&(!q||(p.h+' '+p.b).toLowerCase().includes(q)));
 return a.length?a.map(p=>`<article class="fi"><div class="meta"><span class="tag">${e(p.t)}</span><span>${e(p.l)}</span>${p.createdAt?`<time datetime="${e(p.createdAt)}">${e(new Date(p.createdAt).toLocaleDateString())}</time>`:''}</div><h3>${e(p.h)}</h3><p style="margin:0 0 8px;color:var(--mut)">${e(p.b)}</p><div class="meta">By ${e(p.a)}</div></article>`).join(''):'<div class="empty-state"><b>No posts yet.</b><br>Start the first discussion, or adjust the filters.</div>'}
-function com(){
- const categories=[
-  {id:'culture',title:'Cultural organizations and community centers',detail:'Look for cultural associations, community centers, and welcoming groups.',query:'cultural community center'},
-  {id:'faith',title:'Faith and spiritual communities',detail:'Search for places of worship and community gatherings.',query:'church temple mosque spiritual community'},
-  {id:'market',title:'Markets and grocery stores',detail:'Find grocery stores, markets, and familiar ingredients nearby.',query:'grocery market'},
-  {id:'restaurant',title:'Restaurants and cafés',detail:'Explore local restaurants, cafés, and places to meet.',query:'restaurant cafe'},
-  {id:'event',title:'Festivals and public events',detail:'Find public gatherings and confirm dates with each organizer.',query:'cultural festival community events'}
- ];
- const chosen=categories.filter(category=>S.communityCategory==='all'||category.id===S.communityCategory);
- const language=S.communityLanguage==='All languages'?'':S.communityLanguage;
- return `<div class="communities-page">
- <header class="community-intro"><h1>Communities</h1><p>Discover cultural places and local gatherings. Imminent does not host or verify listings; searches open external map or event results.</p></header>
- <section class="community-search" aria-labelledby="community-search-title"><h2 id="community-search-title">Set your search area</h2><form data-f="cloc" class="row"><div><label for="community-location">City, county, or ZIP code</label><input class="inp" id="community-location" name="county" maxlength="80" value="${e(S.county)}" placeholder="e.g. King County, Washington"></div><div><label for="community-culture">Culture or community</label><select class="inp" id="community-culture" name="cult">${CULT.map(value=>`<option ${value===S.cult?'selected':''}>${e(value)}</option>`).join('')}</select></div><div><label for="community-language">Language to include (optional)</label><select class="inp" id="community-language" name="language">${JOURNEY_LANGUAGES.map(value=>`<option ${value===S.communityLanguage?'selected':''}>${e(value)}</option>`).join('')}</select></div><div><label for="community-category">Place or event type</label><select class="inp" id="community-category" name="category"><option value="all" ${S.communityCategory==='all'?'selected':''}>All categories</option>${categories.map(category=>`<option value="${category.id}" ${S.communityCategory===category.id?'selected':''}>${e(category.title)}</option>`).join('')}</select></div><button class="community-submit" type="submit">Search places <span aria-hidden="true">→</span></button></form><p class="community-note">A county or city is enough. Results are external and unverified; confirm the address, hours, cost, language access, and event details with the organizer.</p></section>
- <section class="community-explore" aria-labelledby="community-results-title"><div class="community-section-head"><div><p class="community-kicker">Explore nearby</p><h2 id="community-results-title">Places to start looking</h2></div><span class="community-count">${chosen.length} search ${chosen.length===1?'category':'categories'}</span></div>
- <div class="community-list">${chosen.map((category,index)=>{const terms=[S.cult,category.query,language,S.county.trim()].filter(Boolean).join(' '),url=category.id==='event'?'https://www.google.com/search?q='+encodeURIComponent(terms):map(terms);return `<article class="community-result" style="--community-index:${index}"><div><h3>${e(category.title)}</h3><p>${e(category.detail)} Search terms include ${e(S.cult)}${language?', '+e(language):''}${S.county?', near '+e(S.county):''}.</p></div>${ext(url,category.id==='event'?'Search events':'Search maps','community-result-link')}</article>`}).join('')}</div></section>
- <p class="community-circle-note">Looking for conversations and connections? <a href="community-circle.html">Explore Community Circle <span aria-hidden="true">→</span></a></p>
- </div>`;
+function com() {
+    if (!community) {
+        return `
+            <section class="discover-page">
+                <h1>Communities Around You</h1>
+                <p>Community data could not be loaded.</p>
+            </section>
+        `;
+    }
+
+    return community.render();
 }
 /* Community Circle posts are user-created and stored in this browser's IndexedDB. */
 function circle(){return `<header class="page-title"><h1>Community Circle</h1><p class="lead">Start a conversation about everyday life, language learning, housing, and new beginnings.</p></header>
@@ -850,7 +844,19 @@ function render(){
  initialHashScroll=false;
 }
 
-const $=s=>document.querySelector(s);
+const $ = s => document.querySelector(s);
+const community =
+  S.page === 'com' &&
+  window.createImminentCommunity &&
+  window.ImminentCommunityData
+      ? window.createImminentCommunity({
+          S,
+          e,
+          CULT,
+          JOURNEY_LANGUAGES,
+          render
+      })
+      : null;
 const go=(p,sub,hash='')=>{const page=sub==='pron'?'pron':p,url=PAGE_URL[page];if(url)location.href=url+(hash?'#'+encodeURIComponent(hash):'')};
 const toast=m=>{S.toast=m;render()};
 const updateMenuPresentation=open=>{
@@ -942,6 +948,10 @@ document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset.a==='im
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='q'){S.q=el.value;$('#fl-list').innerHTML=fitems()}else if(el.dataset.a==='immSearch'){S.immQuery=el.value;applyImmigrationFilters()}});
 const PII=/\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w+|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|passport|alien registration|receipt number|case number/i;
 document.addEventListener('submit',async ev=>{const f=ev.target.dataset.f;if(!f)return;ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
+if (f === 'communityFilters') {
+    community?.applyFilters(d);
+    return;
+}
 if(f==='personalize'){S.goal=Object.prototype.hasOwnProperty.call(GOALS,d.goal)?d.goal:'settle';S.lv=LV.includes(d.lv)?d.lv:'A1';S.done.level=true;S.county=(d.county||'').trim().slice(0,80);save();toast('Your timeline has been updated.')}
  else if(f==='county'){S.county=(d.county||'').trim().slice(0,80);save();toast(S.county?'Area set to '+S.county:'Area cleared.')}
 else if(f==='cloc'){S.county=(d.county||'').trim().slice(0,80);S.cult=CULT.includes(d.cult)?d.cult:S.cult;S.communityLanguage=JOURNEY_LANGUAGES.includes(d.language)?d.language:'All languages';S.communityCategory=['all','culture','faith','market','restaurant','event'].includes(d.category)?d.category:'all';S.done.community=true;save();const params=new URLSearchParams({county:S.county,cult:S.cult,language:S.communityLanguage,category:S.communityCategory});if(S.page==='home'){location.href=`${PAGE_URL.com}?${params}`}else{history.replaceState(null,'',`${PAGE_URL.com}?${params}`);toast('Place searches updated.')}}
