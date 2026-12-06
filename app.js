@@ -224,6 +224,7 @@ if(S.page==='com'&&communitySearchParams.has('county')){
 const allJourneyTasks=()=>[...JOURNEY.flatMap(stage=>stage.tasks),...S.customTasks];
 const findTask=id=>allJourneyTasks().find(task=>task.id===id);
 const taskState=task=>S.journey[task.id]||{status:'not-started',notes:'',date:''};
+const taskStatusLabel=status=>({'not-started':'Not started','in-progress':'In progress',completed:'Completed',skipped:'Skipped'}[status]||'Not started');
 const activeTasks=()=>allJourneyTasks().filter(task=>taskState(task).status!=='skipped');
 const journeyProgress=()=>{const tasks=activeTasks(),completed=tasks.filter(task=>taskState(task).status==='completed').length;return {completed,total:tasks.length,percent:tasks.length?Math.round(completed/tasks.length*100):0}};
 const nextJourneyTask=(tasks=activeTasks())=>tasks.find(task=>!['completed','skipped'].includes(taskState(task).status));
@@ -246,7 +247,7 @@ const JOURNEY_TASK_SAFETY={
 };
 
 function journeyTaskCard(task){
-  const state=taskState(task),stage=stageForTask(task.id);
+  const state=taskState(task);
   const open=S.openTask===task.id;
   return `<article class="task" id="task-${e(task.id)}" data-status="${e(state.status)}">
 <button class="task-disclosure" data-a="toggleTask" data-taskid="${e(task.id)}" aria-expanded="${open}" aria-controls="task-panel-${e(task.id)}"><span class="task-marker" aria-hidden="true"></span><span class="task-row-copy"><span class="task-title">${e(task.title)}</span><span class="task-meta">${e(taskStatusLabel(state.status))} <span aria-hidden="true">·</span> Estimated ${e(task.time)}</span></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></button>
@@ -261,39 +262,8 @@ ${task.obstacle?`<section class="obstacle"><h3>${e(task.obstacle.title)}</h3><p>
 <div class="task-tools">${state.status==='skipped'?`<button class="btn o s" data-a="restoreTask" data-taskid="${e(task.id)}">Add this task back</button>`:`<button class="btn o s" data-a="skipTask" data-taskid="${e(task.id)}">Skip — not relevant to me</button>`}</div>
 ${task.related?.length?`<div class="task-related-section"><h3>Related tasks</h3><div class="task-related">${task.related.map(id=>{const related=findTask(id);return related?`<button class="btn o s" data-a="openTask" data-taskid="${e(id)}">${e(related.title)} →</button>`:''}).join('')}</div></div>`:''}
 </div></article>`;
-  const state=taskState(task),open=S.openTask===task.id;
-  const pending=S.pendingTaskOpen===task.id;
-  const stage=JOURNEY.find(item=>item.tasks.some(candidate=>candidate.id===task.id));
-  const next=nextJourneyTask(stage?.tasks||S.customTasks)?.id===task.id;
-  const statusText=state.status==='completed'?'Done':state.status==='skipped'?'Skipped':'';
-  const resources=(task.resources||[]).map(id=>{
-    const resource=JOURNEY_RESOURCES[id];
-    return resource?`<article class="task-resource"><a class="task-resource-title" href="${e(resource.url)}" target="_blank" rel="noopener noreferrer" aria-label="${e(resource.name)}. Visit resource; opens in new tab">${e(resource.name)}<span aria-hidden="true">↗</span></a><p>${e(resource.detail)}</p><span class="task-resource-kind">${e(resource.kind)}</span></article>`:'';
-  }).join('');
-  const obstacle=task.obstacle?`<section class="task-extra task-help"><h3>If you get stuck</h3><h4>${e(task.obstacle.title)}</h4><p>${e(task.obstacle.text)}</p><h4>Helpful words</h4><ul>${task.obstacle.vocabulary.map(word=>`<li>${e(word)}</li>`).join('')}</ul><p><b>Try saying:</b> ${e(task.obstacle.phrase)}</p><div class="task-help-links"><button class="journey-text-link" data-a="openFinder" data-category="${e(taskFinderCategory(task.id))}">Find local support by county and language</button>${task.id==='interview-preparation'||task.id==='job-applications'?'<button class="journey-text-link" data-a="nav" data-v="lang">Practice English phrases</button>':''}</div></section>`:'';
-  const related=task.related?.length?`<section class="task-extra"><h3>Related tasks</h3><div class="task-related">${task.related.map(id=>{const item=findTask(id);return item?`<button class="journey-related-link" data-a="openTask" data-taskid="${e(id)}">${e(item.title)} <span aria-hidden="true">→</span></button>`:''}).join('')}</div></section>`:'';
-  const safetyNote=JOURNEY_TASK_SAFETY[task.id];
-  const expanded=Boolean(open&&!pending);
-  return `<article class="task ${next?'is-next':''} ${open?'is-open':''} ${state.status==='skipped'?'is-skipped':''}" id="task-${e(task.id)}" data-status="${e(state.status)}">
-<div class="task-row ${state.status==='skipped'?'has-restore':''}">
-${state.status==='skipped'?'<span class="task-check task-check-static" aria-hidden="true"><span class="task-marker"></span></span>':`<button class="task-check" type="button" data-a="toggleCompletion" data-taskid="${e(task.id)}" aria-label="${state.status==='completed'?'Mark as not done':'Mark as done'}: ${e(task.title)}" aria-pressed="${state.status==='completed'}"><span class="task-marker" aria-hidden="true">${state.status==='completed'?'✓':''}</span></button>`}
-<button class="task-toggle" type="button" data-a="toggleTask" data-taskid="${e(task.id)}" aria-expanded="${open}" aria-controls="task-panel-${e(task.id)}"><span class="task-title" id="task-title-${e(task.id)}">${e(task.title)}</span><span class="task-meta">${statusText?`${statusText} <span aria-hidden="true">·</span> `:''}${e(task.time)}</span><span class="task-chevron" aria-hidden="true">›</span></button>
-${state.status==='skipped'?`<button class="task-row-restore" data-a="restoreTask" data-taskid="${e(task.id)}">Restore task</button>`:''}
-</div>
-<div class="task-detail ${expanded?'is-open':''} ${pending?'is-pending':''}" id="task-panel-${e(task.id)}" role="region" aria-labelledby="task-title-${e(task.id)}" aria-hidden="${!expanded}">
-<div class="task-detail-inner">
-<div class="task-reading">
-<section class="task-content-block task-instructions"><h3>What you need to do</h3><p class="task-what">${e(task.what)}</p><h4>Steps</h4><ol>${task.how.map(step=>`<li>${e(step)}</li>`).join('')}</ol></section>
-${state.status==='skipped'?'':`<div class="task-actions"><button class="journey-text-link" data-a="skipTask" data-taskid="${e(task.id)}">Skip — not relevant to me</button><button class="btn task-done-button" data-a="toggleCompletion" data-taskid="${e(task.id)}">${state.status==='completed'?'Mark as not done':'Mark as done'}</button></div>`}
-</div>
-<section class="task-content-block"><h3>Why this matters</h3><p>${e(task.why)}</p></section>
-<section class="task-content-block"><h3>What you may need</h3><p>${e(task.needs)}</p></section>
-${safetyNote?`<aside class="task-safety-note" role="note"><strong>Keep in mind</strong><p>${e(safetyNote)}</p></aside>`:''}
-${resources?`<section class="task-content-block"><h3>Helpful resources</h3><div class="task-resources">${resources}</div></section>`:''}
-${obstacle}
-${related}
-</div></div></article>`;
 }
+const personalTasksView=()=>S.customTasks.map(journeyTaskCard).join('');
 function resourceFinder(){
   const locValue=(S.rfCounty||S.county||'').trim(),category=S.rfCategory||'All services',language=S.rfLanguage||'All languages';
   const terms=[category==='All services'?'newcomer support':category,language==='All languages'?'':language,locValue].filter(Boolean).join(' ');
@@ -437,31 +407,6 @@ ${next?`<section class="next-up"><p class="next-up-label"><span>Next up</span><s
     <h2>My personal tasks</h2>
 <p>Add steps that matter to your own situation. Personal tasks are private to this browser.</p>${personalTasksView()||'<p class="empty-state">No personal tasks yet. Add one when you are ready.</p>'}<form data-f="personalTask"><label for="new-task-title">Your task</label><input class="inp" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"><label for="new-task-notes">A short note (optional)</label><textarea class="inp" id="new-task-notes" name="notes" maxlength="240" placeholder="What would help you get started?"></textarea><button class="btn" type="submit">Add personal task</button></form></section></div></div>
 ${resourceFinder()}</div>`;
-  const progress=stageProgress({tasks:JOURNEY.flatMap(stage=>stage.tasks)});
-  const viewFromHash=location.hash==='#personal'?'personal':location.hash==='#local-help'?'local':null;
-  if(viewFromHash==='personal'){S.activeView=0;replaceJourneyHash('stage-1')}
-  else if(viewFromHash)S.activeView=viewFromHash;
-  if(S.openTask){const task=findTask(S.openTask);if(task&&!task.custom)S.activeView=JOURNEY.findIndex(stage=>stage.id===stageForTask(task.id).id);else if(task?.custom){S.openTask='';S.pendingTaskOpen='';S.activeView=0;replaceJourneyHash('stage-1')}}
-  if(S.activeView==='personal')S.activeView=0;
-  if(S.openStage&&typeof S.activeView==='number'){const stageIndex=JOURNEY.findIndex(stage=>stage.id===S.openStage);const hashIndex=Number(S.openStage)-1;if(stageIndex>=0)S.activeView=stageIndex;else if(Number.isInteger(hashIndex)&&hashIndex>=0&&hashIndex<JOURNEY.length)S.activeView=hashIndex}
-  if(typeof S.activeView==='number'&&(S.activeView<0||S.activeView>=JOURNEY.length))S.activeView=0;
-  const activeStage=typeof S.activeView==='number';
-  const stageIndex=typeof S.activeView==='number'?S.activeView:0;
-  const selectedStage=JOURNEY[stageIndex];
-  S.openStage=activeStage?selectedStage?.id||'':'';
-  if(selectedStage&&location.hash.startsWith('#stage-')&&!/^#stage-\d+$/.test(location.hash))replaceJourneyHash(`stage-${stageIndex+1}`);
-  const navRows=JOURNEY.map((stage,index)=>{
-    const stats=stageProgress(stage),selected=activeStage&&index===stageIndex;
-    return `<button type="button" class="journey-rail-row ${selected?'is-current':''}" data-a="selectJourneyView" data-view="${index}" ${selected?'aria-current="page"':''}><span class="journey-stage-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="journey-stage-label">${e(stage.title)}</span><span class="journey-rail-count">${stats.completed}/${stats.total}</span></button>`;
-  }).join('');
-  const stageOptions=JOURNEY.map((stage,index)=>`<option value="${index}" ${activeStage&&index===stageIndex?'selected':''}>${e(stage.title)} · ${stageProgress(stage).completed}/${stageProgress(stage).total}</option>`).join('');
-  const stageNext=activeStage?nextJourneyTask(selectedStage.tasks):null;
-  const stageCompleted=activeStage?stageProgress(selectedStage).completed:0;
-  const localSupport=activeStage&&!S.openTask?(stageNext?`<section class="next-up"><p class="next-up-label">${stageCompleted?'Next up in '+e(selectedStage.title):'A good place to start'}</p><div class="next-up-task"><strong>${e(stageNext.title)}</strong><span>${e(stageNext.time)}</span></div><button class="journey-text-link" data-a="openTask" data-taskid="${e(stageNext.id)}">See the steps <span aria-hidden="true">→</span></button></section>`:`<section class="next-up next-up-complete" role="status"><p>You’re all set with this stage. Revisit any task or choose another stage.</p></section>`):'';
-  const stageView=`<section class="journey-stage-view" aria-labelledby="journey-stage-title"><header class="journey-stage-header"><p class="journey-stage-kicker">Stage ${String(stageIndex+1).padStart(2,'0')} / ${String(JOURNEY.length).padStart(2,'0')}</p><div class="journey-stage-heading"><h2 id="journey-stage-title">${e(selectedStage.title)}</h2><span>${stageProgress(selectedStage).completed} of ${stageProgress(selectedStage).total} complete</span></div><p>${e(selectedStage.summary)}</p></header>${localSupport}<div class="journey-task-list">${selectedStage.tasks.map(journeyTaskCard).join('')}</div></section>`;
-  const localNav=`<button type="button" class="journey-rail-row journey-resource-nav ${S.activeView==='local'?'is-current':''}" data-a="selectJourneyView" data-view="local" ${S.activeView==='local'?'aria-current="page"':''}><span>Find local resources</span><span aria-hidden="true">→</span></button>`;
-  const welcomeProgress=progress.completed?`<p class="journey-progress-summary">${progress.completed} ${progress.completed===1?'step':'steps'} completed</p>`:'';
-  return `<div class="journey-page ${findTask(S.openTask)&&!findTask(S.openTask).custom?'has-open-task':''}">${journeyLanguageNote()}<header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="journey-intro">Start anywhere. Take one step at a time. Skip what doesn’t apply. No account required.</p></div>${welcomeProgress}</header><div class="journey-workspace"><nav class="journey-rail" aria-label="Journey stages"><span class="journey-rail-label">Choose a stage</span><div class="journey-rail-list">${navRows}</div><label class="visually-hidden" for="journey-stage-select">Choose a stage</label><select class="journey-stage-select" id="journey-stage-select" data-a="selectJourneyStage">${stageOptions}</select><div class="journey-rail-extra">${localNav}</div></nav><div class="journey-main">${activeStage?stageView:resourceFinder()}</div></div><div class="journey-live visually-hidden" aria-live="polite" aria-atomic="true">${e(S.journeyAnnouncement)}</div></div>`;
 }
 const journeyHashForView=view=>typeof view==='number'?`stage-${view+1}`:view==='local'?'local-help':'stage-1';
 const replaceJourneyHash=hash=>history.replaceState(history.state,'',`${location.pathname}${location.search}#${encodeURIComponent(hash)}`);
@@ -1126,7 +1071,8 @@ document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-a]');
  if(!el)return;
  const a=el.dataset.a,id=el.dataset.taskid;
- if(a==='immCategoryRail'){S.immCategory=el.dataset.v||'all';render()}
+ if(a==='toggleTask'&&id){S.openTask=S.openTask===id?'':id;render()}
+ else if(a==='immCategoryRail'){S.immCategory=el.dataset.v||'all';render()}
  else if(a==='stageNav'){
   const preview=document.querySelector('.route-preview');
   if(ev.detail&&matchMedia('(max-width:1023px)').matches&&el.matches('.route-stop')&&(!preview?.classList.contains('is-visible')||preview.dataset.stageId!==el.dataset.stageid)){
@@ -1154,18 +1100,6 @@ document.addEventListener('click',ev=>{
 document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a,id=el.dataset.taskid;if(a==='taskStatus'&&id){const state=S.journey[id]||{status:'not-started',notes:'',date:''};state.status=el.value;if(el.value==='completed')state.completedAt=new Date().toISOString();S.journey[id]=state;save();S.toast=el.value==='completed'?'Task marked completed':'';render();if(el.value==='completed')requestAnimationFrame(()=>document.querySelector(`[data-taskid="${CSS.escape(id)}"]`)?.focus())}else if(a==='taskDate'&&id){S.journey[id]={...(S.journey[id]||{status:'not-started',notes:''}),date:el.value};save();render()}else if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='taskNotes'&&el.dataset.taskid){const id=el.dataset.taskid;S.journey[id]={...(S.journey[id]||{status:'not-started',date:''}),notes:el.value};save()}else if(el.id==='resource-county'){S.rfCounty=el.value}});
 document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={id:'personal-'+Date.now().toString(36),title,what:notes||title,why:'A personal reminder can help you focus on a step that matters to you.',how:['Choose one small next action.','Reach out to a trusted local organization if you need support.'],needs:'This depends on your situation. Avoid recording sensitive identity, immigration, or case details.',time:'Your choice',resources:['local'],related:[],custom:true};S.customTasks.unshift(task);S.journey[task.id]={status:'not-started',notes:'',date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
- }else if(a==='openTask'&&id){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>openTask(id,{source:'menu'}),140)}else openTask(id,{source:'related'})}
- else if(a==='selectJourneyView'){const value=el.dataset.view;selectJourneyView(value==='local'?value:Number(value))}
- else if(a==='toggleTask'&&id){if(S.openTask===id)closeJourneyTask(id);else openTask(id,{source:'row'})}
- else if(a==='toggleCompletion'&&id){const status=taskState(findTask(id)).status==='completed'?'not-started':'completed';setJourneyTaskStatus(id,status)}
- else if(a==='skipTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'skipped'};if(S.openTask===id)S.openTask='';S.pendingTaskOpen='';save();replaceJourneyHash(journeyHashForView(S.activeView));render()}
- else if(a==='restoreTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'not-started'};save();render()}
- else if(a==='openFinder'){S.rfCategory=el.dataset.category||'All services';selectJourneyView('local');save()}
- else if(a==='scrollTo'){document.getElementById(el.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})}
-});
-document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a;if(a==='selectJourneyStage'){selectJourneyView(Number(el.value))}else if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
-document.addEventListener('input',ev=>{const el=ev.target;if(el.id==='resource-county')S.rfCounty=el.value});
-document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}});
 const done=()=>{if(S.page==='imm'&&S.done)0};
 if(S.page==='journey'&&S.openTask&&findTask(S.openTask))S.pendingTaskOpen=S.openTask;
 render();
