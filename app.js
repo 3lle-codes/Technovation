@@ -54,11 +54,14 @@ for(const k in X2)Object.assign(T[k],X2[k]);
 */
 const pageFromDocument=document.body.dataset.page||'home';
 const S={page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',
-communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
+communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],activeView:0,openTask:'',openStage:'',journeyAnnouncement:'',pendingTaskOpen:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
 let closeActiveRoutePreview=null;
 const DEMO_PROFILE_KEY='imminent-demo-profile';
 if(location.hash.startsWith('#task-'))S.openTask=decodeURIComponent(location.hash.slice('#task-'.length));
 if(location.hash.startsWith('#stage-'))S.openStage=decodeURIComponent(location.hash.slice('#stage-'.length));
+if(location.hash==='#personal')S.activeView='personal';
+if(location.hash==='#local-help')S.activeView='local';
+if(/^#stage-\d+$/.test(location.hash))S.activeView=Number(location.hash.slice(7))-1;
 // Only an explicit demo-profile marker authorizes loading browser-persisted profile data.
 try{
   S.demoProfile=localStorage.getItem(DEMO_PROFILE_KEY)!==null;
@@ -170,7 +173,7 @@ const JOURNEY=[
     {id:'understand-area',title:'Understand your local area',what:'Get familiar with the places and services near where you live or plan to live.',why:'Knowing where to find everyday services can make settling in feel more manageable.',how:['Write down your city, county, and state.','Look at a map for nearby libraries, clinics, transit stops, and community centers.','Ask a trusted local organization which services are useful for newcomers.'],needs:'A general city or county is enough to start. You do not need to share a home address.',time:'20–45 minutes',resources:['local','findhelp'],related:['find-services','discover-support']},
     {id:'find-services',title:'Find essential services',what:'Make a short list of places to ask about food, health care, transportation, and other immediate needs.',why:'A few reliable contacts can help you get practical support when something comes up.',how:['Choose the service you need first.','Search 211 or Findhelp using your city or county.','Contact the organization directly to confirm its service area, hours, cost, and language options.'],needs:'A city, county, or ZIP code may help a directory suggest nearby services. Share only what is needed.',time:'20–60 minutes',resources:['local','findhelp','usagov'],related:['understand-area','discover-support']},
     {id:'discover-support',title:'Learn about newcomer support',what:'Explore nonprofit, community, and public programs that welcome newcomers.',why:'Local groups may offer orientation, referrals, interpretation, classes, or community connections.',how:['Search for newcomer or immigrant-serving organizations in your area.','Ask what services are available and whether there is a cost.','If a service is not available, ask for a referral to another organization.'],needs:'A general location and the type of support you want to ask about.',time:'30–60 minutes',resources:['local','findhelp'],related:['find-services','join-community']},
-    {id:'first-steps',title:'Choose your first priorities',what:'Pick the few tasks that matter most for your current circumstances. This timeline is a flexible guide, not a required order.',why:'Every person arrives with different needs; focusing on what matters to you can reduce overwhelm.',how:['Review the stages and skip anything that does not apply.','Choose one immediate task and one task for later.','Set an optional target date only if it is useful to you.'],needs:'Nothing beyond your own priorities. No immigration status or case details are needed.',time:'10–15 minutes',resources:['local'],related:['find-services','understand-area']}
+    {id:'first-steps',title:'Choose your first priorities',what:'Pick the few tasks that matter most for your current circumstances. This timeline is a flexible guide, not a required order.',why:'Every person arrives with different needs; focusing on what matters to you can reduce overwhelm.',how:['Review the stages and skip anything that does not apply.','Choose one task that feels useful now; the rest can wait.'],needs:'Nothing beyond your own priorities. No immigration status or case details are needed.',time:'10–15 minutes',resources:['local'],related:['find-services','understand-area']}
   ]},
   {id:'documents-legal',title:'Documents and Legal Support',summary:'Find reliable information and qualified help. This section does not provide legal advice.',tasks:[
     {id:'understand-documents',title:'Understand your documents',what:'Learn what official information sources say about documents that may be relevant to your own situation.',why:'Using the right source can help you understand general information without relying on rumors or unqualified advice.',how:['Use official government pages for general information.','Write down questions you want a qualified legal service provider to answer.','Do not post or send private document numbers in community forums or to unverified contacts.'],needs:'Do not upload documents here. What is relevant depends on each person; this site cannot tell you what to file or carry.',time:'20–45 minutes',resources:['uscis','immDir'],related:['find-reliable-legal','find-legal-help','avoid-scams']},
@@ -223,12 +226,24 @@ const findTask=id=>allJourneyTasks().find(task=>task.id===id);
 const taskState=task=>S.journey[task.id]||{status:'not-started',notes:'',date:''};
 const activeTasks=()=>allJourneyTasks().filter(task=>taskState(task).status!=='skipped');
 const journeyProgress=()=>{const tasks=activeTasks(),completed=tasks.filter(task=>taskState(task).status==='completed').length;return {completed,total:tasks.length,percent:tasks.length?Math.round(completed/tasks.length*100):0}};
-const nextJourneyTask=()=>activeTasks().find(task=>taskState(task).status!=='completed');
+const nextJourneyTask=(tasks=activeTasks())=>tasks.find(task=>!['completed','skipped'].includes(taskState(task).status));
 const stageProgress=stage=>{const tasks=stage.tasks.filter(task=>taskState(task).status!=='skipped'),completed=tasks.filter(task=>taskState(task).status==='completed').length;return {completed,total:tasks.length,percent:tasks.length?Math.round(completed/tasks.length*100):0}};
 const stageForTask=id=>JOURNEY.find(stage=>stage.tasks.some(task=>task.id===id))||{id:'personal',title:'My personal tasks'};
-const taskStatusLabel=status=>({'not-started':'Not started','in-progress':'In progress',completed:'Completed',skipped:'Skipped'}[status]||'Not started');
 const taskFinderCategory=id=>({'understand-renting':'Housing','find-housing-help':'Housing','find-legal-help':'Legal help','job-applications':'Jobs','interview-preparation':'Jobs'}[id]||'All services');
-const targetDateLabel=value=>value?new Date(value+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'No target date';
+const JOURNEY_TASK_SAFETY={
+  'understand-documents':'Do not upload documents here or post private document numbers in public forums.',
+  'find-reliable-legal':'Confirm who you are contacting before sharing sensitive information.',
+  'find-legal-help':'Do not share case numbers in a public search.',
+  'understand-renting':'Local rental rules vary. Do not pay a fee or deposit until you understand who receives it and what it covers.',
+  'find-housing-help':'Do not enter personal documents into a public directory.',
+  'utilities-services':'An address is not needed in this app. Share it directly with a provider only if needed.',
+  banking:'Bank requirements vary; ask the bank what it accepts before sharing information.',
+  'school-enrollment':'Enrollment requirements vary by district; ask the school directly.',
+  'prepare-resume':'Do not include sensitive identification numbers on a resume.',
+  'job-applications':'This guide does not establish work authorization or other legal requirements; ask a qualified professional about personal legal questions.',
+  'workplace-expectations':'Workplace rules vary by job and location; seek qualified help for personal legal questions.',
+  'local-events':'Requirements vary by event; check with the organizer before traveling.'
+};
 
 function journeyTaskCard(task){
   const state=taskState(task),stage=stageForTask(task.id);
@@ -246,6 +261,38 @@ ${task.obstacle?`<section class="obstacle"><h3>${e(task.obstacle.title)}</h3><p>
 <div class="task-tools">${state.status==='skipped'?`<button class="btn o s" data-a="restoreTask" data-taskid="${e(task.id)}">Add this task back</button>`:`<button class="btn o s" data-a="skipTask" data-taskid="${e(task.id)}">Skip — not relevant to me</button>`}</div>
 ${task.related?.length?`<div class="task-related-section"><h3>Related tasks</h3><div class="task-related">${task.related.map(id=>{const related=findTask(id);return related?`<button class="btn o s" data-a="openTask" data-taskid="${e(id)}">${e(related.title)} →</button>`:''}).join('')}</div></div>`:''}
 </div></article>`;
+  const state=taskState(task),open=S.openTask===task.id;
+  const pending=S.pendingTaskOpen===task.id;
+  const stage=JOURNEY.find(item=>item.tasks.some(candidate=>candidate.id===task.id));
+  const next=nextJourneyTask(stage?.tasks||S.customTasks)?.id===task.id;
+  const statusText=state.status==='completed'?'Done':state.status==='skipped'?'Skipped':'';
+  const resources=(task.resources||[]).map(id=>{
+    const resource=JOURNEY_RESOURCES[id];
+    return resource?`<article class="task-resource"><a class="task-resource-title" href="${e(resource.url)}" target="_blank" rel="noopener noreferrer" aria-label="${e(resource.name)}. Visit resource; opens in new tab">${e(resource.name)}<span aria-hidden="true">↗</span></a><p>${e(resource.detail)}</p><span class="task-resource-kind">${e(resource.kind)}</span></article>`:'';
+  }).join('');
+  const obstacle=task.obstacle?`<section class="task-extra task-help"><h3>If you get stuck</h3><h4>${e(task.obstacle.title)}</h4><p>${e(task.obstacle.text)}</p><h4>Helpful words</h4><ul>${task.obstacle.vocabulary.map(word=>`<li>${e(word)}</li>`).join('')}</ul><p><b>Try saying:</b> ${e(task.obstacle.phrase)}</p><div class="task-help-links"><button class="journey-text-link" data-a="openFinder" data-category="${e(taskFinderCategory(task.id))}">Find local support by county and language</button>${task.id==='interview-preparation'||task.id==='job-applications'?'<button class="journey-text-link" data-a="nav" data-v="lang">Practice English phrases</button>':''}</div></section>`:'';
+  const related=task.related?.length?`<section class="task-extra"><h3>Related tasks</h3><div class="task-related">${task.related.map(id=>{const item=findTask(id);return item?`<button class="journey-related-link" data-a="openTask" data-taskid="${e(id)}">${e(item.title)} <span aria-hidden="true">→</span></button>`:''}).join('')}</div></section>`:'';
+  const safetyNote=JOURNEY_TASK_SAFETY[task.id];
+  const expanded=Boolean(open&&!pending);
+  return `<article class="task ${next?'is-next':''} ${open?'is-open':''} ${state.status==='skipped'?'is-skipped':''}" id="task-${e(task.id)}" data-status="${e(state.status)}">
+<div class="task-row ${state.status==='skipped'?'has-restore':''}">
+${state.status==='skipped'?'<span class="task-check task-check-static" aria-hidden="true"><span class="task-marker"></span></span>':`<button class="task-check" type="button" data-a="toggleCompletion" data-taskid="${e(task.id)}" aria-label="${state.status==='completed'?'Mark as not done':'Mark as done'}: ${e(task.title)}" aria-pressed="${state.status==='completed'}"><span class="task-marker" aria-hidden="true">${state.status==='completed'?'✓':''}</span></button>`}
+<button class="task-toggle" type="button" data-a="toggleTask" data-taskid="${e(task.id)}" aria-expanded="${open}" aria-controls="task-panel-${e(task.id)}"><span class="task-title" id="task-title-${e(task.id)}">${e(task.title)}</span><span class="task-meta">${statusText?`${statusText} <span aria-hidden="true">·</span> `:''}${e(task.time)}</span><span class="task-chevron" aria-hidden="true">›</span></button>
+${state.status==='skipped'?`<button class="task-row-restore" data-a="restoreTask" data-taskid="${e(task.id)}">Restore task</button>`:''}
+</div>
+<div class="task-detail ${expanded?'is-open':''} ${pending?'is-pending':''}" id="task-panel-${e(task.id)}" role="region" aria-labelledby="task-title-${e(task.id)}" aria-hidden="${!expanded}">
+<div class="task-detail-inner">
+<div class="task-reading">
+<section class="task-content-block task-instructions"><h3>What you need to do</h3><p class="task-what">${e(task.what)}</p><h4>Steps</h4><ol>${task.how.map(step=>`<li>${e(step)}</li>`).join('')}</ol></section>
+${state.status==='skipped'?'':`<div class="task-actions"><button class="journey-text-link" data-a="skipTask" data-taskid="${e(task.id)}">Skip — not relevant to me</button><button class="btn task-done-button" data-a="toggleCompletion" data-taskid="${e(task.id)}">${state.status==='completed'?'Mark as not done':'Mark as done'}</button></div>`}
+</div>
+<section class="task-content-block"><h3>Why this matters</h3><p>${e(task.why)}</p></section>
+<section class="task-content-block"><h3>What you may need</h3><p>${e(task.needs)}</p></section>
+${safetyNote?`<aside class="task-safety-note" role="note"><strong>Keep in mind</strong><p>${e(safetyNote)}</p></aside>`:''}
+${resources?`<section class="task-content-block"><h3>Helpful resources</h3><div class="task-resources">${resources}</div></section>`:''}
+${obstacle}
+${related}
+</div></div></article>`;
 }
 function resourceFinder(){
   const locValue=(S.rfCounty||S.county||'').trim(),category=S.rfCategory||'All services',language=S.rfLanguage||'All languages';
@@ -256,9 +303,13 @@ function resourceFinder(){
 <form data-f="resourceSearch" class="row"><div><label for="resource-county">County, city, or ZIP code</label><input class="inp" id="resource-county" name="county" maxlength="80" value="${e(locValue)}" placeholder="e.g. King County, Washington"></div><div><label for="resource-language">Preferred language</label><select class="inp" id="resource-language" name="language">${JOURNEY_LANGUAGES.map(item=>`<option ${item===language?'selected':''}>${e(item)}</option>`).join('')}</select></div><div><label for="resource-category">Service category</label><select class="inp" id="resource-category" name="category">${JOURNEY_CATEGORIES.map(item=>`<option ${item===category?'selected':''}>${e(item)}</option>`).join('')}</select></div><button class="btn">Search resources</button></form>
 <div class="resource-results"><div class="finder-card"><h3>National starting points</h3><p class="sm">Directories can help you find nearby providers; their listings may change.</p><div class="task-tools">${ext(JOURNEY_RESOURCES.local.url,'Open 211','o s')}${ext(JOURNEY_RESOURCES.findhelp.url,'Open Findhelp','o s')}${category==='Legal help'?ext(JOURNEY_RESOURCES.immDir.url,'Immigration legal directory','o s'):''}</div></div>
 <div class="finder-card"><h3>Search outside this app</h3><p class="sm">Search terms: <b>${e(terms||'newcomer support')}</b>. External search results are not reviewed or endorsed by Imminent.</p><div class="task-tools">${ext(webQuery,'Search web','o s')}${ext(mapQuery,'Search maps','o s')}</div></div></div></section>`;
+  const external=(url,label)=>`<a class="journey-external-link" href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)} <span aria-hidden="true">↗</span><span class="visually-hidden">opens in new tab</span></a>`;
+  return `<section class="journey-local-view"><h2>Find local resources</h2><p class="journey-local-tagline">Search support that fits your situation</p><p>Choose a county, language, and service category. Imminent does not have a live local-provider database; links open external directories or unverified searches. Confirm availability, language access, cost, and eligibility directly with each organization.</p>
+<form data-f="resourceSearch" class="journey-resource-form"><div><label for="resource-county">County, city, or ZIP code</label><input class="journey-field" id="resource-county" name="county" maxlength="80" value="${e(locValue)}" placeholder="e.g. King County, Washington"></div><div><label for="resource-language">Preferred language</label><select class="journey-field" id="resource-language" name="language">${JOURNEY_LANGUAGES.map(item=>`<option ${item===language?'selected':''}>${e(item)}</option>`).join('')}</select></div><div><label for="resource-category">Service category</label><select class="journey-field" id="resource-category" name="category">${JOURNEY_CATEGORIES.map(item=>`<option ${item===category?'selected':''}>${e(item)}</option>`).join('')}</select></div><button class="btn journey-search-button">Search resources</button></form>
+<section class="journey-resource-group"><h3>National starting points</h3><p>Directories can help you find nearby providers; their listings may change.</p><div class="journey-resource-links">${external(JOURNEY_RESOURCES.local.url,'Open 211')}${external(JOURNEY_RESOURCES.findhelp.url,'Open Findhelp')}${category==='Legal help'?external(JOURNEY_RESOURCES.immDir.url,'Immigration legal directory'):''}</div></section>
+<section class="journey-resource-group"><h3>Search outside this app</h3><p>Search terms: <b>${e(terms||'newcomer support')}</b>. External search results are not reviewed or endorsed by Imminent.</p><div class="journey-resource-links">${external(webQuery,'Search web')}${external(mapQuery,'Search maps')}</div></section></section>`;
 }
 function journeyLanguageNote(){const copy={es:'Esta guía del recorrido está actualmente en inglés. Pregunta a una organización local si ofrece interpretación. Para información importante, consulta la fuente oficial en tu idioma. Imminent no ofrece asesoría legal.',ko:'이 여정 안내는 현재 영어로 제공됩니다. 지역 단체에 통역 지원이 있는지 문의하세요. 중요한 정보는 공식 출처의 해당 언어 자료를 확인하세요. Imminent는 법률 자문을 제공하지 않습니다.',zh:'本旅程指南目前为英文。可向当地机构询问是否提供口译服务。重要信息请查看官方来源的对应语言资料。Imminent 不提供法律建议。'};return S.lang==='en'?'':`<div class="warn" role="note">${e(copy[S.lang]||'This journey guide is currently in English. Ask a local organization whether interpretation is available.')}</div>`}
-function personalTasksView(){return S.customTasks.map(task=>journeyTaskCard(task)).join('')}
 function journey(){
   const progress=journeyProgress(),next=nextJourneyTask(),active=activeTasks(),currentStage=next?stageForTask(next.id).id:null;
   const nextStage=next?stageForTask(next.id):null;
@@ -386,7 +437,141 @@ ${next?`<section class="next-up"><p class="next-up-label"><span>Next up</span><s
     <h2>My personal tasks</h2>
 <p>Add steps that matter to your own situation. Personal tasks are private to this browser.</p>${personalTasksView()||'<p class="empty-state">No personal tasks yet. Add one when you are ready.</p>'}<form data-f="personalTask"><label for="new-task-title">Your task</label><input class="inp" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"><label for="new-task-notes">A short note (optional)</label><textarea class="inp" id="new-task-notes" name="notes" maxlength="240" placeholder="What would help you get started?"></textarea><button class="btn" type="submit">Add personal task</button></form></section></div></div>
 ${resourceFinder()}</div>`;
+  const progress=stageProgress({tasks:JOURNEY.flatMap(stage=>stage.tasks)});
+  const viewFromHash=location.hash==='#personal'?'personal':location.hash==='#local-help'?'local':null;
+  if(viewFromHash==='personal'){S.activeView=0;replaceJourneyHash('stage-1')}
+  else if(viewFromHash)S.activeView=viewFromHash;
+  if(S.openTask){const task=findTask(S.openTask);if(task&&!task.custom)S.activeView=JOURNEY.findIndex(stage=>stage.id===stageForTask(task.id).id);else if(task?.custom){S.openTask='';S.pendingTaskOpen='';S.activeView=0;replaceJourneyHash('stage-1')}}
+  if(S.activeView==='personal')S.activeView=0;
+  if(S.openStage&&typeof S.activeView==='number'){const stageIndex=JOURNEY.findIndex(stage=>stage.id===S.openStage);const hashIndex=Number(S.openStage)-1;if(stageIndex>=0)S.activeView=stageIndex;else if(Number.isInteger(hashIndex)&&hashIndex>=0&&hashIndex<JOURNEY.length)S.activeView=hashIndex}
+  if(typeof S.activeView==='number'&&(S.activeView<0||S.activeView>=JOURNEY.length))S.activeView=0;
+  const activeStage=typeof S.activeView==='number';
+  const stageIndex=typeof S.activeView==='number'?S.activeView:0;
+  const selectedStage=JOURNEY[stageIndex];
+  S.openStage=activeStage?selectedStage?.id||'':'';
+  if(selectedStage&&location.hash.startsWith('#stage-')&&!/^#stage-\d+$/.test(location.hash))replaceJourneyHash(`stage-${stageIndex+1}`);
+  const navRows=JOURNEY.map((stage,index)=>{
+    const stats=stageProgress(stage),selected=activeStage&&index===stageIndex;
+    return `<button type="button" class="journey-rail-row ${selected?'is-current':''}" data-a="selectJourneyView" data-view="${index}" ${selected?'aria-current="page"':''}><span class="journey-stage-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="journey-stage-label">${e(stage.title)}</span><span class="journey-rail-count">${stats.completed}/${stats.total}</span></button>`;
+  }).join('');
+  const stageOptions=JOURNEY.map((stage,index)=>`<option value="${index}" ${activeStage&&index===stageIndex?'selected':''}>${e(stage.title)} · ${stageProgress(stage).completed}/${stageProgress(stage).total}</option>`).join('');
+  const stageNext=activeStage?nextJourneyTask(selectedStage.tasks):null;
+  const stageCompleted=activeStage?stageProgress(selectedStage).completed:0;
+  const localSupport=activeStage&&!S.openTask?(stageNext?`<section class="next-up"><p class="next-up-label">${stageCompleted?'Next up in '+e(selectedStage.title):'A good place to start'}</p><div class="next-up-task"><strong>${e(stageNext.title)}</strong><span>${e(stageNext.time)}</span></div><button class="journey-text-link" data-a="openTask" data-taskid="${e(stageNext.id)}">See the steps <span aria-hidden="true">→</span></button></section>`:`<section class="next-up next-up-complete" role="status"><p>You’re all set with this stage. Revisit any task or choose another stage.</p></section>`):'';
+  const stageView=`<section class="journey-stage-view" aria-labelledby="journey-stage-title"><header class="journey-stage-header"><p class="journey-stage-kicker">Stage ${String(stageIndex+1).padStart(2,'0')} / ${String(JOURNEY.length).padStart(2,'0')}</p><div class="journey-stage-heading"><h2 id="journey-stage-title">${e(selectedStage.title)}</h2><span>${stageProgress(selectedStage).completed} of ${stageProgress(selectedStage).total} complete</span></div><p>${e(selectedStage.summary)}</p></header>${localSupport}<div class="journey-task-list">${selectedStage.tasks.map(journeyTaskCard).join('')}</div></section>`;
+  const localNav=`<button type="button" class="journey-rail-row journey-resource-nav ${S.activeView==='local'?'is-current':''}" data-a="selectJourneyView" data-view="local" ${S.activeView==='local'?'aria-current="page"':''}><span>Find local resources</span><span aria-hidden="true">→</span></button>`;
+  const welcomeProgress=progress.completed?`<p class="journey-progress-summary">${progress.completed} ${progress.completed===1?'step':'steps'} completed</p>`:'';
+  return `<div class="journey-page ${findTask(S.openTask)&&!findTask(S.openTask).custom?'has-open-task':''}">${journeyLanguageNote()}<header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="journey-intro">Start anywhere. Take one step at a time. Skip what doesn’t apply. No account required.</p></div>${welcomeProgress}</header><div class="journey-workspace"><nav class="journey-rail" aria-label="Journey stages"><span class="journey-rail-label">Choose a stage</span><div class="journey-rail-list">${navRows}</div><label class="visually-hidden" for="journey-stage-select">Choose a stage</label><select class="journey-stage-select" id="journey-stage-select" data-a="selectJourneyStage">${stageOptions}</select><div class="journey-rail-extra">${localNav}</div></nav><div class="journey-main">${activeStage?stageView:resourceFinder()}</div></div><div class="journey-live visually-hidden" aria-live="polite" aria-atomic="true">${e(S.journeyAnnouncement)}</div></div>`;
 }
+const journeyHashForView=view=>typeof view==='number'?`stage-${view+1}`:view==='local'?'local-help':'stage-1';
+const replaceJourneyHash=hash=>history.replaceState(history.state,'',`${location.pathname}${location.search}#${encodeURIComponent(hash)}`);
+function journeyHeaderHeight(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h'))||76}
+function scrollJourneyRailToCurrentView(){
+  if(!matchMedia('(max-width:1023px)').matches)return;
+  document.querySelector('.journey-rail-row[aria-current="page"]')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
+}
+function focusAndScrollJourneyTask(taskId){
+  const row=document.getElementById(`task-${CSS.escape(taskId)}`);
+  const button=row?.querySelector('.task-toggle');
+  if(!row||!button)return;
+  const top=row.getBoundingClientRect().top+window.scrollY-journeyHeaderHeight()-16;
+  window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  button.focus({preventScroll:true});
+}
+function openTask(taskId,{source='interaction'}={}){
+  const task=findTask(taskId);
+  if(!task)return;
+  if(task.custom&&S.page==='journey'){selectJourneyView(0);return}
+  const stage=stageForTask(taskId);
+  const stageIndex=JOURNEY.findIndex(item=>item.id===stage.id);
+  const view=task.custom?0:Math.max(0,stageIndex);
+  if(S.page!=='journey'){
+    S.activeView=view;
+    S.openStage=stage.id;
+    S.openTask=taskId;
+    go('journey',null,`task-${taskId}`);
+    return;
+  }
+  const alreadyOpen=S.openTask===taskId&&document.getElementById(`task-${CSS.escape(taskId)}`)?.querySelector('.task-detail.is-open');
+  S.activeView=view;
+  S.openStage=stage.id;
+  S.openTask=taskId;
+  replaceJourneyHash(`task-${taskId}`);
+  if(alreadyOpen){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>focusAndScrollJourneyTask(taskId)));
+    return;
+  }
+  S.pendingTaskOpen=taskId;
+  render();
+  const panel=document.getElementById(`task-panel-${CSS.escape(taskId)}`);
+  if(!panel){S.pendingTaskOpen='';return}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(S.openTask!==taskId)return;
+    panel.classList.add('is-open');
+    panel.classList.remove('is-pending');
+    panel.setAttribute('aria-hidden','false');
+    let finished=false;
+    const finish=()=>{
+      if(finished)return;
+      finished=true;
+      clearTimeout(fallback);
+      panel.removeEventListener('transitionend',onTransitionEnd);
+      if(S.openTask===taskId)focusAndScrollJourneyTask(taskId);
+      if(S.pendingTaskOpen===taskId)S.pendingTaskOpen='';
+    };
+    const onTransitionEnd=event=>{if(event.target===panel&&event.propertyName==='grid-template-rows')finish()};
+    panel.addEventListener('transitionend',onTransitionEnd);
+    const fallback=window.setTimeout(finish,300);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+  }));
+}
+function closeJourneyTask(taskId){
+  if(S.openTask!==taskId)return;
+  S.openTask='';
+  S.pendingTaskOpen='';
+  replaceJourneyHash(journeyHashForView(S.activeView));
+  render();
+}
+function selectJourneyView(view){
+  const main=document.querySelector('.journey-main');
+  const shouldScroll=main&&main.getBoundingClientRect().top<journeyHeaderHeight();
+  S.activeView=Number.isInteger(view)&&view>=0&&view<JOURNEY.length?view:view==='local'?'local':0;
+  S.openTask='';
+  S.pendingTaskOpen='';
+  S.openStage=typeof S.activeView==='number'?JOURNEY[S.activeView]?.id||JOURNEY[0].id:'';
+  replaceJourneyHash(journeyHashForView(S.activeView));
+  render();
+  requestAnimationFrame(()=>{
+    scrollJourneyRailToCurrentView();
+    const target=document.querySelector('.journey-stage-header,.journey-local-view h2');
+    if(shouldScroll&&target){
+      const top=target.getBoundingClientRect().top+window.scrollY-journeyHeaderHeight()-24;
+      window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }
+  });
+}
+function setJourneyTaskStatus(taskId,status){
+  const state={...(S.journey[taskId]||{status:'not-started',notes:'',date:''}),status};
+  if(status==='completed')state.completedAt=new Date().toISOString();
+  S.journey[taskId]=state;
+  save();
+  const progress=stageProgress({tasks:JOURNEY.flatMap(stage=>stage.tasks)});
+  S.journeyAnnouncement=status==='completed'?`Task marked done. ${progress.completed} of ${progress.total} tasks done.`:`Task marked not done. ${progress.completed} of ${progress.total} tasks done.`;
+  S.toast=status==='completed'?'Task marked completed':'';
+  render();
+  requestAnimationFrame(()=>document.querySelector(`#task-${CSS.escape(taskId)} .task-toggle`)?.focus({preventScroll:true}));
+}
+window.addEventListener('hashchange',()=>{
+  if(S.page!=='journey')return;
+  const hash=decodeURIComponent(location.hash.slice(1));
+  if(hash.startsWith('task-')){openTask(hash.slice(5),{source:'hash'});return}
+  if(hash==='personal'||hash==='local-help'){selectJourneyView(hash==='personal'?0:'local');return}
+  if(hash.startsWith('stage-')){
+    const value=hash.slice(6),index=Number(value)-1;
+    const stageIndex=Number.isInteger(index)&&index>=0&&index<JOURNEY.length?index:JOURNEY.findIndex(stage=>stage.id===value);
+    if(stageIndex>=0)selectJourneyView(stageIndex);
+  }
+});
 function timeline(){
  const plan=PLAN[S.goal]||PLAN.settle,n=plan.filter(isDone).length,active=plan.findIndex(x=>!isDone(x));
  return `<section class="timeline-intro"><header class="page-title"><h1>Personalize your timeline</h1><p class="lead">Choose what matters most to you. Imminent builds a flexible plan around your goals, English level, and general location.</p></header>
@@ -735,23 +920,17 @@ function lang(){
 }
 function fitems(){const q=S.q.trim().toLowerCase();const a=S.posts.filter(p=>(S.fl==='All'||p.l===S.fl)&&(S.ft==='All'||p.t===S.ft)&&(!q||(p.h+' '+p.b).toLowerCase().includes(q)));
 return a.length?a.map(p=>`<article class="fi"><div class="meta"><span class="tag">${e(p.t)}</span><span>${e(p.l)}</span>${p.createdAt?`<time datetime="${e(p.createdAt)}">${e(new Date(p.createdAt).toLocaleDateString())}</time>`:''}</div><h3>${e(p.h)}</h3><p style="margin:0 0 8px;color:var(--mut)">${e(p.b)}</p><div class="meta">By ${e(p.a)}</div></article>`).join(''):'<div class="empty-state"><b>No posts yet.</b><br>Start the first discussion, or adjust the filters.</div>'}
-function com(){
- const categories=[
-  {id:'culture',title:'Cultural organizations and community centers',detail:'Look for cultural associations, community centers, and welcoming groups.',query:'cultural community center'},
-  {id:'faith',title:'Faith and spiritual communities',detail:'Search for places of worship and community gatherings.',query:'church temple mosque spiritual community'},
-  {id:'market',title:'Markets and grocery stores',detail:'Find grocery stores, markets, and familiar ingredients nearby.',query:'grocery market'},
-  {id:'restaurant',title:'Restaurants and cafés',detail:'Explore local restaurants, cafés, and places to meet.',query:'restaurant cafe'},
-  {id:'event',title:'Festivals and public events',detail:'Find public gatherings and confirm dates with each organizer.',query:'cultural festival community events'}
- ];
- const chosen=categories.filter(category=>S.communityCategory==='all'||category.id===S.communityCategory);
- const language=S.communityLanguage==='All languages'?'':S.communityLanguage;
- return `<div class="communities-page">
- <header class="community-intro"><h1>Communities</h1><p>Discover cultural places and local gatherings. Imminent does not host or verify listings; searches open external map or event results.</p></header>
- <section class="community-search" aria-labelledby="community-search-title"><h2 id="community-search-title">Set your search area</h2><form data-f="cloc" class="row"><div><label for="community-location">City, county, or ZIP code</label><input class="inp" id="community-location" name="county" maxlength="80" value="${e(S.county)}" placeholder="e.g. King County, Washington"></div><div><label for="community-culture">Culture or community</label><select class="inp" id="community-culture" name="cult">${CULT.map(value=>`<option ${value===S.cult?'selected':''}>${e(value)}</option>`).join('')}</select></div><div><label for="community-language">Language to include (optional)</label><select class="inp" id="community-language" name="language">${JOURNEY_LANGUAGES.map(value=>`<option ${value===S.communityLanguage?'selected':''}>${e(value)}</option>`).join('')}</select></div><div><label for="community-category">Place or event type</label><select class="inp" id="community-category" name="category"><option value="all" ${S.communityCategory==='all'?'selected':''}>All categories</option>${categories.map(category=>`<option value="${category.id}" ${S.communityCategory===category.id?'selected':''}>${e(category.title)}</option>`).join('')}</select></div><button class="community-submit" type="submit">Search places <span aria-hidden="true">→</span></button></form><p class="community-note">A county or city is enough. Results are external and unverified; confirm the address, hours, cost, language access, and event details with the organizer.</p></section>
- <section class="community-explore" aria-labelledby="community-results-title"><div class="community-section-head"><div><p class="community-kicker">Explore nearby</p><h2 id="community-results-title">Places to start looking</h2></div><span class="community-count">${chosen.length} search ${chosen.length===1?'category':'categories'}</span></div>
- <div class="community-list">${chosen.map((category,index)=>{const terms=[S.cult,category.query,language,S.county.trim()].filter(Boolean).join(' '),url=category.id==='event'?'https://www.google.com/search?q='+encodeURIComponent(terms):map(terms);return `<article class="community-result" style="--community-index:${index}"><div><h3>${e(category.title)}</h3><p>${e(category.detail)} Search terms include ${e(S.cult)}${language?', '+e(language):''}${S.county?', near '+e(S.county):''}.</p></div>${ext(url,category.id==='event'?'Search events':'Search maps','community-result-link')}</article>`}).join('')}</div></section>
- <p class="community-circle-note">Looking for conversations and connections? <a href="community-circle.html">Explore Community Circle <span aria-hidden="true">→</span></a></p>
- </div>`;
+function com() {
+    if (!community) {
+        return `
+            <section class="discover-page">
+                <h1>Communities Around You</h1>
+                <p>Community data could not be loaded.</p>
+            </section>
+        `;
+    }
+
+    return community.render();
 }
 /* Community Circle posts are user-created and stored in this browser's IndexedDB. */
 function circle(){return `<header class="page-title"><h1>Community Circle</h1><p class="lead">Start a conversation about everyday life, language learning, housing, and new beginnings.</p></header>
@@ -771,6 +950,9 @@ function pageFooter(){
 }
 let initialHashScroll=true;
 function render(){
+ if (window.ImminentCommunityMap) {
+      window.ImminentCommunityMap.destroy();
+  }
  closeActiveRoutePreview?.();
  closeActiveRoutePreview=null;
  const V={home,timeline,journey,imm,ice,lang,com,circle,acc};
@@ -805,11 +987,33 @@ function render(){
  document.documentElement.classList.add('js');
  if(S.page==='home')setupHomeEnhancements();
  if(S.page==='imm')applyImmigrationFilters();
- if(initialHashScroll&&location.hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
+ if (
+    S.page === 'com' &&
+    community &&
+    window.ImminentCommunityMap
+) {
+    window.ImminentCommunityMap.mount(
+        community.getListings()
+    );
+}
+ if(initialHashScroll&&location.hash&&S.page!=='journey')requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
+ if(S.page==='journey')requestAnimationFrame(scrollJourneyRailToCurrentView);
  initialHashScroll=false;
 }
 
-const $=s=>document.querySelector(s);
+const $ = s => document.querySelector(s);
+const community =
+  S.page === 'com' &&
+  window.createImminentCommunity &&
+  window.ImminentCommunityData
+      ? window.createImminentCommunity({
+          S,
+          e,
+          CULT,
+          JOURNEY_LANGUAGES,
+          render
+      })
+      : null;
 const go=(p,sub,hash='')=>{const page=sub==='pron'?'pron':p,url=PAGE_URL[page];if(url)location.href=url+(hash?'#'+encodeURIComponent(hash):'')};
 const refreshJourneyAt=target=>{
  history.replaceState(history.state,'',`${PAGE_URL.journey}#${encodeURIComponent(target)}`);
@@ -893,7 +1097,7 @@ else if (a === 'toggleStage') {
     });
 
 }
-else if(a==='toggleTask'){S.openTask=S.openTask===el.dataset.taskid?'':el.dataset.taskid;render()}else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv=v;S.done.level=true;S.pick=null;save();render()}else if(a==='cx'){S.cx=v;S.pick=null;render()}
+else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv=v;S.done.level=true;S.pick=null;save();render()}else if(a==='cx'){S.cx=v;S.pick=null;render()}
 else if(a==='pick'){if(+v===-1)S.pick=null;else if(S.pick===null){S.pick=+v;if(S.pick===lesson()[4]){S.ld[lk()]=1;S.done.english=true;save()}}render()}
 else if(a==='say'){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang='en-US';u.rate=el.dataset.slow?.6:.9;speechSynthesis.speak(u)}else toast('Audio is not supported in this browser.')}
 else if(a==='save'){S.saved[v]=!S.saved[v];save();render()}else if(a==='compose'){S.compose=!S.compose;S.err='';render()}
@@ -906,6 +1110,10 @@ document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset.a==='im
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='q'){S.q=el.value;$('#fl-list').innerHTML=fitems()}else if(el.dataset.a==='immSearch'){S.immQuery=el.value;applyImmigrationFilters()}});
 const PII=/\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w+|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|passport|alien registration|receipt number|case number/i;
 document.addEventListener('submit',async ev=>{const f=ev.target.dataset.f;if(!f)return;ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
+if (f === 'communityFilters') {
+    community?.applyFilters(d);
+    return;
+}
 if(f==='personalize'){S.goal=Object.prototype.hasOwnProperty.call(GOALS,d.goal)?d.goal:'settle';S.lv=LV.includes(d.lv)?d.lv:'A1';S.done.level=true;S.county=(d.county||'').trim().slice(0,80);save();toast('Your timeline has been updated.')}
  else if(f==='county'){S.county=(d.county||'').trim().slice(0,80);save();toast(S.county?'Area set to '+S.county:'Area cleared.')}
 else if(f==='cloc'){S.county=(d.county||'').trim().slice(0,80);S.cult=CULT.includes(d.cult)?d.cult:S.cult;S.communityLanguage=JOURNEY_LANGUAGES.includes(d.language)?d.language:'All languages';S.communityCategory=['all','culture','faith','market','restaurant','event'].includes(d.category)?d.category:'all';S.done.community=true;save();const params=new URLSearchParams({county:S.county,cult:S.cult,language:S.communityLanguage,category:S.communityCategory});if(S.page==='home'){location.href=`${PAGE_URL.com}?${params}`}else{history.replaceState(null,'',`${PAGE_URL.com}?${params}`);toast('Place searches updated.')}}
@@ -946,7 +1154,21 @@ document.addEventListener('click',ev=>{
 document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a,id=el.dataset.taskid;if(a==='taskStatus'&&id){const state=S.journey[id]||{status:'not-started',notes:'',date:''};state.status=el.value;if(el.value==='completed')state.completedAt=new Date().toISOString();S.journey[id]=state;save();S.toast=el.value==='completed'?'Task marked completed':'';render();if(el.value==='completed')requestAnimationFrame(()=>document.querySelector(`[data-taskid="${CSS.escape(id)}"]`)?.focus())}else if(a==='taskDate'&&id){S.journey[id]={...(S.journey[id]||{status:'not-started',notes:''}),date:el.value};save();render()}else if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='taskNotes'&&el.dataset.taskid){const id=el.dataset.taskid;S.journey[id]={...(S.journey[id]||{status:'not-started',date:''}),notes:el.value};save()}else if(el.id==='resource-county'){S.rfCounty=el.value}});
 document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={id:'personal-'+Date.now().toString(36),title,what:notes||title,why:'A personal reminder can help you focus on a step that matters to you.',how:['Choose one small next action.','Reach out to a trusted local organization if you need support.'],needs:'This depends on your situation. Avoid recording sensitive identity, immigration, or case details.',time:'Your choice',resources:['local'],related:[],custom:true};S.customTasks.unshift(task);S.journey[task.id]={status:'not-started',notes:'',date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
+ }else if(a==='openTask'&&id){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>openTask(id,{source:'menu'}),140)}else openTask(id,{source:'related'})}
+ else if(a==='selectJourneyView'){const value=el.dataset.view;selectJourneyView(value==='local'?value:Number(value))}
+ else if(a==='toggleTask'&&id){if(S.openTask===id)closeJourneyTask(id);else openTask(id,{source:'row'})}
+ else if(a==='toggleCompletion'&&id){const status=taskState(findTask(id)).status==='completed'?'not-started':'completed';setJourneyTaskStatus(id,status)}
+ else if(a==='skipTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'skipped'};if(S.openTask===id)S.openTask='';S.pendingTaskOpen='';save();replaceJourneyHash(journeyHashForView(S.activeView));render()}
+ else if(a==='restoreTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'not-started'};save();render()}
+ else if(a==='openFinder'){S.rfCategory=el.dataset.category||'All services';selectJourneyView('local');save()}
+ else if(a==='scrollTo'){document.getElementById(el.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})}
+});
+document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a;if(a==='selectJourneyStage'){selectJourneyView(Number(el.value))}else if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
+document.addEventListener('input',ev=>{const el=ev.target;if(el.id==='resource-county')S.rfCounty=el.value});
+document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}});
 const done=()=>{if(S.page==='imm'&&S.done)0};
+if(S.page==='journey'&&S.openTask&&findTask(S.openTask))S.pendingTaskOpen=S.openTask;
 render();
+if(S.page==='journey'&&S.openTask)requestAnimationFrame(()=>openTask(S.openTask,{source:'hash'}));
 loadForumPosts();
 })();
