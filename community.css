@@ -124,3 +124,12 @@
     }
 
 }
+
+/* Map pins drawn without images */
+.community-pin { background:none; border:0; }
+.community-pin svg { display:block; filter:drop-shadow(0 3px 4px rgba(32,42,53,.3)); transition:transform 200ms cubic-bezier(.23,1,.32,1); transform-origin:50% 100%; }
+.community-pin:hover svg,.community-pin:focus svg { transform:scale(1.12); }
+.community-pin-count { position:absolute; top:7px; left:0; width:32px; text-align:center; color:#fff; font:700 13px/16px Figtree,sans-serif; pointer-events:none; }
+.community-pin svg,.community-pin-count { animation:pinDrop 460ms cubic-bezier(.23,1,.32,1) both; }
+@keyframes pinDrop { from { opacity:0; transform:translateY(-18px); } }
+@media (prefers-reduced-motion: reduce){ .community-pin svg,.community-pin-count { animation:none; } }

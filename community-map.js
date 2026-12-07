@@ -84,8 +84,19 @@
 
             const coordinates = CITY_COORDINATES[city];
 
+            // Drawn with HTML and SVG rather than Leaflet's PNG icons, so the
+            // pin shows even where remote images are blocked.
+            const icon = L.divIcon({
+                className: "community-pin",
+                html: '<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 41s14-13.2 14-24.5A14 14 0 0 0 2 16.5C2 27.8 16 41 16 41z" fill="#1E6B55" stroke="#fff" stroke-width="2"/></svg><span class="community-pin-count">' + items.length + '</span>',
+                iconSize: [32, 42],
+                iconAnchor: [16, 41],
+                popupAnchor: [0, -36]
+            });
+
             const marker = L.marker(coordinates, {
-                title: city
+                title: city + ": " + items.length + (items.length === 1 ? " listing" : " listings"),
+                icon
             }).addTo(map);
 
             const popup = document.createElement("div");
