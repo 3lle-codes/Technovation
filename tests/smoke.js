@@ -107,7 +107,16 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
     await bad.reload();
     check(await bad.$$eval('article.task[id^="task-"]', els => els.length) === 28, 'damaged saved data is repaired on load');
 
-    // 8. Changing a task status keeps keyboard focus on that control.
+    // 8. The status circle opens a menu and sets the status.
+    await guest.goto(base + 'journey.html#task-transportation');
+    await guest.waitForTimeout(200);
+    await guest.click('#status-dot-transportation');
+    await guest.click('#status-menu-transportation [data-v="completed"]');
+    await guest.waitForTimeout(100);
+    check(await guest.$eval('#task-transportation', el => el.dataset.status) === 'completed' && await guest.$('#status-menu-transportation') === null, 'status circle menu sets a task to completed');
+    check(await guest.evaluate(() => document.activeElement && document.activeElement.id) === 'status-dot-transportation', 'focus returns to the status circle');
+
+    // 9. Changing a task status keeps keyboard focus on that control.
     await guest.goto(base + 'journey.html#task-banking');
     await guest.waitForTimeout(200);
     await guest.focus('#status-banking');

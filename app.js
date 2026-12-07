@@ -54,7 +54,7 @@ for(const k in X2)Object.assign(T[k],X2[k]);
 */
 const pageFromDocument=document.body.dataset.page||'home';
 const S={page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',
-communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
+communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',statusMenu:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
 let closeActiveRoutePreview=null;
 const DEMO_PROFILE_KEY='imminent-demo-profile';
 // Guest progress lives in sessionStorage, so it survives page changes but is cleared when the tab closes.
@@ -262,11 +262,24 @@ const JOURNEY_TASK_SAFETY={
   'local-events':'Requirements vary by event; check with the organizer before traveling.'
 };
 
+const TASK_STATUSES=['not-started','in-progress','completed','skipped'];
+// Status circle: colour and shape both carry the status, so it never relies on colour alone.
+const statusIcon=status=>({
+  'not-started':'<circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--status-todo)" stroke-width="2"/>',
+  'in-progress':'<circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--status-progress)" stroke-width="2"/><path d="M12 5.5a6.5 6.5 0 0 1 0 13z" fill="var(--status-progress-fill)"/>',
+  completed:'<circle cx="12" cy="12" r="9.5" fill="var(--status-done)"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  skipped:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--status-todo)" stroke-width="2" stroke-dasharray="3 3"/><path d="M8.5 12h7" stroke="var(--status-todo)" stroke-width="2" stroke-linecap="round"/>'
+}[status]);
+const statusSvg=status=>`<svg class="status-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">${statusIcon(status)}</svg>`;
+function statusPicker(task,state){
+  const open=S.statusMenu===task.id;
+  return `<div class="status-picker"><button type="button" class="status-dot" id="status-dot-${e(task.id)}" data-a="statusMenu" data-taskid="${e(task.id)}" aria-haspopup="true" aria-expanded="${open}" aria-controls="status-menu-${e(task.id)}" aria-label="${e(taskStatusLabel(state.status))}. Change status of ${e(task.title)}" title="Change status">${statusSvg(state.status)}</button>${open?`<div class="status-menu" id="status-menu-${e(task.id)}" role="menu" aria-label="Status of ${e(task.title)}">${TASK_STATUSES.map(st=>`<button type="button" role="menuitemradio" aria-checked="${st===state.status}" class="status-option" data-a="setStatus" data-taskid="${e(task.id)}" data-v="${st}">${statusSvg(st)}<span>${e(taskStatusLabel(st))}</span>${st===state.status?'<span class="status-current" aria-hidden="true">✓</span>':''}</button>`).join('')}</div>`:''}</div>`;
+}
 function journeyTaskCard(task){
   const state=taskState(task);
   const open=S.openTask===task.id;
   return `<article class="task" id="task-${e(task.id)}" data-status="${e(state.status)}">
-<button class="task-disclosure" data-a="toggleTask" data-taskid="${e(task.id)}" aria-expanded="${open}" aria-controls="task-panel-${e(task.id)}"><span class="task-marker" aria-hidden="true"></span><span class="task-row-copy"><span class="task-title">${e(task.title)}</span><span class="task-meta">${e(taskStatusLabel(state.status))}${task.custom?'':` <span aria-hidden="true">·</span> Estimated ${e(task.time)}`}</span></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></button>
+<div class="task-head">${statusPicker(task,state)}<button class="task-disclosure" data-a="toggleTask" data-taskid="${e(task.id)}" aria-expanded="${open}" aria-controls="task-panel-${e(task.id)}"><span class="task-row-copy"><span class="task-title">${e(task.title)}</span><span class="task-meta">${e(taskStatusLabel(state.status))}${task.custom?'':` <span aria-hidden="true">·</span> Estimated ${e(task.time)}`}</span></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></button></div>
 <div class="task-content" id="task-panel-${e(task.id)}" ${open?'':'hidden'}>
 <div class="task-what"><h3>What you need to do</h3><p>${e(task.what)}</p></div><div class="task-why"><h3>Why it matters</h3><p>${e(task.why)}</p></div>
 <div class="task-how"><h3>How to do it</h3><ol>${task.how.map(step=>`<li>${e(step)}</li>`).join('')}</ol></div><div class="task-needs"><h3>What you may need</h3><p>${e(task.needs)}</p></div>
@@ -428,6 +441,16 @@ function scrollJourneyTarget(target,focusTarget){
   const top=target.getBoundingClientRect().top+window.scrollY-journeyHeaderHeight()-16;
   window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   focusTarget?.focus({preventScroll:true});
+}
+function setTaskStatus(id,status){
+  if(!TASK_STATUSES.includes(status))return;
+  const state=S.journey[id]||{status:'not-started',notes:'',date:''};
+  state.status=status;
+  if(status==='completed')state.completedAt=new Date().toISOString();
+  S.journey[id]=state;S.statusMenu='';save();
+  S.toast=status==='completed'?'Task marked completed':'';
+  render();
+  document.getElementById(`status-dot-${id}`)?.focus({preventScroll:true});
 }
 function openTask(taskId){
   const task=findTask(taskId);
@@ -941,6 +964,10 @@ const updateMenuPresentation=open=>{
  };
 document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'&&S.menuOpen){closeMenu(true);return}
+ if(S.statusMenu){const items=[...document.querySelectorAll('.status-menu .status-option')],i=items.indexOf(document.activeElement);
+  if(ev.key==='Escape'){const id=S.statusMenu;S.statusMenu='';render();document.getElementById(`status-dot-${id}`)?.focus({preventScroll:true});return}
+  if(i>=0&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();items[(i+(ev.key==='ArrowDown'?1:items.length-1))%items.length].focus();return}
+  if(i>=0&&(ev.key==='Home'||ev.key==='End')){ev.preventDefault();items[ev.key==='Home'?0:items.length-1].focus();return}}
  if(ev.key==='Escape')closeActiveRoutePreview?.();
  if(ev.key==='Tab'&&S.menuOpen){
   const items=[...document.querySelectorAll('#main-nav button:not([disabled]), #main-nav summary, #main-nav select')].filter(item=>item.getClientRects().length);
@@ -1018,7 +1045,9 @@ document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-a]');
  if(!el)return;
  const a=el.dataset.a,id=el.dataset.taskid;
- if(a==='toggleTask'&&id){S.openTask=S.openTask===id?'':id;render()}
+ if(a==='statusMenu'&&id){S.statusMenu=S.statusMenu===id?'':id;render();if(S.statusMenu)document.querySelector(`#status-menu-${CSS.escape(id)} [aria-checked="true"]`)?.focus({preventScroll:true});else document.getElementById(`status-dot-${id}`)?.focus({preventScroll:true})}
+ else if(a==='setStatus'&&id){setTaskStatus(id,el.dataset.v)}
+ else if(a==='toggleTask'&&id){S.openTask=S.openTask===id?'':id;render()}
  else if(a==='immCategoryRail'){S.immCategory=el.dataset.v||'all';render()}
  else if(a==='stageNav'){
   const preview=document.querySelector('.route-preview');
@@ -1047,8 +1076,10 @@ document.addEventListener('click',ev=>{
 document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a,id=el.dataset.taskid;if(a==='taskStatus'&&id){const state=S.journey[id]||{status:'not-started',notes:'',date:''};state.status=el.value;if(el.value==='completed')state.completedAt=new Date().toISOString();S.journey[id]=state;save();S.toast=el.value==='completed'?'Task marked completed':'';render();if(el.value==='completed')requestAnimationFrame(()=>document.querySelector(`[data-taskid="${CSS.escape(id)}"]`)?.focus())}else if(a==='taskDate'&&id){S.journey[id]={...(S.journey[id]||{status:'not-started',notes:''}),date:el.value};save();render()}else if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='taskNotes'&&el.dataset.taskid){const id=el.dataset.taskid;S.journey[id]={...(S.journey[id]||{status:'not-started',date:''}),notes:el.value};save()}else if(el.id==='resource-county'){S.rfCounty=el.value}});
 document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={...PERSONAL_TASK_DEFAULTS,id:'personal-'+Date.now().toString(36),title,what:notes||title};S.customTasks.unshift(task);S.journey[task.id]={status:'not-started',notes:'',date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
-const done=()=>{if(S.page==='imm'&&S.done)0};
+// Close an open status menu when the person clicks or taps elsewhere.
+document.addEventListener('pointerdown',ev=>{if(S.statusMenu&&!ev.target.closest('.status-picker')){S.statusMenu='';render()}});
 render();
 if(S.page==='journey'&&location.hash)requestAnimationFrame(revealJourneyHash);
 loadForumPosts();
 })();
+
