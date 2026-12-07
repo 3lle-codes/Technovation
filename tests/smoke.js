@@ -29,7 +29,7 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
 (async () => {
   await new Promise(r => server.listen(0, r));
   const base = `http://localhost:${server.address().port}/`;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   try {
     // 1. Every page renders without script errors and keeps the three-part header.
     const ctx = await browser.newContext();
@@ -198,6 +198,49 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
     await cc.click('.post:not(#post-other) [data-a="circleDelete"]');
     await cc.waitForTimeout(150);
     check(await cc.$$eval('.post', els => els.length) === 1, 'circle: own post deleted');
+    // 13. Language Learning: level switching, lesson completion, Next lesson, phone layout.
+    const ll = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    ll.on('pageerror', e => { failures++; console.log('FAIL language script error', e.message); });
+    await ll.goto(base + 'language.html');
+    const levelSizes = await ll.$$eval('.level-pick button', els => els.map(el => { const r = el.getBoundingClientRect(); return Math.min(r.width, r.height); }));
+    check(levelSizes.length === 6 && levelSizes.every(s => s >= 44), `language: A1–C2 buttons are at least 44px (${levelSizes.map(Math.round).join(',')})`);
+    check(await ll.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'language: no sideways scrolling at 390px');
+    check(await ll.$eval('#topic-list', el => getComputedStyle(el).display) === 'none', 'language: topics fold into one button at 390px');
+    await ll.click('#topic-toggle');
+    await ll.click('.topic-option:has-text("Job interviews")');
+    check(await ll.$eval('#topic-toggle b', el => el.textContent) === 'Job interviews' && await ll.$eval('#lesson-title', el => el.textContent) === 'Introductions', 'language: topic picker changes the lesson');
+    await ll.click('#level-B1');
+    check(await ll.$eval('#level-B1', el => el.getAttribute('aria-pressed')) === 'true' && await ll.$eval('#lesson-title', el => el.textContent) === 'Your strengths', 'language: switching level changes the lesson');
+    await ll.click('.quiz-option.quiz-option >> nth=1');
+    const wrong = await ll.$('.quiz-option.incorrect');
+    if (wrong) { await ll.click('#try-again'); }
+    const answer = await ll.evaluate(() => [...document.querySelectorAll('.quiz-option')].findIndex(b => /staying organized|work strength/i.test(b.textContent)));
+    await ll.click(`#quiz-${answer}`);
+    check(await ll.$('.lesson-done') !== null && /1 of 33/.test(await ll.$eval('.learning-progress-copy p', el => el.textContent)), 'language: a correct answer completes the lesson');
+    check(await ll.$eval('#level-B1 small', el => el.textContent) === '1/9', 'language: level shows its progress');
+    await ll.click('#next-lesson');
+    check(await ll.$eval('#topic-toggle b', el => el.textContent) === 'School & education' && await ll.$eval('#level-B1', el => el.getAttribute('aria-pressed')) === 'true', 'language: Next lesson moves to the next topic at the same level');
+    await ll.reload();
+    check(/1 of 33/.test(await ll.$eval('.learning-progress-copy p', el => el.textContent)), 'language: lesson progress kept after reload');
+
+    // 14. Pronunciation Studio: recording works, and a blocked microphone explains itself.
+    const recCtx = await browser.newContext({ permissions: ['microphone'] });
+    const rp = await recCtx.newPage();
+    rp.on('pageerror', e => { failures++; console.log('FAIL pronunciation script error', e.message); });
+    await rp.goto(base + 'pronunciation.html');
+    await rp.click('#rec-button');
+    await rp.waitForSelector('#rec-button.is-recording', { timeout: 3000 }).catch(() => {});
+    check(await rp.$('#rec-button.is-recording') !== null, 'pronunciation: recording starts');
+    await rp.waitForTimeout(600);
+    await rp.click('#rec-button');
+    await rp.waitForSelector('#your-clip', { timeout: 3000 }).catch(() => {});
+    check(await rp.$('#your-clip') !== null, 'pronunciation: recording can be played back');
+    const denied = await (await browser.newContext()).newPage();
+    await denied.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError')); });
+    await denied.goto(base + 'pronunciation.html');
+    await denied.click('#rec-button');
+    await denied.waitForTimeout(150);
+    check(/Microphone access is blocked/.test(await denied.$eval('.mic-message', el => el.textContent).catch(() => '')), 'pronunciation: blocked microphone shows a clear message');
   } finally {
     await browser.close();
     server.close();
