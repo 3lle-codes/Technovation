@@ -90,8 +90,19 @@ window.createImminentCommunity = ({
             (COMMUNITY_AREAS[item.city] || []).includes(q);
     }
 
+    /* The area filter starts empty. It is only pre-filled from an
+       explicit ?county= link (for example, from the home page search),
+       never from the profile county. */
+
+    if (S.communityArea == null) {
+        const params = new URLSearchParams(location.search);
+        S.communityArea = params.has('county')
+            ? (params.get('county') || '').trim().slice(0, 80)
+            : '';
+    }
+
     const communityArea = () =>
-        S.communityArea ?? S.county;
+        S.communityArea || '';
 
     /* Filter listings */
 
@@ -154,36 +165,37 @@ window.createImminentCommunity = ({
             ? new Date(item.date + 'T12:00:00')
             : null;
 
-        const label = d
+        const dateLabel = d
             ? d.toLocaleDateString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 weekday: 'short'
             })
-            : item.type;
+            : '';
+
+        /* Culture is only shown when it adds something the
+           language list does not already say. */
+        const showCulture = !item.languages.includes(item.culture);
 
         return `
 
             <article class="discover-card">
 
-                <div class="discover-card-top">
-
-                    <span class="discover-card-type">
-                        ${e(item.type)}
-                    </span>
-
-                    <span class="discover-demo-label">
-                        Sample
-                    </span>
-
-                </div>
-
-                <div class="discover-card-date">
-                    ${e(label)}
-                    ${d ? ' · ' + e(item.time) : ''}
-                </div>
+                <p class="discover-card-type">
+                    ${e(item.type)}${showCulture
+                        ? ' · ' + e(item.culture)
+                        : ''}
+                </p>
 
                 <h3>${e(item.title)}</h3>
+
+                ${d ? `
+                    <p class="discover-card-date">
+                        ${e(dateLabel)}${item.time
+                            ? ' · ' + e(item.time)
+                            : ''}
+                    </p>
+                ` : ''}
 
                 <p class="discover-card-location">
                     ${e(item.city)}, CA · ${e(item.price)}
@@ -193,63 +205,99 @@ window.createImminentCommunity = ({
                     ${e(item.description)}
                 </p>
 
-                <div class="discover-chips">
-
-                    <span>${e(item.culture)}</span>
-
-                    ${item.languages.map(language => `
-                        <span>${e(language)}</span>
-                    `).join('')}
-
-                </div>
-
-                <details class="discover-details">
-
-                    <summary>View details</summary>
-
-                    <dl>
-
-                        <dt>Location</dt>
-                        <dd>
-                            ${e(item.city)}, California
-                            (example only)
-                        </dd>
-
-                        <dt>Languages</dt>
-                        <dd>
-                            ${e(item.languages.join(', '))}
-                        </dd>
-
-                        ${d ? `
-                            <dt>Example date</dt>
-                            <dd>
-                                ${e(d.toLocaleDateString(
-                                    'en-US',
-                                    { dateStyle: 'long' }
-                                ))}
-                                · ${e(item.time)}
-                            </dd>
-                        ` : ''}
-
-                        <dt>Cost</dt>
-                        <dd>${e(item.price)} (example)</dd>
-
-                        ${item.audience ? `
-                            <dt>Audience</dt>
-                            <dd>${e(item.audience)}</dd>
-                        ` : ''}
-
-                    </dl>
-
-                    <p class="sm">
-                        Fictional listing for interface testing.
-                        Official organizer and directions links
-                        will appear here for verified listings.
-                    </p>
-
-                </details>
+                <p class="discover-card-meta">
+                    <span>Languages: ${e(item.languages.join(', '))}</span>
+                    ${item.audience ? `
+                        <span>Audience: ${e(item.audience)}</span>
+                    ` : ''}
+                </p>
 
             </article>
+
+        `;
+    }
+
+    /* ========================
+       RESULTS (list + map)
+       ======================== */
+
+    function resultsSummary(listings) {
+
+        const area = communityArea();
+
+        return `${listings.length} sample ${listings.length === 1
+            ? 'listing'
+            : 'listings'}${area ? ' in ' + e(area) : ''}`;
+    }
+
+    function resultsView(listings) {
+
+        return `
+
+            <div class="discover-results-head">
+
+                <h2>
+                    ${S.communityTab === 'events'
+                        ? 'Upcoming events'
+                        : e(COMMUNITY_TABS[S.communityTab])}
+                </h2>
+
+                <p id="discover-count" aria-live="polite">
+                    ${resultsSummary(listings)}
+                </p>
+
+            </div>
+
+            <div class="discover-list">
+
+                ${listings.length
+
+                    ? listings.map(communityCard).join('')
+
+                    : `
+
+                        <div class="discover-empty">
+
+                            <h3>No matching listings</h3>
+
+                            <p>
+                                Sample listings only cover Sacramento,
+                                Roseville and Rocklin.
+                            </p>
+
+                            <button
+                                class="btn o"
+                                type="button"
+                                data-a="communityReset"
+                            >
+                                Clear filters
+                            </button>
+
+                        </div>
+
+                    `
+
+                }
+
+            </div>
+
+            <section
+                class="discover-map-section"
+                aria-labelledby="discover-map-title"
+            >
+
+                <h3 id="discover-map-title">Map</h3>
+
+                <div id="community-map"
+                    role="region"
+                    aria-label="Map of community listing areas">
+                </div>
+
+                <p class="discover-map-note">
+                    Markers show approximate city locations, not venues.
+                </p>
+
+            </section>
 
         `;
     }
@@ -266,42 +314,22 @@ window.createImminentCommunity = ({
 
         return `
 
-            <section class="discover-page">
+            <section class="discover-page" lang="en">
 
                 <header class="discover-hero">
 
-                    <span class="discover-eyebrow">
-                        COMMUNITIES AROUND YOU
-                    </span>
+                    <h1>Communities</h1>
 
-                    <h1>Find your community.</h1>
-
-                    <p>
+                    <p class="lead">
                         Explore cultural events, local organizations,
                         and familiar places in one space.
                     </p>
 
-                    <button
-                        class="btn o"
-                        data-a="nav"
-                        data-v="circle"
-                    >
-                        Visit Community Circle →
-                    </button>
-
                 </header>
 
-                <div class="discover-prototype" role="note">
-
-                    <strong>Preview mode</strong>
-
-                    <span>
-                        These are fictional Sacramento-area examples,
-                        not real events or businesses.
-                        Live listings are not connected yet.
-                    </span>
-
-                </div>
+                <p class="discover-sample-note" role="note">
+                    These are sample listings, not real events or businesses.
+                </p>
 
                 <!-- CATEGORY TABS -->
 
@@ -330,17 +358,21 @@ window.createImminentCommunity = ({
 
                 </nav>
 
-                <!-- SEARCH AND FILTERS -->
+                <!-- SEARCH AND FILTERS
+                     Filters apply as they change; submitting the form
+                     (Enter key) applies them too. -->
 
                 <form
                     class="discover-filters"
                     data-f="communityFilters"
+                    role="search"
+                    aria-label="Filter listings"
                 >
 
-                    <div>
+                    <div class="discover-area">
 
                         <label for="discover-area">
-                            City, county, or ZIP code
+                            Sample area (Sacramento, Roseville, Rocklin)
                         </label>
 
                         <input
@@ -348,7 +380,26 @@ window.createImminentCommunity = ({
                             name="area"
                             value="${e(communityArea())}"
                             maxlength="80"
-                            placeholder="e.g. Sacramento or 95765"
+                            placeholder="City, county, or ZIP code"
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+                    <div class="discover-query">
+
+                        <label for="discover-query">
+                            Search listings
+                        </label>
+
+                        <input
+                            id="discover-query"
+                            name="query"
+                            type="search"
+                            maxlength="100"
+                            value="${e(S.communityQuery)}"
+                            placeholder="Try cooking, festivals, or language"
+                            autocomplete="off"
                         >
 
                     </div>
@@ -413,134 +464,24 @@ window.createImminentCommunity = ({
 
                     </div>
 
-                    <div class="discover-query">
-
-                        <label for="discover-query">
-                            Search listings
-                        </label>
-
-                        <input
-                            id="discover-query"
-                            name="query"
-                            maxlength="100"
-                            value="${e(S.communityQuery)}"
-                            placeholder="Try cooking, festivals, or language"
-                        >
-
-                    </div>
-
                     <div class="discover-filter-actions">
 
                         <button
-                            class="btn"
-                            type="submit"
-                        >
-                            Apply filters
-                        </button>
-
-                        <button
-                            class="btn o"
+                            class="text-action"
                             type="button"
                             data-a="communityReset"
                         >
-                            Reset
+                            Clear filters
                         </button>
 
                     </div>
 
                 </form>
 
-                <!-- RESULTS HEADER -->
+                <!-- RESULTS, THEN MAP -->
 
-                <div class="discover-results-head">
-
-                    <div>
-
-                        <span class="discover-eyebrow">
-                            EXPLORE
-                        </span>
-
-                        <h2>
-                            ${S.communityTab === 'events'
-                                ? 'Upcoming events'
-                                : e(COMMUNITY_TABS[S.communityTab])}
-                        </h2>
-
-                        <p>
-                            ${communityArea()
-                                ? 'Matching area: ' + e(communityArea())
-                                : 'Showing all Sacramento-region examples'}
-
-                            · ${listings.length}
-                            ${listings.length === 1
-                                ? 'listing'
-                                : 'listings'}
-                        </p>
-
-                    </div>
-
-                </div>
-                <!-- INTERACTIVE COMMUNITY MAP -->
-
-                <section class="discover-map-section">
-
-                    <div class="discover-map-heading">
-
-                        <h3>Explore your area</h3>
-
-                        <p>
-                            Select a marker to explore matching community listings.
-                        </p>
-
-                    </div>
-
-                    <div id="community-map"
-                        aria-label="Map of community listing areas">
-                    </div>
-
-                    <p class="discover-map-note">
-                        Preview mode: markers indicate approximate city locations,
-                        not actual event venues.
-                    </p>
-
-                </section>
-
-                <!-- LISTING RESULTS -->
-
-                <div class="discover-list">
-
-                    ${listings.length
-
-                        ? listings.map(communityCard).join('')
-
-                        : `
-
-                            <div class="discover-empty">
-
-                                <h3>
-                                    No matching sample listings
-                                </h3>
-
-                                <p>
-                                    Try Sacramento, Roseville,
-                                    Rocklin, or clear the filters.
-                                    This prototype does not calculate
-                                    distance or search other cities yet.
-                                </p>
-
-                                <button
-                                    class="btn o"
-                                    data-a="communityReset"
-                                >
-                                    Clear filters
-                                </button>
-
-                            </div>
-
-                        `
-
-                    }
-
+                <div class="discover-results">
+                    ${resultsView(listings)}
                 </div>
 
                 <div class="discover-footer">
@@ -559,7 +500,7 @@ window.createImminentCommunity = ({
                         data-a="nav"
                         data-v="circle"
                     >
-                        Open Community Circle →
+                        Visit Community Circle
                     </button>
 
                 </div>
@@ -613,7 +554,7 @@ window.createImminentCommunity = ({
 
     }
 
-    function applyFilters(d) {
+    function readFilters(d) {
 
         S.communityArea =
             (d.area || '').trim().slice(0, 80);
@@ -636,9 +577,73 @@ window.createImminentCommunity = ({
         S.communityQuery =
             (d.query || '').trim().slice(0, 100);
 
+    }
+
+    function applyFilters(d) {
+
+        readFilters(d);
+
         render();
 
     }
+
+    /* Live filtering: update only the results and map so the
+       form keeps focus and the caret position while typing. */
+
+    function refreshResults() {
+
+        const target =
+            document.querySelector('.discover-results');
+
+        if (!target) return render();
+
+        const listings = communityFiltered();
+
+        window.ImminentCommunityMap?.destroy();
+
+        target.innerHTML = resultsView(listings);
+
+        window.ImminentCommunityMap?.mount(listings);
+
+    }
+
+    function applyFromForm(form) {
+
+        readFilters(Object.fromEntries(new FormData(form)));
+
+        refreshResults();
+
+    }
+
+    let inputTimer = 0;
+
+    document.addEventListener('change', ev => {
+
+        const form = ev.target.closest?.(
+            'form[data-f="communityFilters"]'
+        );
+
+        if (!form || ev.target.tagName !== 'SELECT') return;
+
+        applyFromForm(form);
+
+    });
+
+    document.addEventListener('input', ev => {
+
+        const form = ev.target.closest?.(
+            'form[data-f="communityFilters"]'
+        );
+
+        if (!form || ev.target.tagName !== 'INPUT') return;
+
+        clearTimeout(inputTimer);
+
+        inputTimer = setTimeout(() => {
+            if (form.isConnected) applyFromForm(form);
+        }, 200);
+
+    });
 
     return {
         render: com,

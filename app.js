@@ -2,7 +2,7 @@
 /* ===== RESOURCE AND LESSON DATA (separate from the UI) ===== */
 const RES=[
 {id:'rights',s:'legal',org:'Immigrant Legal Resource Center (ILRC)',t:'Know your rights',d:'Educational guides on rights in encounters with immigration enforcement. Many are available in several languages — use the originals, not translations by Imminent.',u:'https://www.ilrc.org/community-resources/know-your-rights'},
-{id:'red',s:'legal',org:'ILRC',t:'Red Cards',d:'Printable cards summarizing rights, published in multiple languages. Preparedness materials for families are also listed there.',u:'https://www.ilrc.org/redcards'},
+{id:'red',s:'legal',org:'Immigrant Legal Resource Center (ILRC)',t:'Red Cards',d:'Printable cards summarizing rights, published in multiple languages. Preparedness materials for families are also listed there.',u:'https://www.ilrc.org/redcards'},
 {id:'dir',s:'legal',org:'Immigration Advocates Network',t:'Legal Services Directory',d:'National directory of nonprofit immigration legal help. Search by state and county, then filter by the type of help you need.',u:'https://www.immigrationadvocates.org/legaldirectory/'},
 {id:'doj',s:'legal',org:'U.S. Department of Justice (EOIR)',t:'Recognized organizations & accredited representatives',d:'Official rosters. Check whether a representative is recognized before paying for immigration help.',u:'https://www.justice.gov/eoir/recognition-accreditation-roster-reports'},
 {id:'scam',s:'legal',org:'USCIS',t:'Avoid scams',d:'Official guidance on immigration scams and how to report them.',u:'https://www.uscis.gov/avoid-scams'},
@@ -38,11 +38,13 @@ const TOPICS=['Everyday life','Immigration resources','Housing','Employment','Ed
 const LANGS=['English','Spanish','Korean','Chinese','Other'];
 const CULT=['Korean','Mexican','Chinese','Indian','Filipino','Vietnamese','Arab','African'];
 /* ===== INTERFACE TRANSLATIONS (add languages here) ===== */
+// Only the site chrome (menu, header, footer, language note) is translated; page content stays in English.
+// Spanish, Korean and Chinese strings need review by native speakers.
 const T={
-en:{n:'English',home:'My Timeline',imm:'Immigration',lang:'Language Support',com:'Communities Around You',circle:'Community Circle',acc:'Log In / Profile',hh:'At the end of the day, we were immigrants.',hp:'A place to find your footing, practice a new language, and stay connected to the culture that makes you, you.',go:'Explore resources',start:'Your starting point',c1:'Find immigration help',c2:'Practice everyday English',c3:'Find your community',road:'Your starter checklist',k1:'Explore trusted legal help',k2:'Complete an English lesson',k3:'Explore a community space',k4:'Read the privacy guidance',done:'complete',find:'Search discussions',newp:'+ New discussion',untr:''},
-es:{n:'Español',home:'Mi camino',imm:'Inmigración',lang:'Apoyo de idioma',com:'Comunidades cerca de ti',circle:'Círculo comunitario',acc:'Ingresar / Perfil',hh:'Al final del día, todos fuimos inmigrantes.',hp:'Un lugar para encontrar tu rumbo, practicar un nuevo idioma y mantenerte conectado con la cultura que te hace ser tú.',go:'Ver recursos',start:'Tu punto de partida',c1:'Encuentra ayuda de inmigración',c2:'Practica inglés cotidiano',c3:'Encuentra tu comunidad',road:'Tu lista inicial',k1:'Explorar ayuda legal confiable',k2:'Completar una lección de inglés',k3:'Explorar un espacio comunitario',k4:'Leer la guía de privacidad',done:'completado',find:'Buscar conversaciones',newp:'+ Nueva conversación',untr:'Algunas secciones, incluida la línea de tiempo personalizada, las lecciones, las conversaciones y las descripciones de recursos, permanecen en inglés. Para información de derechos, usa las versiones multilingües de las fuentes originales.'},
-ko:{n:'한국어',home:'내 타임라인',imm:'이민',lang:'언어 지원',com:'내 주변 커뮤니티',circle:'커뮤니티 이야기',acc:'로그인 / 프로필',hh:'결국 우리도 모두 이민자였습니다.',hp:'발판을 마련하고, 새 언어를 연습하고, 나다운 문화와 계속 이어질 수 있는 공간입니다.',go:'자료 보기',start:'시작하기',c1:'이민 도움 찾기',c2:'실생활 영어 연습',c3:'커뮤니티 찾기',road:'시작 체크리스트',k1:'신뢰할 수 있는 법률 지원 살펴보기',k2:'영어 수업 완료하기',k3:'커뮤니티 공간 둘러보기',k4:'개인정보 안내 읽기',done:'완료',find:'토론 검색',newp:'+ 새 토론',untr:'개인별 타임라인, 학습 콘텐츠, 커뮤니티 대화 및 자료 설명 등 일부 항목은 영어로 표시됩니다. 권리 관련 정보는 원출처의 다국어 자료를 이용하세요.'},
-zh:{n:'中文',home:'我的时间线',imm:'移民',lang:'语言支持',com:'身边的社区',circle:'社区交流圈',acc:'登录 / 个人资料',hh:'归根结底，我们都曾是移民。',hp:'一个帮你站稳脚跟、练习新语言，并与塑造你的文化保持联系的地方。',go:'查看资源',start:'从这里开始',c1:'寻找移民帮助',c2:'练习日常英语',c3:'找到你的社区',road:'入门清单',k1:'了解可靠的法律援助',k2:'完成一节英语课',k3:'探索一个社区空间',k4:'阅读隐私指南',done:'已完成',find:'搜索讨论',newp:'+ 发起讨论',untr:'部分内容（包括个性化时间线、课程、社区讨论和资源说明）仍以英文显示。权利相关信息请使用原始来源提供的多语言资料。'}};
+en:{n:'English',menu:'Menu',close:'Close menu',explore:'Explore',quick:'Quick help',more:'More',account:'Account',language:'Language',proto:'Imminent is an educational prototype, not immigration or legal advice.',untr:''},
+es:{n:'Español',menu:'Menú',close:'Cerrar menú',explore:'Explorar',quick:'Ayuda rápida',more:'Más',account:'Cuenta',language:'Idioma',proto:'Imminent es un prototipo educativo, no asesoría legal ni migratoria.',untr:'Los menús están traducidos. El contenido de las páginas está en inglés. Para información sobre sus derechos, use las fuentes oficiales en su idioma.'},
+ko:{n:'한국어',menu:'메뉴',close:'메뉴 닫기',explore:'둘러보기',quick:'빠른 도움',more:'더 보기',account:'계정',language:'언어',proto:'Imminent는 교육용 시제품이며 이민 또는 법률 자문을 제공하지 않습니다.',untr:'메뉴는 번역되어 있지만 페이지 내용은 영어로 제공됩니다. 권리에 관한 정보는 공식 출처의 한국어 자료를 이용하세요.'},
+zh:{n:'中文',menu:'菜单',close:'关闭菜单',explore:'浏览',quick:'快速帮助',more:'更多',account:'账户',language:'语言',proto:'Imminent 是一个教育用原型，不提供移民或法律建议。',untr:'菜单已翻译，页面内容为英文。有关您的权利信息，请使用官方来源提供的中文资料。'}};
 const X2={en:{ih:'Trusted information, one step at a time.',s1:'Immigration information & ICE resources',s2:'Local immigration support',s3:'Job opportunities',s4:'Cultural shops & restaurants',lh:'English for real life.',ch:'Your culture. Your community.',fh:'Community forum',hello:'Hello',rec:'Recommended resources',cont:'Continue learning'},
 es:{ih:'Información confiable, paso a paso.',s1:'Información migratoria y recursos sobre ICE',s2:'Apoyo migratorio local',s3:'Oportunidades de empleo',s4:'Tiendas y restaurantes culturales',lh:'Inglés para la vida real.',ch:'Tu cultura. Tu comunidad.',fh:'Foro comunitario',hello:'Hola',rec:'Recursos recomendados',cont:'Sigue aprendiendo'},
 ko:{ih:'믿을 수 있는 정보를 한 걸음씩.',s1:'이민 정보 및 ICE 관련 자료',s2:'지역 이민 지원',s3:'일자리 기회',s4:'문화 상점과 식당',lh:'실생활 영어',ch:'당신의 문화, 당신의 커뮤니티',fh:'커뮤니티 포럼',hello:'안녕하세요',rec:'추천 자료',cont:'계속 학습하기'},
@@ -54,33 +56,49 @@ for(const k in X2)Object.assign(T[k],X2[k]);
 */
 const pageFromDocument=document.body.dataset.page||'home';
 const S={page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',
-communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
+communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',statusMenu:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
 let closeActiveRoutePreview=null;
 const DEMO_PROFILE_KEY='imminent-demo-profile';
 // Guest progress lives in sessionStorage, so it survives page changes but is cleared when the tab closes.
 const GUEST_PROGRESS_KEY='imminent-guest';
 if(location.hash.startsWith('#task-'))S.openTask=decodeURIComponent(location.hash.slice('#task-'.length));
 if(location.hash.startsWith('#stage-'))S.openStage=decodeURIComponent(location.hash.slice('#stage-'.length));
+// Stored data format version. Bump it and add a step in normalizeSaved when the shape changes.
+const STORAGE_VERSION=1;
+const PERSONAL_TASK_DEFAULTS={why:'A personal reminder can help you focus on a step that matters to you.',how:['Choose one small next action.','Reach out to a trusted local organization if you need support.'],needs:'This depends on your situation. Avoid recording sensitive identity, immigration, or case details.',time:'Your choice',resources:['local'],related:[],custom:true};
+// Older or damaged saved data must never blank the page: keep only well-formed values.
+const normalizeSaved=raw=>{
+  const p=raw&&typeof raw==='object'?raw.p:null;if(!p||typeof p!=='object')return{};
+  const str=(v,max=200)=>typeof v==='string'?v.slice(0,max):undefined,obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:undefined;
+  const statuses=['not-started','in-progress','completed','skipped'],out={};
+  for(const k of ['name','pref','lang','goal','lv','county','rfCounty','rfLanguage','rfCategory']){const v=str(p[k],80);if(v!==undefined)out[k]=v}
+  for(const k of ['done','ld','saved']){const v=obj(p[k]);if(v)out[k]=v}
+  const journey=obj(p.journey);
+  if(journey){out.journey={};for(const [id,st] of Object.entries(journey)){if(!obj(st))continue;out.journey[id]={status:statuses.includes(st.status)?st.status:'not-started',notes:str(st.notes,2000)||'',date:str(st.date,20)||'',...(str(st.completedAt,40)?{completedAt:st.completedAt}:{})}}}
+  if(Array.isArray(p.customTasks))out.customTasks=p.customTasks.filter(t=>obj(t)&&typeof t.id==='string'&&t.id.startsWith('personal-')&&typeof t.title==='string'&&t.title.trim()).map(t=>({...PERSONAL_TASK_DEFAULTS,id:t.id,title:t.title.slice(0,100),what:str(t.what,240)||t.title.slice(0,100)}));
+  return out;
+};
 // Only an explicit demo-profile marker authorizes loading browser-persisted profile data.
 try{
   S.demoProfile=localStorage.getItem(DEMO_PROFILE_KEY)!==null;
-  if(S.demoProfile)Object.assign(S,JSON.parse(localStorage.getItem('imminent')||'{}').p||{});
+  if(S.demoProfile)Object.assign(S,normalizeSaved(JSON.parse(localStorage.getItem('imminent')||'{}')));
   else{
     localStorage.removeItem('imminent');
     localStorage.removeItem('immily');
     sessionStorage.removeItem('imminent-profile');
-    Object.assign(S,JSON.parse(sessionStorage.getItem(GUEST_PROGRESS_KEY)||'{}').p||{});
+    Object.assign(S,normalizeSaved(JSON.parse(sessionStorage.getItem(GUEST_PROGRESS_KEY)||'{}')));
   }
 }catch(err){S.storageIssue='Saved information could not be loaded from this browser.';console.warn('Imminent local data could not be loaded.',err)}
 if(S.demoProfile)try{Object.assign(S,JSON.parse(sessionStorage.getItem('imminent-profile')||'{}'))}catch(err){S.storageIssue='Your demo profile could not be loaded for this browser session.';console.warn('Imminent session profile could not be loaded.',err)}
 try{const lang=localStorage.getItem('imminent-lang');if(lang&&T[lang])S.lang=lang}catch(err){}
-const save=()=>{const data=JSON.stringify({p:{lang:S.lang,goal:S.goal,lv:S.lv,done:S.done,ld:S.ld,saved:S.saved,county:S.county,journey:S.journey,customTasks:S.customTasks,rfCounty:S.rfCounty,rfLanguage:S.rfLanguage,rfCategory:S.rfCategory}});try{if(S.demoProfile){localStorage.setItem(DEMO_PROFILE_KEY,'1');localStorage.setItem('imminent',data);sessionStorage.removeItem(GUEST_PROGRESS_KEY)}else sessionStorage.setItem(GUEST_PROGRESS_KEY,data);S.storageIssue=''}catch(err){S.storageIssue='Changes could not be saved in this browser. They may be lost when you leave this page.';console.warn('Imminent local data could not be saved.',err)}const warning=document.querySelector('[data-storage-warning]');if(warning){warning.textContent=S.storageIssue;warning.style.display=S.storageIssue?'block':'none'}};
+const save=()=>{const data=JSON.stringify({v:STORAGE_VERSION,p:{name:S.demoProfile?S.name:'',pref:S.pref,lang:S.lang,goal:S.goal,lv:S.lv,done:S.done,ld:S.ld,saved:S.saved,county:S.county,journey:S.journey,customTasks:S.customTasks,rfCounty:S.rfCounty,rfLanguage:S.rfLanguage,rfCategory:S.rfCategory}});try{if(S.demoProfile){localStorage.setItem(DEMO_PROFILE_KEY,'1');localStorage.setItem('imminent',data);sessionStorage.removeItem(GUEST_PROGRESS_KEY)}else sessionStorage.setItem(GUEST_PROGRESS_KEY,data);S.storageIssue=''}catch(err){S.storageIssue='Changes could not be saved in this browser. They may be lost when you leave this page.';console.warn('Imminent local data could not be saved.',err)}const warning=document.querySelector('[data-storage-warning]');if(warning){warning.textContent=S.storageIssue;warning.style.display=S.storageIssue?'block':'none'}};
 const saveSessionProfile=()=>{try{sessionStorage.setItem('imminent-profile',JSON.stringify({name:S.name,pref:S.pref}));return true}catch(err){S.storageIssue='Your demo profile could not be kept for this browser session.';console.error('Imminent session profile could not be saved.',err);return false}};
 const openForumDb=()=>new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB is unavailable in this browser.'));return}const request=indexedDB.open('imminent-community',1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('posts'))request.result.createObjectStore('posts',{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Could not open the community database.'))});
 const storeForumPost=async post=>{if(!S.demoProfile)return;const db=await openForumDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction('posts','readwrite');tx.objectStore('posts').add(post);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Could not save your post.'));tx.onabort=()=>reject(tx.error||new Error('Saving your post was cancelled.'))})}finally{db.close()}};
 const loadForumPosts=async()=>{if(!S.demoProfile)return;let db;try{db=await openForumDb();const posts=await new Promise((resolve,reject)=>{const request=db.transaction('posts','readonly').objectStore('posts').getAll();request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Could not load community posts.'))});S.posts=posts.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));if(S.page==='circle'||S.page==='home')render()}catch(err){S.storageIssue='Community posts could not be loaded from this browser.';console.error('Community database read failed.',err);render()}finally{db?.close()}};
 const t=k=>(T[S.lang]&&T[S.lang][k])||T.en[k]||'';
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const saveStatus=()=>S.demoProfile?'Demo profile: your progress is kept in this browser on this device. Clearing browser data removes it.':'Guest mode: your progress is kept until you close this tab.';
 const loc=()=>S.county.trim()||'your area';
 const PAGE_URL={home:'index.html',timeline:'timeline.html',journey:'journey.html',imm:'immigration.html',ice:'ice.html',lang:'language.html',pron:'pronunciation.html',com:'communities.html',circle:'community-circle.html',acc:'profile.html'};
 const map=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
@@ -93,7 +111,7 @@ const nDone=()=>Object.values(S.done).filter(Boolean).length;
 function resCard(r){
  const sv=S.saved[r.id],category=r.s==='legal'?'Legal help':'Work & learning';
  const sourceType=/^(USCIS|U\.S\.)|U\.S\. Department/.test(r.org)?'Government source':'Nonprofit resource';
- return `<article class="imm-resource-row" data-resource-card data-resource-category="${e(r.s)}"><div class="source-label">${e(sourceType)}<small>${e(r.org)}</small></div><div class="imm-resource-copy"><h3>${e(r.t)}</h3><p>${e(r.d)}</p></div><div class="resource-actions">${ext(r.u,'Open source','o')}<button class="text-action" data-a="save" data-v="${e(r.id)}" aria-pressed="${!!sv}">${sv?'Saved':'Save'}</button></div></article>`;
+ return `<article class="imm-resource-row" data-resource-card data-resource-category="${e(r.s)}"><div class="source-label">${e(sourceType)}<small>${e(r.org)}</small></div><div class="imm-resource-copy"><h3>${e(r.t)}</h3><p>${e(r.d)}</p></div><div class="resource-actions">${ext(r.u,'Visit website','o')}<button class="text-action" data-a="save" data-v="${e(r.id)}" aria-pressed="${!!sv}" aria-label="${sv?'Saved to your profile':'Save to your profile'}: ${e(r.t)}">${sv?'Saved to profile':'Save to profile'}</button></div></article>`;
 }
 function applyImmigrationFilters(){
  const query=S.immQuery.trim().toLocaleLowerCase(),category=S.immCategory;
@@ -132,14 +150,14 @@ const PLAN={
  {id:'circle',title:'Share the learning journey',detail:'Find language-learning questions in Community Circle.',page:'circle'}],
  work:[
  {id:'jobs',title:'Explore work and training resources',detail:'Find official career services and job-search support.',page:'imm'},
- {id:'interview',title:'Practice an interview conversation',detail:'Choose Job interviews under Language Support and finish a lesson.',page:'lang'},
+ {id:'interview',title:'Practice an interview conversation',detail:'Choose Job interviews under Language Learning and finish a lesson.',page:'lang'},
  {id:'county',title:'Add your county for nearby resources',detail:'Use a general county-level location, not a street address.',page:'imm'},
  {id:'circle',title:'Learn from community conversations',detail:'Explore discussions about employment and getting settled.',page:'circle'}],
  belong:[
  {id:'county',title:'Find your local area',detail:'Add your county and state to make searches more relevant.',page:'com'},
  {id:'community',title:'Discover cultural gathering spaces',detail:'Look for cultural centers, shops, and neighborhood events.',page:'com'},
  {id:'circle',title:'Browse Community Circle',detail:'Explore shared experiences and ask questions in a welcoming space.',page:'circle'},
- {id:'english',title:'Learn a social English phrase',detail:'Choose Social events under Language Support.',page:'lang'}]
+ {id:'english',title:'Learn a social English phrase',detail:'Choose Social events under Language Learning.',page:'lang'}]
 };
 const isDone=step=>{
  if(step.id==='county')return !!S.county.trim();
@@ -172,8 +190,8 @@ const JOURNEY=[
   {id:'getting-started',title:'Getting Started',summary:'Learn about your area, essential services, and the support available to you.',tasks:[
     {id:'understand-area',title:'Understand your local area',what:'Get familiar with the places and services near where you live or plan to live.',why:'Knowing where to find everyday services can make settling in feel more manageable.',how:['Write down your city, county, and state.','Look at a map for nearby libraries, clinics, transit stops, and community centers.','Ask a trusted local organization which services are useful for newcomers.'],needs:'A general city or county is enough to start. You do not need to share a home address.',time:'20–45 minutes',resources:['local','findhelp'],related:['find-services','discover-support']},
     {id:'find-services',title:'Find essential services',what:'Make a short list of places to ask about food, health care, transportation, and other immediate needs.',why:'A few reliable contacts can help you get practical support when something comes up.',how:['Choose the service you need first.','Search 211 or Findhelp using your city or county.','Contact the organization directly to confirm its service area, hours, cost, and language options.'],needs:'A city, county, or ZIP code may help a directory suggest nearby services. Share only what is needed.',time:'20–60 minutes',resources:['local','findhelp','usagov'],related:['understand-area','discover-support']},
-    {id:'discover-support',title:'Learn about newcomer support',what:'Explore nonprofit, community, and public programs that welcome newcomers.',why:'Local groups may offer orientation, referrals, interpretation, classes, or community connections.',how:['Search for newcomer or immigrant-serving organizations in your area.','Ask what services are available and whether there is a cost.','If a service is not available, ask for a referral to another organization.'],needs:'A general location and the type of support you want to ask about.',time:'30–60 minutes',resources:['local','findhelp'],related:['find-services','join-community']},
-    {id:'first-steps',title:'Choose your first priorities',what:'Pick the few tasks that matter most for your current circumstances. This timeline is a flexible guide, not a required order.',why:'Every person arrives with different needs; focusing on what matters to you can reduce overwhelm.',how:['Review the stages and skip anything that does not apply.','Choose one task that feels useful now; the rest can wait.'],needs:'Nothing beyond your own priorities. No immigration status or case details are needed.',time:'10–15 minutes',resources:['local'],related:['find-services','understand-area']}
+    {id:'discover-support',title:'Learn about newcomer support',what:'Explore nonprofit, community, and public programs that welcome newcomers.',why:'Local groups may offer orientation, referrals, interpretation, classes, or community connections.',how:['Search for newcomer or immigrant-serving organizations in your area.','Ask what services are available and whether there is a cost.','If a service is not available, ask for a referral to another organization.'],needs:'A general location and the type of support you want to ask about.',time:'30–60 minutes',resources:['local','findhelp'],related:['find-services','community-organizations']},
+    {id:'first-steps',title:'Choose your first priorities',what:'Pick the few tasks that matter most for your current circumstances. This journey is a flexible guide, not a required order.',why:'Every person arrives with different needs; focusing on what matters to you can reduce overwhelm.',how:['Review the stages and skip anything that does not apply.','Choose one task that feels useful now; the rest can wait.'],needs:'Nothing beyond your own priorities. No immigration status or case details are needed.',time:'10–15 minutes',resources:['local'],related:['find-services','understand-area']}
   ]},
   {id:'documents-legal',title:'Documents and Legal Support',summary:'Find reliable information and qualified help. This section does not provide legal advice.',tasks:[
     {id:'understand-documents',title:'Understand your documents',what:'Learn what official information sources say about documents that may be relevant to your own situation.',why:'Using the right source can help you understand general information without relying on rumors or unqualified advice.',how:['Use official government pages for general information.','Write down questions you want a qualified legal service provider to answer.','Do not post or send private document numbers in community forums or to unverified contacts.'],needs:'Do not upload documents here. What is relevant depends on each person; this site cannot tell you what to file or carry.',time:'20–45 minutes',resources:['uscis','immDir'],related:['find-reliable-legal','find-legal-help','avoid-scams']},
@@ -191,8 +209,8 @@ const JOURNEY=[
   {id:'education',title:'Education',summary:'Learn about school enrollment, learning opportunities, English classes, and community education.',tasks:[
     {id:'school-enrollment',title:'Understand school enrollment',what:'Contact the local school district to learn how enrollment works for children in your area.',why:'The school district can explain its local process, school options, and available family support.',how:['Find the school district for your area.','Ask what steps the district uses and whether language assistance is available.','Contact the district directly with questions about your child or a specific school.'],needs:'Schools may ask families for information, but requirements differ by district and situation. Ask the school directly; this site does not define enrollment requirements.',time:'30–60 minutes',resources:['schools','local'],related:['education-options','english-learning','community-education']},
     {id:'education-options',title:'Find educational opportunities',what:'Explore adult education, community college, job training, or other learning opportunities near you.',why:'Education and training can help you reach personal goals and learn about local options.',how:['Decide what you want to learn or whether you want a certificate or class.','Search local community colleges, libraries, and adult education providers.','Ask about cost, schedule, language support, and enrollment steps.'],needs:'Providers may ask different questions during enrollment. Contact them to learn what applies to you.',time:'30–60 minutes',resources:['lincs','library','career'],related:['school-enrollment','english-learning','community-education']},
-    {id:'english-learning',title:'Access English-language learning',what:'Find English practice that fits your level, schedule, location, and preferred way of learning.',why:'Practicing English can help with everyday conversations, school, work, and services, while learning another language is always welcome too.',how:['Try a free online lesson or search for a local class.','Ask a library or adult education program about conversation groups.','Choose a pace that feels comfortable; progress can take time.'],needs:'You can start with no documents. Class registration requirements, if any, depend on the provider.',time:'10–30 minutes to find a starting option',resources:['usah','lincs','library'],related:['community-education','interview-preparation','join-community'],obstacle:{title:'If English makes a task harder',text:'Ask whether a provider offers an interpreter, translated information, or staff who speak your language. You can prepare a short phrase in advance or bring written questions. Do not let a language barrier stop you from asking what support is available.',vocabulary:['interpretation — spoken language help','translation — written language help','conversation group — a place to practice speaking with others'],phrase:'“Do you have information or staff available in [language]?”'}},
-    {id:'community-education',title:'Find community education programs',what:'Look for local libraries, adult schools, and community organizations offering classes or learning groups.',why:'Community programs can combine learning with practical information and social connection.',how:['Search your library and local adult education providers.','Ask about class dates, cost, registration, and language access.','If the class is full, ask whether there is a waitlist or another provider.'],needs:'Enrollment details depend on the program. Ask the organization what is needed before you go.',time:'20–45 minutes',resources:['library','lincs','findhelp'],related:['english-learning','education-options','join-community']}
+    {id:'english-learning',title:'Access English-language learning',what:'Find English practice that fits your level, schedule, location, and preferred way of learning.',why:'Practicing English can help with everyday conversations, school, work, and services, while learning another language is always welcome too.',how:['Try a free online lesson or search for a local class.','Ask a library or adult education program about conversation groups.','Choose a pace that feels comfortable; progress can take time.'],needs:'You can start with no documents. Class registration requirements, if any, depend on the provider.',time:'10–30 minutes to find a starting option',resources:['usah','lincs','library'],related:['community-education','interview-preparation','community-organizations'],obstacle:{title:'If English makes a task harder',text:'Ask whether a provider offers an interpreter, translated information, or staff who speak your language. You can prepare a short phrase in advance or bring written questions. Do not let a language barrier stop you from asking what support is available.',vocabulary:['interpretation — spoken language help','translation — written language help','conversation group — a place to practice speaking with others'],phrase:'“Do you have information or staff available in [language]?”'}},
+    {id:'community-education',title:'Find community education programs',what:'Look for local libraries, adult schools, and community organizations offering classes or learning groups.',why:'Community programs can combine learning with practical information and social connection.',how:['Search your library and local adult education providers.','Ask about class dates, cost, registration, and language access.','If the class is full, ask whether there is a waitlist or another provider.'],needs:'Enrollment details depend on the program. Ask the organization what is needed before you go.',time:'20–45 minutes',resources:['library','lincs','findhelp'],related:['english-learning','education-options','community-organizations']}
   ]},
   {id:'employment',title:'Employment',summary:'Build confidence with resumes, applications, interviews, workplace communication, and job-search support.',tasks:[
     {id:'prepare-resume',title:'Prepare a resume',what:'Create a clear summary of your experience, skills, education, and the work you are seeking.',why:'A resume helps an employer understand your experience and gives you a starting point for an application.',how:['Write down your skills, experience, and education in your own words.','Use a simple format and adjust it for each role.','Ask a local workforce program or trusted person to review it if available.'],needs:'You decide what contact details and work history to include. Do not include sensitive identification numbers.',time:'1–2 hours',resources:['career','local'],related:['job-applications','employment-resources','interview-preparation']},
@@ -225,42 +243,47 @@ const allJourneyTasks=()=>[...JOURNEY.flatMap(stage=>stage.tasks),...S.customTas
 const findTask=id=>allJourneyTasks().find(task=>task.id===id);
 const taskState=task=>S.journey[task.id]||{status:'not-started',notes:'',date:''};
 const taskStatusLabel=status=>({'not-started':'Not started','in-progress':'In progress',completed:'Completed',skipped:'Skipped'}[status]||'Not started');
-const activeTasks=()=>allJourneyTasks().filter(task=>taskState(task).status!=='skipped');
+const activeTasks=()=>JOURNEY.flatMap(stage=>stage.tasks).filter(task=>taskState(task).status!=='skipped');
 const journeyProgress=()=>{const tasks=activeTasks(),completed=tasks.filter(task=>taskState(task).status==='completed').length;return {completed,total:tasks.length,percent:tasks.length?Math.round(completed/tasks.length*100):0}};
-const nextJourneyTask=(tasks=activeTasks())=>tasks.find(task=>!['completed','skipped'].includes(taskState(task).status));
+const nextJourneyTask=(tasks=allJourneyTasks())=>tasks.find(task=>!['completed','skipped'].includes(taskState(task).status));
 const stageProgress=stage=>{const tasks=stage.tasks.filter(task=>taskState(task).status!=='skipped'),completed=tasks.filter(task=>taskState(task).status==='completed').length;return {completed,total:tasks.length,percent:tasks.length?Math.round(completed/tasks.length*100):0}};
 const stageForTask=id=>JOURNEY.find(stage=>stage.tasks.some(task=>task.id===id))||{id:'personal',title:'My personal tasks'};
 const taskFinderCategory=id=>({'understand-renting':'Housing','find-housing-help':'Housing','find-legal-help':'Legal help','job-applications':'Jobs','interview-preparation':'Jobs'}[id]||'All services');
+// Extra safety notes, shown only where the task's own text does not already say it.
 const JOURNEY_TASK_SAFETY={
-  'understand-documents':'Do not upload documents here or post private document numbers in public forums.',
-  'find-reliable-legal':'Confirm who you are contacting before sharing sensitive information.',
-  'find-legal-help':'Do not share case numbers in a public search.',
-  'understand-renting':'Local rental rules vary. Do not pay a fee or deposit until you understand who receives it and what it covers.',
-  'find-housing-help':'Do not enter personal documents into a public directory.',
-  'utilities-services':'An address is not needed in this app. Share it directly with a provider only if needed.',
-  banking:'Bank requirements vary; ask the bank what it accepts before sharing information.',
-  'school-enrollment':'Enrollment requirements vary by district; ask the school directly.',
-  'prepare-resume':'Do not include sensitive identification numbers on a resume.',
-  'job-applications':'This guide does not establish work authorization or other legal requirements; ask a qualified professional about personal legal questions.',
-  'workplace-expectations':'Workplace rules vary by job and location; seek qualified help for personal legal questions.',
-  'local-events':'Requirements vary by event; check with the organizer before traveling.'
+  'understand-renting':'Do not pay a fee or deposit until you understand who receives it and what it covers.'
 };
 
+const TASK_STATUSES=['not-started','in-progress','completed','skipped'];
+// Status circle: colour and shape both carry the status, so it never relies on colour alone.
+const statusIcon=status=>({
+  'not-started':'<circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--status-todo)" stroke-width="2"/>',
+  'in-progress':'<circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--status-progress)" stroke-width="2"/><path d="M12 5.5a6.5 6.5 0 0 1 0 13z" fill="var(--status-progress-fill)"/>',
+  completed:'<circle cx="12" cy="12" r="9.5" fill="var(--status-done)"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  skipped:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--status-todo)" stroke-width="2" stroke-dasharray="3 3"/><path d="M8.5 12h7" stroke="var(--status-todo)" stroke-width="2" stroke-linecap="round"/>'
+}[status]);
+const statusSvg=status=>`<svg class="status-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">${statusIcon(status)}</svg>`;
+function statusPicker(task,state){
+  const open=S.statusMenu===task.id;
+  return `<div class="status-picker"><button type="button" class="status-dot" id="status-dot-${e(task.id)}" data-a="statusMenu" data-taskid="${e(task.id)}" aria-haspopup="true" aria-expanded="${open}" aria-controls="status-menu-${e(task.id)}" aria-label="${e(taskStatusLabel(state.status))}. Change status of ${e(task.title)}" title="Change status">${statusSvg(state.status)}</button>${open?`<div class="status-menu" id="status-menu-${e(task.id)}" role="menu" aria-label="Status of ${e(task.title)}">${TASK_STATUSES.map(st=>`<button type="button" role="menuitemradio" aria-checked="${st===state.status}" class="status-option" data-a="setStatus" data-taskid="${e(task.id)}" data-v="${st}">${statusSvg(st)}<span>${e(taskStatusLabel(st))}</span>${st===state.status?'<span class="status-current" aria-hidden="true">✓</span>':''}</button>`).join('')}</div>`:''}</div>`;
+}
 function journeyTaskCard(task){
   const state=taskState(task);
   const open=S.openTask===task.id;
-  return `<article class="task" id="task-${e(task.id)}" data-status="${e(state.status)}">
-<button class="task-disclosure" data-a="toggleTask" data-taskid="${e(task.id)}" aria-expanded="${open}" aria-controls="task-panel-${e(task.id)}"><span class="task-marker" aria-hidden="true"></span><span class="task-row-copy"><span class="task-title">${e(task.title)}</span><span class="task-meta">${e(taskStatusLabel(state.status))} <span aria-hidden="true">·</span> Estimated ${e(task.time)}</span></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></button>
+  const head=`<div class="task-head">${statusPicker(task,state)}<button class="task-disclosure" data-a="toggleTask" data-taskid="${e(task.id)}" aria-expanded="${open}" aria-controls="task-panel-${e(task.id)}"><span class="task-row-copy"><span class="task-title">${e(task.title)}</span><span class="task-meta">${e(taskStatusLabel(state.status))}${task.custom?'':` <span aria-hidden="true">·</span> About ${e(task.time)}`}</span></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></button></div>`;
+  const notes=`<div class="task-notes"><label for="notes-${e(task.id)}">Your notes</label><textarea class="inp" rows="3" maxlength="1200" id="notes-${e(task.id)}" data-a="taskNotes" data-taskid="${e(task.id)}" placeholder="Questions, reminders, or next steps. Avoid case or document numbers.">${e(state.notes||'')}</textarea></div>`;
+  // A personal task holds only what the person wrote, plus notes and a way to remove it.
+  if(task.custom)return `<article class="task task-personal" id="task-${e(task.id)}" data-status="${e(state.status)}">${head}
+<div class="task-content" id="task-panel-${e(task.id)}" ${open?'':'hidden'}>${task.what&&task.what!==task.title?`<div class="task-what"><p>${e(task.what)}</p></div>`:''}${notes}<div class="task-tools"><button type="button" class="text-action danger" data-a="deleteTask" data-taskid="${e(task.id)}">Delete this task</button></div></div></article>`;
+  const safety=JOURNEY_TASK_SAFETY[task.id];
+  return `<article class="task" id="task-${e(task.id)}" data-status="${e(state.status)}">${head}
 <div class="task-content" id="task-panel-${e(task.id)}" ${open?'':'hidden'}>
 <div class="task-what"><h3>What you need to do</h3><p>${e(task.what)}</p></div><div class="task-why"><h3>Why it matters</h3><p>${e(task.why)}</p></div>
-<div class="task-how"><h3>How to do it</h3><ol>${task.how.map(step=>`<li>${e(step)}</li>`).join('')}</ol></div><div class="task-needs"><h3>What you may need</h3><p>${e(task.needs)}</p></div>
-<div class="warn"><b>General educational information:</b> This is not legal, financial, housing, or benefits advice. Rules and services vary by location and individual circumstances. Confirm details with an official source or qualified provider.</div>
-${task.obstacle?`<section class="obstacle"><h3>${e(task.obstacle.title)}</h3><p>${e(task.obstacle.text)}</p><h3 class="obstacle-words-title">Helpful words</h3><ul>${task.obstacle.vocabulary.map(word=>`<li>${e(word)}</li>`).join('')}</ul><p class="obstacle-phrase"><b>Try saying:</b> ${e(task.obstacle.phrase)}</p><div class="task-tools obstacle-tools"><button class="btn o s" data-a="openFinder" data-category="${e(taskFinderCategory(task.id))}">Find local support by county and language</button>${task.id==='interview-preparation'||task.id==='job-applications'?'<button class="btn o s" data-a="nav" data-v="lang">Practice English phrases</button>':''}</div></section>`:''}
-<div class="task-resource-section"><h3>Helpful resources</h3><div class="task-resources">${task.resources.map(id=>{const r=JOURNEY_RESOURCES[id];return r?`<article class="task-resource"><span class="tag gr">${e(r.kind)}</span><h3>${e(r.name)}</h3><p>${e(r.detail)}</p>${ext(r.url,'Visit resource','o s')}</article>`:''}).join('')}</div></div>
-<div class="task-control-grid"><div><label for="status-${e(task.id)}">Progress status</label><select class="inp" id="status-${e(task.id)}" data-a="taskStatus" data-taskid="${e(task.id)}"><option value="not-started" ${state.status==='not-started'?'selected':''}>Not started</option><option value="in-progress" ${state.status==='in-progress'?'selected':''}>In progress</option><option value="completed" ${state.status==='completed'?'selected':''}>Completed</option><option value="skipped" ${state.status==='skipped'?'selected':''}>Skipped</option></select></div><div><label for="date-${e(task.id)}">Optional target date</label><input class="inp" type="date" id="date-${e(task.id)}" data-a="taskDate" data-taskid="${e(task.id)}" value="${e(state.date||'')}"></div></div>
-<div class="task-notes"><label for="notes-${e(task.id)}">Personal notes (stored only in this browser)</label><textarea class="inp" rows="3" maxlength="1200" id="notes-${e(task.id)}" data-a="taskNotes" data-taskid="${e(task.id)}" placeholder="Write questions, reminders, or next steps for yourself. Avoid sensitive case or document numbers.">${e(state.notes||'')}</textarea></div>
-<div class="task-tools">${state.status==='skipped'?`<button class="btn o s" data-a="restoreTask" data-taskid="${e(task.id)}">Add this task back</button>`:`<button class="btn o s" data-a="skipTask" data-taskid="${e(task.id)}">Skip — not relevant to me</button>`}</div>
-${task.related?.length?`<div class="task-related-section"><h3>Related tasks</h3><div class="task-related">${task.related.map(id=>{const related=findTask(id);return related?`<button class="btn o s" data-a="openTask" data-taskid="${e(id)}">${e(related.title)} →</button>`:''}).join('')}</div></div>`:''}
+<div class="task-how"><h3>How to do it</h3><ol>${task.how.map(step=>`<li>${e(step)}</li>`).join('')}</ol></div><div class="task-needs"><h3>What you may need</h3><p>${e(task.needs)}</p>${safety?`<p class="task-safety">${e(safety)}</p>`:''}</div>
+${task.obstacle?`<section class="obstacle"><h3>${e(task.obstacle.title)}</h3><p>${e(task.obstacle.text)}</p><h3 class="obstacle-words-title">Helpful words</h3><ul>${task.obstacle.vocabulary.map(word=>`<li>${e(word)}</li>`).join('')}</ul><p class="obstacle-phrase"><b>Try saying:</b> ${e(task.obstacle.phrase)}</p><div class="task-tools obstacle-tools"><button class="text-action" data-a="openFinder" data-category="${e(taskFinderCategory(task.id))}">Find local help by county and language</button>${task.id==='interview-preparation'||task.id==='job-applications'?'<button class="text-action" data-a="nav" data-v="lang">Practice English phrases</button>':''}</div></section>`:''}
+<div class="task-resource-section"><h3>Helpful resources</h3><div class="task-resources">${task.resources.map(id=>{const r=JOURNEY_RESOURCES[id];return r?`<article class="task-resource"><span class="task-resource-kind">${e(r.kind)}</span><h3>${e(r.name)}</h3><p>${e(r.detail)}</p>${ext(r.url,'Visit website','o s')}</article>`:''}).join('')}</div></div>
+${notes}
+${task.related?.length?`<div class="task-related-section"><h3>Related tasks</h3><ul class="task-related">${task.related.map(id=>{const related=findTask(id);return related?`<li><button class="text-action" data-a="openTask" data-taskid="${e(id)}">${e(related.title)}</button></li>`:''}).join('')}</ul></div>`:''}
 </div></article>`;
 }
 const personalTasksView=()=>S.customTasks.map(journeyTaskCard).join('');
@@ -269,144 +292,35 @@ function resourceFinder(){
   const terms=[category==='All services'?'newcomer support':category,language==='All languages'?'':language,locValue].filter(Boolean).join(' ');
   const webQuery='https://www.google.com/search?q='+encodeURIComponent(terms+' local services');
   const mapQuery=map(`${category==='All services'?'community services':category} ${language==='All languages'?'':language} ${locValue||'United States'}`);
-  return `<section class="card resource-finder" id="resource-finder"><div class="eb">Search support that fits your situation</div><h2>Find local resources</h2><p>Choose a county, language, and service category. Imminent does not have a live local-provider database; links open external directories or unverified searches. Confirm availability, language access, cost, and eligibility directly with each organization.</p>
-<form data-f="resourceSearch" class="row"><div><label for="resource-county">County, city, or ZIP code</label><input class="inp" id="resource-county" name="county" maxlength="80" value="${e(locValue)}" placeholder="e.g. King County, Washington"></div><div><label for="resource-language">Preferred language</label><select class="inp" id="resource-language" name="language">${JOURNEY_LANGUAGES.map(item=>`<option ${item===language?'selected':''}>${e(item)}</option>`).join('')}</select></div><div><label for="resource-category">Service category</label><select class="inp" id="resource-category" name="category">${JOURNEY_CATEGORIES.map(item=>`<option ${item===category?'selected':''}>${e(item)}</option>`).join('')}</select></div><button class="btn">Search resources</button></form>
-<div class="resource-results"><div class="finder-card"><h3>National starting points</h3><p class="sm">Directories can help you find nearby providers; their listings may change.</p><div class="task-tools">${ext(JOURNEY_RESOURCES.local.url,'Open 211','o s')}${ext(JOURNEY_RESOURCES.findhelp.url,'Open Findhelp','o s')}${category==='Legal help'?ext(JOURNEY_RESOURCES.immDir.url,'Immigration legal directory','o s'):''}</div></div>
-<div class="finder-card"><h3>Search outside this app</h3><p class="sm">Search terms: <b>${e(terms||'newcomer support')}</b>. External search results are not reviewed or endorsed by Imminent.</p><div class="task-tools">${ext(webQuery,'Search web','o s')}${ext(mapQuery,'Search maps','o s')}</div></div></div></section>`;
-  const external=(url,label)=>`<a class="journey-external-link" href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)} <span aria-hidden="true">↗</span><span class="visually-hidden">opens in new tab</span></a>`;
-  return `<section class="journey-local-view"><h2>Find local resources</h2><p class="journey-local-tagline">Search support that fits your situation</p><p>Choose a county, language, and service category. Imminent does not have a live local-provider database; links open external directories or unverified searches. Confirm availability, language access, cost, and eligibility directly with each organization.</p>
-<form data-f="resourceSearch" class="journey-resource-form"><div><label for="resource-county">County, city, or ZIP code</label><input class="journey-field" id="resource-county" name="county" maxlength="80" value="${e(locValue)}" placeholder="e.g. King County, Washington"></div><div><label for="resource-language">Preferred language</label><select class="journey-field" id="resource-language" name="language">${JOURNEY_LANGUAGES.map(item=>`<option ${item===language?'selected':''}>${e(item)}</option>`).join('')}</select></div><div><label for="resource-category">Service category</label><select class="journey-field" id="resource-category" name="category">${JOURNEY_CATEGORIES.map(item=>`<option ${item===category?'selected':''}>${e(item)}</option>`).join('')}</select></div><button class="btn journey-search-button">Search resources</button></form>
-<section class="journey-resource-group"><h3>National starting points</h3><p>Directories can help you find nearby providers; their listings may change.</p><div class="journey-resource-links">${external(JOURNEY_RESOURCES.local.url,'Open 211')}${external(JOURNEY_RESOURCES.findhelp.url,'Open Findhelp')}${category==='Legal help'?external(JOURNEY_RESOURCES.immDir.url,'Immigration legal directory'):''}</div></section>
-<section class="journey-resource-group"><h3>Search outside this app</h3><p>Search terms: <b>${e(terms||'newcomer support')}</b>. External search results are not reviewed or endorsed by Imminent.</p><div class="journey-resource-links">${external(webQuery,'Search web')}${external(mapQuery,'Search maps')}</div></section></section>`;
+  return `<section class="resource-finder" id="resource-finder" aria-labelledby="resource-finder-title"><h2 id="resource-finder-title">Find local help</h2><p>Imminent does not keep its own list of local providers. These links open outside directories and searches, so check cost, language access, and eligibility with each organization.</p>
+<form data-f="resourceSearch" class="row"><div><label for="resource-county">County, city, or ZIP code</label><input class="inp" id="resource-county" name="county" maxlength="80" value="${e(locValue)}" placeholder="e.g. King County, Washington"></div><div><label for="resource-language">Preferred language</label><select class="inp" id="resource-language" name="language">${JOURNEY_LANGUAGES.map(item=>`<option ${item===language?'selected':''}>${e(item)}</option>`).join('')}</select></div><div><label for="resource-category">Service category</label><select class="inp" id="resource-category" name="category">${JOURNEY_CATEGORIES.map(item=>`<option ${item===category?'selected':''}>${e(item)}</option>`).join('')}</select></div><button class="btn">Search</button></form>
+<div class="resource-results"><div class="finder-card"><h3>National starting points</h3><p class="sm">Directories of nearby services. Listings can change.</p><div class="task-tools">${ext(JOURNEY_RESOURCES.local.url,'Open 211','o s')}${ext(JOURNEY_RESOURCES.findhelp.url,'Open Findhelp','o s')}${category==='Legal help'?ext(JOURNEY_RESOURCES.immDir.url,'Immigration legal directory','o s'):''}</div></div>
+<div class="finder-card"><h3>Search the web</h3><p class="sm">Searching for <b>${e(terms||'newcomer support')}</b>. Imminent does not review these results.</p><div class="task-tools">${ext(webQuery,'Web search','o s')}${ext(mapQuery,'Map search','o s')}</div></div></div></section>`;
 }
-function journeyLanguageNote(){const copy={es:'Esta guía del recorrido está actualmente en inglés. Pregunta a una organización local si ofrece interpretación. Para información importante, consulta la fuente oficial en tu idioma. Imminent no ofrece asesoría legal.',ko:'이 여정 안내는 현재 영어로 제공됩니다. 지역 단체에 통역 지원이 있는지 문의하세요. 중요한 정보는 공식 출처의 해당 언어 자료를 확인하세요. Imminent는 법률 자문을 제공하지 않습니다.',zh:'本旅程指南目前为英文。可向当地机构询问是否提供口译服务。重要信息请查看官方来源的对应语言资料。Imminent 不提供法律建议。'};return S.lang==='en'?'':`<div class="warn" role="note">${e(copy[S.lang]||'This journey guide is currently in English. Ask a local organization whether interpretation is available.')}</div>`}
 function journey(){
-  const progress=journeyProgress(),next=nextJourneyTask(),active=activeTasks(),currentStage=next?stageForTask(next.id).id:null;
-  const nextStage=next?stageForTask(next.id):null;
-  const nextStageIndex=nextStage?JOURNEY.findIndex(stage=>stage.id===nextStage.id):-1;
-  const nextStageLabel=nextStageIndex>=0?`Stage ${String(nextStageIndex+1).padStart(2,'0')} · ${nextStage.title}`:nextStage?.title||'';
-  const requestedStage =
-    resolveStageId(S.openStage) ||
-    (S.openTask ? stageForTask(S.openTask).id : null) ||
-    currentStage;
-
-  const openStage = JOURNEY.some(
-      stage => stage.id === requestedStage
-  )
-      ? requestedStage
-      : JOURNEY[0].id;
-  return `${journeyLanguageNote()}<div class="journey-overview">
-<header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="lead">Six stages, in order. Open a task to see what to do and where to get help. Skip what does not apply to you.</p></div><div class="journey-progress-summary"><strong><span>${progress.completed}</span><span class="journey-progress-total">/ ${progress.total}</span></strong><span class="journey-progress-caption">Tasks completed</span><div class="journey-progress-bar" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${progress.completed} of ${progress.total} tasks completed"><i style="width:${progress.percent}%"></i></div><span class="journey-progress-note">Skipped tasks are not counted</span></div></header>
-${next?`<section class="next-up"><p class="next-up-label"><span>Next up</span><span class="next-up-stage">${e(nextStageLabel)}</span></p><h2>${e(next.title)}</h2><p class="next-up-copy">${e(next.what)}</p><div class="next-up-footer"><span class="next-up-time">Estimated ${e(next.time)}</span><div class="journey-actions"><button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Open this task</button><button class="btn o" data-a="scrollTo" data-target="resource-finder">Find local support</button></div></div></section>`:''}
+  const progress=journeyProgress(),next=nextJourneyTask(),currentStage=next&&!next.custom?stageForTask(next.id).id:null;
+  const nextStageIndex=next&&!next.custom?JOURNEY.findIndex(stage=>stage.id===stageForTask(next.id).id):-1;
+  const nextStageLabel=nextStageIndex>=0?`Stage ${nextStageIndex+1} · ${JOURNEY[nextStageIndex].title}`:'My personal tasks';
+  const requestedStage=resolveStageId(S.openStage)||(S.openTask&&!findTask(S.openTask)?.custom?stageForTask(S.openTask).id:null)||currentStage;
+  const openStage=JOURNEY.some(stage=>stage.id===requestedStage)?requestedStage:JOURNEY[0].id;
+  const stageStatus=stats=>stats.total===0?'All tasks skipped':`${stats.completed} of ${stats.total} done`;
+  const nextUp=next?`<section class="next-up" aria-labelledby="next-up-title"><p class="next-up-label">Next up <span class="next-up-stage">${e(nextStageLabel)}</span></p><h2 id="next-up-title">${e(next.title)}</h2>${next.what&&next.what!==next.title?`<p class="next-up-copy">${e(next.what)}</p>`:''}<div class="next-up-footer">${next.custom?'':`<span class="next-up-time">About ${e(next.time)}</span>`}<div class="journey-actions"><button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Open task</button><button class="text-action" data-a="scrollTo" data-target="resource-finder">Find local help</button></div></div></section>`
+    :progress.total?`<section class="next-up next-up-done"><p class="next-up-label">All done</p><h2>You have finished every task on your journey.</h2><p class="next-up-copy">Your notes stay here. You can add a personal task below, or change a task's status at any time.</p></section>`:'';
+  return `<div class="journey-overview">
+<header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="lead">Six stages of settling in. Open a task to see what to do and where to find help. If a task does not apply to you, set it to Skipped.</p><p class="journey-personalize"><button class="text-action" data-a="nav" data-v="timeline">Personalize your journey</button></p></div><div class="journey-progress-summary"><p class="journey-progress-caption"><strong>${progress.completed} of ${progress.total}</strong> tasks completed</p><div class="journey-progress-bar" data-progress-bar="journey" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${progress.completed} of ${progress.total} tasks completed"><i style="width:${progress.percent}%"></i></div></div></header>
+${nextUp}
 </div>
-<section class="storage-notice notice">${S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. Your progress stays only until you close this tab. Create a demo profile to keep it on this device.'} <button class="text-action" data-a="nav" data-v="acc">${S.demoProfile?'Details':'Create demo profile'}</button></section>
-
+<p class="storage-notice">${saveStatus()} <button class="text-action" data-a="nav" data-v="acc">${S.demoProfile?'Profile details':'Create a demo profile'}</button></p>
 <div class="journey-roadmap-layout">
-
-    <nav class="journey-roadmap" aria-label="Journey stages">
-
-        ${JOURNEY.map((stage, index) => {
-
-            const stats = stageProgress(stage);
-
-            const isCurrent = stage.id === openStage;
-
-            const isComplete =
-                stats.total > 0 &&
-                stats.completed === stats.total;
-
-            const isInProgress =
-                stats.completed > 0 ||
-                stage.tasks.some(
-                    task => taskState(task).status === 'in-progress'
-                );
-
-            const status =
-                stats.total === 0 ? 'All tasks skipped' :
-                isComplete ? 'Completed' :
-                isInProgress ? 'In progress' :
-                'Not started';
-
-            return `
-                <button
-                    type="button"
-                    class="roadmap-card
-                        ${isComplete ? 'complete' : ''}
-                        ${isCurrent ? 'current' : ''}"
-                    data-step="${index + 1}"
-                    data-a="toggleStage"
-                    data-stageid="${e(stage.id)}"
-                    data-v="${e(stage.id)}"
-                    aria-expanded="${isCurrent}"
-                    aria-controls="stage-${e(stage.id)}"
-                >
-
-                    <span class="roadmap-number" aria-hidden="true">
-                        ${String(index + 1).padStart(2, '0')}
-                    </span>
-
-                    <span class="roadmap-copy">
-                        <span class="roadmap-title">${e(stage.title)}</span>
-                        <span class="roadmap-status">${status}</span>
-                    </span>
-
-                </button>
-            `;
-
-        }).join('')}
-
-    </nav>
-
-    <div class="roadmap-details">
-
-        ${JOURNEY.map((stage, index) => {
-
-            const stats = stageProgress(stage);
-            const isCurrent = stage.id === openStage;
-
-            return `
-                <section
-                    class="roadmap-stage-panel"
-                    id="stage-${e(stage.id)}"
-                    aria-labelledby="stage-title-${e(stage.id)}"
-                    ${isCurrent ? '' : 'hidden'}
-                >
-
-                    <header class="roadmap-detail-header">
-
-                        <span class="roadmap-detail-number">
-                            Stage ${String(index + 1).padStart(2, '0')}
-                        </span>
-
-                        <h2 id="stage-title-${e(stage.id)}">
-                            ${e(stage.title)}
-                        </h2>
-
-                        <p>${e(stage.summary)}</p>
-
-                        <span class="roadmap-detail-count">
-                            ${stats.completed} of ${stats.total} tasks completed
-                        </span>
-
-                    </header>
-
-                    <div
-                        class="stage-tasks"
-                        id="stage-panel-${e(stage.id)}"
-                    >
-                        ${stage.tasks.map(
-                            task => journeyTaskCard(task)
-                        ).join('')}
-                    </div>
-
-                </section>
-            `;
-
-        }).join('')}
-<section class="personal-stage">
-    <h2>My personal tasks</h2>
-<p>Add steps that matter to your own situation. Personal tasks are private to this browser.</p>${personalTasksView()||'<p class="empty-state">No personal tasks yet. Add one when you are ready.</p>'}<form data-f="personalTask"><label for="new-task-title">Your task</label><input class="inp" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"><label for="new-task-notes">A short note (optional)</label><textarea class="inp" id="new-task-notes" name="notes" maxlength="240" placeholder="What would help you get started?"></textarea><button class="btn" type="submit">Add personal task</button></form></section></div></div>
-${resourceFinder()}</div>`;
+<nav class="journey-roadmap" aria-label="Journey stages">${JOURNEY.map((stage,index)=>{
+  const stats=stageProgress(stage),isCurrent=stage.id===openStage,isComplete=stats.total>0&&stats.completed===stats.total;
+  return `<button type="button" class="roadmap-card ${isComplete?'complete':''} ${isCurrent?'current':''}" data-a="toggleStage" data-stageid="${e(stage.id)}" data-v="${e(stage.id)}" aria-expanded="${isCurrent}" aria-controls="stage-${e(stage.id)}"><span class="roadmap-number" aria-hidden="true">${isComplete?'✓':index+1}</span><span class="roadmap-copy"><span class="roadmap-title">${e(stage.title)}</span><span class="roadmap-status">${stageStatus(stats)}</span></span></button>`;
+}).join('')}</nav>
+<div class="roadmap-details">${JOURNEY.map((stage,index)=>{
+  const stats=stageProgress(stage),isCurrent=stage.id===openStage,skipped=stage.tasks.length-stats.total;
+  return `<section class="roadmap-stage-panel" id="stage-${e(stage.id)}" aria-labelledby="stage-title-${e(stage.id)}" ${isCurrent?'':'hidden'}><header class="roadmap-detail-header"><span class="roadmap-detail-number">Stage ${index+1}</span><h2 id="stage-title-${e(stage.id)}">${e(stage.title)}</h2><p>${e(stage.summary)}</p><span class="roadmap-detail-count">${stats.total?`${stats.completed} of ${stats.total} tasks completed`:'All tasks skipped'}${stats.total&&skipped?` · ${skipped} skipped`:''}</span></header><div class="stage-tasks" id="stage-panel-${e(stage.id)}">${stage.tasks.map(journeyTaskCard).join('')}</div></section>`;
+}).join('')}
+<section class="personal-stage" id="personal-tasks" tabindex="-1" aria-labelledby="personal-title"><h2 id="personal-title">My personal tasks</h2><p>Add a step that matters to your own situation. Personal tasks stay in this browser and are not counted in your progress.</p>${personalTasksView()||'<p class="empty-state">No personal tasks yet.</p>'}<form data-f="personalTask" class="personal-form"><label for="new-task-title">Task</label><input class="inp" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"><label for="new-task-notes">Note (optional)</label><textarea class="inp" id="new-task-notes" name="notes" rows="2" maxlength="240"></textarea><button class="btn o" type="submit">Add task</button></form></section>${resourceFinder()}</div></div>`;
 }
 const replaceJourneyHash=hash=>history.replaceState(history.state,'',`${location.pathname}${location.search}#${encodeURIComponent(hash)}`);
 // Accept stage IDs ("employment") and older numbered links ("stage-5").
@@ -418,11 +332,23 @@ function scrollJourneyTarget(target,focusTarget){
   window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   focusTarget?.focus({preventScroll:true});
 }
+function setTaskStatus(id,status){
+  if(!TASK_STATUSES.includes(status))return;
+  const state=S.journey[id]||{status:'not-started',notes:'',date:''};
+  state.status=status;
+  if(status==='completed')state.completedAt=new Date().toISOString();
+  S.journey[id]=state;S.statusMenu='';S.motionStatus=id;
+  if(!findTask(id)?.custom)S.openStage=stageForTask(id).id;
+  save();
+  S.toast='';
+  render();
+  document.getElementById(`status-dot-${id}`)?.focus({preventScroll:true});
+}
 function openTask(taskId){
   const task=findTask(taskId);
   if(!task)return;
   if(!task.custom)S.openStage=stageForTask(taskId).id;
-  S.openTask=taskId;
+  S.openTask=taskId;S.motionOpen=taskId;
   if(S.page!=='journey'){go('journey',null,`task-${taskId}`);return}
   replaceJourneyHash(`task-${taskId}`);
   render();
@@ -446,15 +372,14 @@ function revealJourneyHash(){
 }
 window.addEventListener('hashchange',()=>{if(S.page==='journey')revealJourneyHash()});
 function timeline(){
- const plan=PLAN[S.goal]||PLAN.settle,n=plan.filter(isDone).length,active=plan.findIndex(x=>!isDone(x));
- return `<section class="timeline-intro"><header class="page-title"><h1>Personalize your timeline</h1><p class="lead">Choose what matters most to you. Imminent builds a flexible plan around your goals, English level, and general location.</p></header>
- <section class="label-section label-content"><div class="label"><span class="section-num">01</span><h2>My plan</h2><p>Choose a starting direction.</p></div><div class="content"><form class="personalize" data-f="personalize"><div class="personalize-grid"><div><label for="goal">I'm here to...</label><select class="inp" name="goal" id="goal">${Object.entries(GOALS).map(([k,v])=>`<option value="${k}" ${S.goal===k?'selected':''}>${e(v)}</option>`).join('')}</select></div><div><label for="tllevel">My English level</label><select class="inp" name="lv" id="tllevel">${LV.map(v=>`<option ${S.lv===v?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="tlcounty">County and state (optional)</label><input class="inp" id="tlcounty" name="county" maxlength="80" value="${e(S.county)}" placeholder="e.g. Sacramento County, CA"></div><button class="btn">Update my timeline</button></div></form></div></section>
- <section class="label-section label-content"><div class="label"><span class="section-num">02</span><h2>Your next steps</h2><p>${e(GOALS[S.goal]||GOALS.settle)}${S.county?' · '+e(S.county):''} · Level ${e(S.lv)}</p></div><div class="content"><div class="timeline-progress"><span>${n} of ${plan.length} complete</span></div>
- <div class="bar" role="progressbar" aria-label="Personalized journey progress" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${plan.length}"><i style="width:${n/plan.length*100}%"></i></div>
- <section class="journey" aria-label="Your timeline">${plan.map((step,i)=>{
- const done=isDone(step),first=active===i;
- return `<article class="mile ${done?'complete':''}"><div class="mile-num" aria-hidden="true">${done?'✓':i+1}</div><div class="mile-body"><h3>${e(step.title)}</h3><p>${e(step.detail)}</p><span class="mile-status">${done?'Completed':first?'Suggested next step':'On your timeline'}</span></div><div class="mile-actions"><button class="btn ${first?'':'o'} s" data-a="nav" data-v="${step.page}" ${step.sub?`data-sub="${step.sub}"`:''}>${done?'Revisit':first?'Start here':'Explore'} →</button>${!['county','english','interview','level'].includes(step.id)?`<button class="btn o s" data-a="tmark" data-v="${step.id}" aria-pressed="${done}">${done?'Undo completion':'Mark done'}</button>`:''}</div></article>`}).join('')}</section>
- <p class="secure-tip">This is an optional learning and exploration timeline, not a legal-process timeline. Tasks can be revisited or marked complete at your pace.</p></div></section>
+ // Personalize view of My Journey: the goal, level and county shape suggestions.
+ // Progress is tracked only in My Journey, so this page shows no separate count.
+ const plan=PLAN[S.goal]||PLAN.settle,progress=journeyProgress();
+ return `<section class="timeline-intro"><header class="page-title"><h1>Personalize your journey</h1><p class="lead">Choose what matters most to you. Your goal, English level, and general location shape the suggestions below. Your progress is tracked in My Journey.</p></header>
+ <section class="label-section label-content"><div class="label"><h2>My plan</h2><p>Choose a starting direction.</p></div><div class="content"><form class="personalize" data-f="personalize"><div class="personalize-grid"><div><label for="goal">I'm here to...</label><select class="inp" name="goal" id="goal">${Object.entries(GOALS).map(([k,v])=>`<option value="${k}" ${S.goal===k?'selected':''}>${e(v)}</option>`).join('')}</select></div><div><label for="tllevel">My English level</label><select class="inp" name="lv" id="tllevel">${LV.map(v=>`<option ${S.lv===v?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="tlcounty">County and state (optional)</label><input class="inp" id="tlcounty" name="county" maxlength="80" value="${e(S.county)}" placeholder="e.g. Sacramento County, CA"></div><button class="btn">Save my choices</button></div></form></div></section>
+ <section class="label-section label-content"><div class="label"><h2>Suggested next steps</h2><p>${e(GOALS[S.goal]||GOALS.settle)}${S.county?' · '+e(S.county):''} · Level ${e(S.lv)}</p></div><div class="content">
+ <section class="journey" aria-label="Suggested next steps">${plan.map((step,i)=>`<article class="mile"><div class="mile-num" aria-hidden="true">${i+1}</div><div class="mile-body"><h3>${e(step.title)}</h3><p>${e(step.detail)}</p></div><div class="mile-actions"><button class="text-action" data-a="nav" data-v="${step.page}" ${step.sub?`data-sub="${step.sub}"`:''}>Open ${e(navText(step.page==="pron"?"lang":step.page,"en"))}</button></div></article>`).join('')}</section>
+ <p class="secure-tip">These are suggestions for learning and exploring, not a legal process. You have completed ${progress.completed} of ${progress.total} tasks in My Journey. <button class="text-action" data-a="nav" data-v="journey">Go to My Journey</button></p></div></section>
  </section>`;
 }
 function supportIcon(name){
@@ -462,7 +387,7 @@ function supportIcon(name){
  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
 }
 function home(){
- const progress=journeyProgress(),next=nextJourneyTask();
+ const progress=journeyProgress(),next=nextJourneyTask(),started=Object.values(S.journey).some(st=>st&&st.status&&st.status!=='not-started');
  const current=next?JOURNEY.find(item=>item.tasks.some(task=>task.id===next.id)):JOURNEY[JOURNEY.length-1];
  const currentStage=current||JOURNEY[0],currentIndex=JOURNEY.findIndex(item=>item.id===currentStage.id);
  const currentStats=stageProgress(currentStage),currentFraction=currentStats.total?currentStats.completed/currentStats.total:0;
@@ -470,13 +395,13 @@ function home(){
  const firstResources=RES.filter(resource=>resource.s==='legal').slice(0,4);
  const hardTasks=JOURNEY.flatMap(item=>item.tasks).filter(task=>task.obstacle&&task.resources?.some(id=>JOURNEY_RESOURCES[id])).slice(0,5);
  const languageLessonCount=Object.keys(LS).length;
- return `<section class="home-hero" aria-labelledby="home-title"><div class="hero-glow" aria-hidden="true"></div><svg class="hero-contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="white" stroke-width="1"><path d="M-80 120C180 20 340 240 580 120S980 15 1190 120s310 180 520 45"/><path d="M-80 175C180 75 340 295 580 175s400-105 610 0 310 180 520 45"/><path d="M-80 230C180 130 340 350 580 230s400-105 610 0 310 180 520 45"/><path d="M-80 285C180 185 340 405 580 285s400-105 610 0 310 180 520 45"/><path d="M-80 340C180 240 340 460 580 340s400-105 610 0 310 180 520 45"/><path d="M-80 395C180 295 340 515 580 395s400-105 610 0 310 180 520 45"/><path d="M-80 450C180 350 340 570 580 450s400-105 610 0 310 180 520 45"/></g></svg><div class="container hero-layout"><div class="hero-heading"><h1 id="home-title" class="home-display"><span class="line-mask"><span>${progress.completed?'Continue where you left off.':'Know your next step in the United States.'}</span></span></h1></div><div class="hero-intro"><div class="hero-copy"><p class="lead">Imminent breaks settling in into clear tasks. Each task links to trusted resources, English practice for that situation, and communities near you.</p><p class="hero-privacy">Educational prototype. Progress is saved in this browser only if you create a demo profile.</p></div><div class="hero-actions">${progress.completed?'<button class="btn" data-a="nav" data-v="journey">Continue your journey <span aria-hidden="true">→</span></button>':'<button class="btn" data-a="nav" data-v="journey">Start your journey <span aria-hidden="true">→</span></button>'}<button class="text-action" data-a="nav" data-v="imm">Find legal help <span aria-hidden="true">→</span></button></div></div><div class="hero-route" aria-label="Journey route" style="--stage-count:${JOURNEY.length};--route-progress:${routeProgress}"><div class="route-track" aria-hidden="true"><span class="route-track-fill"></span></div>${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),isCurrent=stage.id===currentStage.id,isComplete=stats.total>0&&stats.completed===stats.total,stageNext=stage.tasks.find(task=>taskState(task).status!=='completed'&&taskState(task).status!=='skipped');return `<button class="route-stop ${isCurrent?'current':''} ${isComplete?'complete':''} home-reveal" data-a="stageNav" data-stageid="${e(stage.id)}" style="--route-index:${index}" aria-label="${e(stage.title)} — ${stats.completed} of ${stats.total} tasks"><span class="route-flag-slot">${isCurrent?`<span class="route-here">${progress.completed?'You are here':'Start here'}</span>`:''}</span><span class="route-numeral">${String(index+1).padStart(2,'0')}</span><span class="route-node-slot"><span class="route-node" aria-hidden="true"><span class="route-node-core"></span></span></span><span class="route-label"><strong>${e(stage.title)}</strong><small>${stats.completed} of ${stats.total} tasks</small>${isCurrent&&stageNext?`<span class="route-next">Next: ${e(stageNext.title)}</span><span class="route-continue">Continue <i aria-hidden="true">→</i></span>`:''}</span></button>`}).join('')}<div class="route-preview" role="tooltip" aria-hidden="true"><div class="route-preview-content"></div></div></div><a class="hero-chevron" href="#stage-index" aria-label="Scroll to all journey stages"><span></span></a></div></section>
- <section class="stage-index" id="stage-index"><div class="container"><div class="stage-index-head"><h2>Every task has a way forward</h2></div><div class="stage-rows">${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),tasks=stage.tasks.slice(0,3);return `<article class="stage-index-item home-reveal" style="--reveal-index:${index}"><div class="stage-index-row" data-a="stageNav" data-stageid="${e(stage.id)}" data-stage-row aria-expanded="false"><span class="stage-index-num">${String(index+1).padStart(2,'0')}</span><span class="stage-index-name">${e(stage.title)}</span><span class="stage-index-count">${stats.completed}/${stats.total} tasks</span><button class="stage-index-arrow" data-a="stageNav" data-stageid="${e(stage.id)}" aria-label="Go to ${e(stage.title)}">→</button></div><div class="stage-index-details"><div class="stage-index-details-inner"><p>${e(stage.summary)}</p><div class="stage-index-tasks">${tasks.map(task=>`<button class="stage-task-link" data-a="openTask" data-taskid="${e(task.id)}"><i class="${taskState(task).status==='completed'?'done':''}"></i><span>${e(task.title)}</span><small>${e(task.time)}</small></button>`).join('')}</div><div class="stage-progress-dots" aria-label="${stats.completed} of ${stats.total} tasks complete">${stage.tasks.map(task=>`<i class="${taskState(task).status==='completed'?'done':''}"></i>`).join('')}</div></div></div></article>`}).join('')}</div></div></section>
- ${hardTasks.length?`<section class="hard-band"><div class="container"><h2>When a task gets hard</h2><div class="hard-layout"><div class="hard-task-list">${hardTasks.map((task,index)=>`<button class="hard-task ${index===0?'selected':''}" data-hard-task="${index}" aria-pressed="${index===0}">${e(task.title)}</button>`).join('')}</div><div class="hard-links">${hardTasks.map((task,index)=>`<div class="hard-resource-panel ${index===0?'selected':''}" data-hard-panel="${index}" aria-hidden="${index!==0}" ${index?'inert':''}><p>${e(task.obstacle.title)}</p>${task.resources.filter(id=>JOURNEY_RESOURCES[id]).slice(0,5).map(id=>`<a class="hard-row" href="${e(JOURNEY_RESOURCES[id].url)}" target="_blank" rel="noopener noreferrer"><small>Support</small><span>${e(JOURNEY_RESOURCES[id].name)}</span></a>`).join('')}</div>`).join('')}</div></div></div></section>`:''}
- <section class="support-bands"><div class="container"><article class="support-band immigration-band"><div><h2>Immigration Support</h2><button class="text-action" data-a="nav" data-v="imm">Go to Immigration Support <span aria-hidden="true">→</span></button></div><div>${firstResources.map(resource=>`<a class="support-resource" href="${e(resource.u)}" target="_blank" rel="noopener noreferrer"><span>${e(resource.t)}</span><small>${e(resource.org)}</small><i aria-hidden="true">→</i></a>`).join('')}</div></article>
- <article class="support-band language-band"><div><h2>Language Learning</h2><button class="text-action" data-a="nav" data-v="lang">Go to Language Learning <span aria-hidden="true">→</span></button></div><div><div class="level-staircase" role="group" aria-label="English level">${LV.map((level,index)=>`<button data-a="lv" data-v="${level}" data-level="${level}" class="${S.demoProfile&&S.lv===level?'selected':''}" style="--level-height:${72+index*32}px;--level-index:${index}" aria-label="${level}${S.demoProfile&&S.lv===level?', your level':''}" aria-pressed="${S.demoProfile&&S.lv===level}"><span>${level}</span><small>${languageLessonCount} lessons</small>${S.demoProfile&&S.lv===level?'<i class="level-you">You</i>':''}</button>`).join('')}</div><button class="plain-link" data-a="nav" data-v="lang">Choose a lesson <span aria-hidden="true">→</span></button></div></article>
- <article class="support-band communities-band"><div><h2>Communities</h2><button class="text-action" data-a="nav" data-v="com">Go to Communities <span aria-hidden="true">→</span></button></div><div><form class="home-location" data-f="cloc"><label class="visually-hidden" for="home-location">City, county, or ZIP code</label><div class="giant-search"><input id="home-location" name="county" value="${e(S.county)}" placeholder="City, county, or ZIP"><input type="hidden" name="cult" value="${e(S.cult)}"><input type="hidden" name="language" value="${e(S.communityLanguage)}"><input type="hidden" name="category" value="${e(S.communityCategory)}"><button class="round-arrow" type="submit" aria-label="Search communities">→</button></div></form></div></article></div></section>
- <section class="ice-band"><div class="container"><div><h2>What to do if immigration agents contact you</h2><p>The ICE information page brings together official agency information and independent rights and legal-help resources.</p></div><button class="ice-button" data-a="nav" data-v="ice">Read ICE information</button></div></section>`;
+ return `<section class="home-hero" aria-labelledby="home-title"><div class="hero-glow" aria-hidden="true"></div><svg class="hero-contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="white" stroke-width="1"><path d="M-80 120C180 20 340 240 580 120S980 15 1190 120s310 180 520 45"/><path d="M-80 175C180 75 340 295 580 175s400-105 610 0 310 180 520 45"/><path d="M-80 230C180 130 340 350 580 230s400-105 610 0 310 180 520 45"/><path d="M-80 285C180 185 340 405 580 285s400-105 610 0 310 180 520 45"/><path d="M-80 340C180 240 340 460 580 340s400-105 610 0 310 180 520 45"/><path d="M-80 395C180 295 340 515 580 395s400-105 610 0 310 180 520 45"/><path d="M-80 450C180 350 340 570 580 450s400-105 610 0 310 180 520 45"/></g></svg><div class="container hero-layout"><div class="hero-heading"><h1 id="home-title" class="home-display"><span class="line-mask"><span>${started?'Welcome back. Pick up where you left off.':'Know your next step in the United States.'}</span></span></h1></div><div class="hero-intro"><div class="hero-copy"><p class="lead">Imminent breaks settling in into clear tasks. Each task links to trusted resources, English practice for that situation, and communities near you.</p></div><div class="hero-actions">${started&&next?`<button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Continue your journey <span aria-hidden="true">→</span></button>`:'<button class="btn" data-a="nav" data-v="journey">Start your journey <span aria-hidden="true">→</span></button>'}<button class="text-action" data-a="nav" data-v="imm">Find legal help <span aria-hidden="true">→</span></button></div></div><div class="hero-route" aria-label="Journey route" style="--stage-count:${JOURNEY.length};--route-progress:${routeProgress}"><div class="route-track" aria-hidden="true"><span class="route-track-fill"></span></div>${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),isCurrent=stage.id===currentStage.id,isComplete=stats.total>0&&stats.completed===stats.total,stageNext=stage.tasks.find(task=>taskState(task).status!=='completed'&&taskState(task).status!=='skipped');return `<button class="route-stop ${isCurrent?'current':''} ${isComplete?'complete':''} home-reveal" data-a="stageNav" data-stageid="${e(stage.id)}" style="--route-index:${index}" aria-label="${e(stage.title)} — ${stats.completed} of ${stats.total} tasks"><span class="route-flag-slot">${isCurrent?`<span class="route-here">${started?'You are here':'Start here'}</span>`:''}</span><span class="route-numeral">${String(index+1).padStart(2,'0')}</span><span class="route-node-slot"><span class="route-node" aria-hidden="true"><span class="route-node-core"></span></span></span><span class="route-label"><strong>${e(stage.title)}</strong><small>${stats.completed} of ${stats.total} tasks</small>${isCurrent&&stageNext?`<span class="route-next">Next: ${e(stageNext.title)}</span><span class="route-continue">Continue <i aria-hidden="true">→</i></span>`:''}</span></button>`}).join('')}<div class="route-preview" role="tooltip" aria-hidden="true"><div class="route-preview-content"></div></div></div><a class="hero-chevron" href="#stage-index" aria-label="Scroll to all journey stages"><span></span></a></div></section>
+ <section class="stage-index" id="stage-index"><div class="container"><div class="stage-index-head home-reveal"><h2>Every task has a way forward</h2></div><div class="stage-rows">${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),tasks=stage.tasks.slice(0,3);return `<article class="stage-index-item home-reveal" style="--reveal-index:${index}"><div class="stage-index-row" data-a="stageNav" data-stageid="${e(stage.id)}" data-stage-row aria-expanded="false"><span class="stage-index-num">${String(index+1).padStart(2,'0')}</span><span class="stage-index-name">${e(stage.title)}</span><span class="stage-index-count">${stats.completed}/${stats.total} tasks</span><button class="stage-index-arrow" data-a="stageNav" data-stageid="${e(stage.id)}" aria-label="Go to ${e(stage.title)}">→</button></div><div class="stage-index-details"><div class="stage-index-details-inner"><p>${e(stage.summary)}</p><div class="stage-index-tasks">${tasks.map(task=>`<button class="stage-task-link" data-a="openTask" data-taskid="${e(task.id)}"><i class="${taskState(task).status==='completed'?'done':''}"></i><span>${e(task.title)}</span><small>${e(task.time)}</small></button>`).join('')}</div><div class="stage-progress-dots" aria-label="${stats.completed} of ${stats.total} tasks complete">${stage.tasks.map(task=>`<i class="${taskState(task).status==='completed'?'done':''}"></i>`).join('')}</div></div></div></article>`}).join('')}</div></div></section>
+ ${hardTasks.length?`<section class="hard-band"><div class="container"><h2 class="home-reveal">When a task gets hard</h2><div class="hard-layout home-reveal" style="--reveal-index:1"><div class="hard-task-list">${hardTasks.map((task,index)=>`<button class="hard-task ${index===0?'selected':''}" data-hard-task="${index}" aria-pressed="${index===0}">${e(task.title)}</button>`).join('')}</div><div class="hard-links">${hardTasks.map((task,index)=>`<div class="hard-resource-panel ${index===0?'selected':''}" data-hard-panel="${index}" aria-hidden="${index!==0}" ${index?'inert':''}><p>${e(task.obstacle.title)}</p>${task.resources.filter(id=>JOURNEY_RESOURCES[id]).slice(0,5).map(id=>`<a class="hard-row" href="${e(JOURNEY_RESOURCES[id].url)}" target="_blank" rel="noopener noreferrer"><small>${e(JOURNEY_RESOURCES[id].kind||'Resource')}</small><span>${e(JOURNEY_RESOURCES[id].name)} <span class="ext-mark" aria-hidden="true">↗</span></span><span class="visually-hidden"> (opens external site)</span></a>`).join('')}</div>`).join('')}</div></div></div></section>`:''}
+ <section class="support-bands"><div class="container"><article class="support-band immigration-band home-reveal"><div><h2>Immigration Support</h2><button class="text-action" data-a="nav" data-v="imm">Go to Immigration Support <span aria-hidden="true">→</span></button></div><div>${firstResources.map(resource=>`<a class="support-resource" href="${e(resource.u)}" target="_blank" rel="noopener noreferrer"><span>${e(resource.t)}</span><small>${e(resource.org)}</small><i aria-hidden="true">→</i></a>`).join('')}</div></article>
+ <article class="support-band language-band"><div><h2>Language Learning</h2><button class="text-action" data-a="nav" data-v="lang">Go to Language Learning <span aria-hidden="true">→</span></button></div><div><div class="level-staircase" role="group" aria-label="English level">${LV.map((level,index)=>`<button data-a="homeLevel" data-v="${level}" data-level="${level}" class="${S.demoProfile&&S.lv===level?'selected':''}" style="--level-height:${72+index*32}px;--level-index:${index}" aria-label="Open ${level} lessons${S.demoProfile&&S.lv===level?', your level':''}" aria-pressed="${S.demoProfile&&S.lv===level}"><span>${level}</span><small>${languageLessonCount} lessons</small>${S.demoProfile&&S.lv===level?'<i class="level-you">You</i>':''}</button>`).join('')}</div><button class="plain-link" data-a="nav" data-v="lang">Choose a lesson <span aria-hidden="true">→</span></button></div></article>
+ <article class="support-band communities-band home-reveal"><div><h2>Communities</h2><button class="text-action" data-a="nav" data-v="com">Go to Communities <span aria-hidden="true">→</span></button></div><div><form class="home-location" data-f="cloc"><label class="home-location-label" for="home-location">Find communities near you</label><div class="giant-search"><input id="home-location" name="county" value="${e(S.county)}" placeholder="City, county, or ZIP"><input type="hidden" name="cult" value="${e(S.cult)}"><input type="hidden" name="language" value="${e(S.communityLanguage)}"><input type="hidden" name="category" value="${e(S.communityCategory)}"><button class="round-arrow" type="submit" aria-label="Search communities">→</button></div></form></div></article></div></section>
+ <section class="ice-band"><div class="container"><div><h2>If immigration agents contact you</h2><p>Official ICE information and independent know-your-rights resources, in one place.</p></div><button class="ice-button" data-a="nav" data-v="ice">Go to ICE information <span aria-hidden="true">→</span></button></div></section>`;
 }
 function setupRoutePreview(hero){
  const route=hero.querySelector('.hero-route');
@@ -588,7 +513,12 @@ function setupRoutePreview(hero){
  preview.addEventListener('pointerenter',()=>clearTimeout(closeTimer));
  preview.addEventListener('pointerleave',()=>closePreview());
 }
+let homeTeardown=null;
 function setupHomeEnhancements(){
+ homeTeardown?.abort();
+ homeTeardown=new AbortController();
+ const signal=homeTeardown.signal,observers=[],track=o=>(observers.push(o),o);
+ signal.addEventListener('abort',()=>observers.forEach(o=>o.disconnect()));
  const hero=document.querySelector('.home-hero');
  if(!hero)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -596,6 +526,7 @@ function setupHomeEnhancements(){
  const revealItems=[...document.querySelectorAll('.home-reveal,.language-band,.ice-band')];
  const hardButtons=[...document.querySelectorAll('[data-hard-task]')];
  let activeHard=0,hardTimer=0,scrollFrame=0,pointerFrame=0;
+ signal.addEventListener('abort',()=>{clearInterval(hardTimer);cancelAnimationFrame(scrollFrame);cancelAnimationFrame(pointerFrame)});
  setupRoutePreview(hero);
  if(reduced||typeof IntersectionObserver!=='function')return;
  const headline=hero.querySelector('h1');
@@ -631,18 +562,18 @@ function setupHomeEnhancements(){
   :document.fonts?.ready;
  if(fontReady)fontReady.then(prepareHeadline);
  else prepareHeadline();
- const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+ const revealObserver=track(new IntersectionObserver(entries=>entries.forEach(entry=>{
   if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}
- }),{threshold:.1});
+ }),{threshold:.1}));
  revealItems.forEach(item=>revealObserver.observe(item));
- const heroObserver=new IntersectionObserver(entries=>entries.forEach(entry=>hero.classList.toggle('is-visible',entry.isIntersecting)),{threshold:0});
+ const heroObserver=track(new IntersectionObserver(entries=>entries.forEach(entry=>hero.classList.toggle('is-visible',entry.isIntersecting)),{threshold:0}));
  heroObserver.observe(hero);
  const glowTarget={x:hero.clientWidth*.7,y:hero.clientHeight*.3},glowCurrent={...glowTarget};
  let heroRect={left:0,top:0};
  const cacheHeroRect=()=>{heroRect=hero.getBoundingClientRect()};
  cacheHeroRect();
- if(typeof ResizeObserver==='function')new ResizeObserver(cacheHeroRect).observe(hero);
- window.addEventListener('resize',cacheHeroRect,{passive:true});
+ if(typeof ResizeObserver==='function')track(new ResizeObserver(cacheHeroRect)).observe(hero);
+ window.addEventListener('resize',cacheHeroRect,{passive:true,signal});
  const updateGlow=()=>{
   pointerFrame=0;
   if(document.hidden||!hero.classList.contains('is-visible'))return;
@@ -667,8 +598,8 @@ function setupHomeEnhancements(){
   stageItems.forEach(item=>item.style.setProperty('--item-top',`${item.offsetTop}px`));
  };
  cacheScrollRects();
- if(typeof ResizeObserver==='function'&&rows)new ResizeObserver(cacheScrollRects).observe(rows);
- window.addEventListener('resize',cacheScrollRects,{passive:true});
+ if(typeof ResizeObserver==='function'&&rows)track(new ResizeObserver(cacheScrollRects)).observe(rows);
+ window.addEventListener('resize',cacheScrollRects,{passive:true,signal});
  const onScroll=()=>{
   if(scrollFrame)return;
   scrollFrame=requestAnimationFrame(()=>{
@@ -690,7 +621,7 @@ function setupHomeEnhancements(){
    }
   });
  };
- window.addEventListener('scroll',onScroll,{passive:true});
+ window.addEventListener('scroll',onScroll,{passive:true,signal});
  onScroll();
  document.addEventListener('click',event=>{
   if(event.target.closest('.stage-index-item'))return;
@@ -698,7 +629,7 @@ function setupHomeEnhancements(){
    item.classList.remove('is-expanded');
    item.querySelector('[data-stage-row]')?.setAttribute('aria-expanded','false');
   });
- });
+ },{signal});
  stageItems.forEach(item=>item.addEventListener('focusout',event=>{
   if(!item.contains(event.relatedTarget)){
    item.classList.remove('is-expanded');
@@ -725,15 +656,15 @@ function setupHomeEnhancements(){
   };
   const stopHardAdvance=()=>{hardInteracted=true;if(hardTimer){clearInterval(hardTimer);hardTimer=0}};
   const startHardAdvance=()=>{
-   if(hardInteracted||!hardVisible||hardTimer)return;
-   hardTimer=window.setInterval(()=>selectHard((activeHard+1)%hardButtons.length),6000);
+   // No auto-rotation: the panel changes only when the person points at or chooses a task.
+   return;
   };
   const hardSection=document.querySelector('.hard-band');
   if(typeof IntersectionObserver==='function'){
-   const hardObserver=new IntersectionObserver(entries=>{
+   const hardObserver=track(new IntersectionObserver(entries=>{
     hardVisible=entries[0]?.isIntersecting||false;
     if(hardVisible)startHardAdvance();else stopHardAdvanceTimer();
-   },{threshold:.1});
+   },{threshold:.1}));
    hardObserver.observe(hardSection);
   }
   const stopHardAdvanceTimer=()=>{if(hardTimer){clearInterval(hardTimer);hardTimer=0}};
@@ -758,25 +689,26 @@ function imm(){
  const group=category=>RES.filter(resource=>resource.s===category).map(resCard).join('');
  const location=loc();
  return `<header class="page-title"><h1>Immigration Support</h1><p class="lead">Clear starting points for legal help, rights information, work, and English learning. Each resource opens the named organization’s own website.</p></header>
- <section class="notice">General information, not legal advice. Imminent cannot assess your case, eligibility, or what to file. For individual advice, contact a licensed attorney or DOJ-accredited representative.</section>
- <section class="imm-layout"><aside class="imm-rail"><p class="nav-group-label">Topics</p><button class="imm-topic ${S.immCategory==='all'?'selected':''}" data-a="immCategoryRail" data-v="all">All categories</button><button class="imm-topic ${S.immCategory==='legal'?'selected':''}" data-a="immCategoryRail" data-v="legal">Legal help and rights</button><button class="imm-topic ${S.immCategory==='jobs'?'selected':''}" data-a="immCategoryRail" data-v="jobs">Work and learning</button></aside><div class="imm-results"><div class="resource-filters"><div><label for="imm-query">Search by name or topic</label><input class="inp" id="imm-query" type="search" data-a="immSearch" value="${e(S.immQuery)}" placeholder="Try legal help or English classes"></div><div><label for="imm-category">Filter by category</label><select class="inp" id="imm-category" data-a="immCategory"><option value="all" ${S.immCategory==='all'?'selected':''}>All categories</option><option value="legal" ${S.immCategory==='legal'?'selected':''}>Legal help and rights</option><option value="jobs" ${S.immCategory==='jobs'?'selected':''}>Work and learning</option></select></div><p class="resource-count" data-resource-count aria-live="polite">Showing ${RES.length} of ${RES.length} resources</p></div>
+ <section class="notice">General information, not legal advice. Imminent cannot assess your case, eligibility, or what to file. For individual advice, contact a licensed attorney or DOJ-accredited representative.</section><p class="related-page">Related: <button class="text-action" data-a="nav" data-v="ice">ICE information</button></p>
+ <section class="imm-layout"><div class="imm-results"><div class="resource-filters"><div><label for="imm-query">Search by name or topic</label><input class="inp" id="imm-query" type="search" data-a="immSearch" value="${e(S.immQuery)}" placeholder="Try legal help or English classes"></div><div><label for="imm-category">Filter by category</label><select class="inp" id="imm-category" data-a="immCategory"><option value="all" ${S.immCategory==='all'?'selected':''}>All categories</option><option value="legal" ${S.immCategory==='legal'?'selected':''}>Legal help and rights</option><option value="jobs" ${S.immCategory==='jobs'?'selected':''}>Work and learning</option></select></div><p class="resource-count" data-resource-count aria-live="polite">Showing ${RES.length} of ${RES.length} resources</p></div>
  <div class="imm-resource-list"><section data-resource-group><h2>Legal help and rights</h2>${group('legal')}</section><section data-resource-group><h2>Work and learning</h2>${group('jobs')}</section></div><p class="empty-state" data-resource-empty hidden>No resources match that search. Try another word or choose all categories.</p><p class="sm">These organizations are independent sources, not endorsements by Imminent. Check current services, languages, and eligibility directly with each provider.</p></div></section>
- <section class="local-support" aria-labelledby="local-support-title"><h2 id="local-support-title">Find help in your area</h2><p>Enter a broad location such as a county and state. This site has no live provider database; the directory below is a national starting point.</p><form data-f="county" class="location-form"><div><label for="cty">County and state</label><input class="inp" id="cty" name="county" maxlength="80" value="${e(S.county)}" placeholder="e.g. Sacramento County, California"></div><button class="btn" type="submit">Update location</button></form><ol><li>Open the nonprofit legal-services directory.</li><li>Search by ${e(location)} and the type of help you need.</li><li>Confirm the provider’s services, language access, fees, and credentials directly.</li></ol><div class="resource-actions">${ext(RES.find(resource=>resource.id==='dir').u,'Open legal-services directory')}${ext('https://www.google.com/search?q='+encodeURIComponent('immigration legal services nonprofit '+location),'Search the web (unverified results)','o')}<button class="btn o" data-a="nav" data-v="com">Explore local community spaces</button></div></section>`;
+ <section class="local-support" aria-labelledby="local-support-title"><h2 id="local-support-title">Find help in your area</h2><p>Imminent does not keep a list of local providers. Start with the national directory below, or add your county to make the web search more specific.</p><form data-f="county" class="location-form"><div><label for="cty">County and state (optional)</label><input class="inp" id="cty" name="county" maxlength="80" value="${e(S.county)}" placeholder="e.g. Sacramento County, California"></div><button class="btn o" type="submit">Update search</button></form><ol><li>Open the nonprofit legal-services directory.</li><li>Search by ${S.county.trim()?e(S.county.trim()):'your county and state'} and the type of help you need.</li><li>Confirm the provider’s services, language access, fees, and credentials directly.</li></ol><div class="resource-actions">${ext(RES.find(resource=>resource.id==='dir').u,'Open legal-services directory')}${ext('https://www.google.com/search?q='+encodeURIComponent('immigration legal services nonprofit '+location),'Search the web','o')}</div></section>`;
 }
-function ice(){return `<header class="page-title"><h1>ICE information and support</h1><p class="lead">A separate place to find official agency information, independent rights materials, and nonprofit legal-help directories.</p></header>
-<div class="notice">General information only, not legal advice. This page cannot assess an individual situation or tell you what to do. For advice about a specific case, contact a licensed attorney or a DOJ-accredited representative. Do not post case details or identity documents here.</div>
-<section class="resource-section"><h2>Official information</h2><div class="resource-rows"><article><span class="source-label">U.S. government source</span><h3>U.S. Immigration and Customs Enforcement</h3><p>Visit ICE's official website for agency information, announcements, and contact resources.</p>${ext('https://www.ice.gov/','Visit ICE.gov','o')}</article><article><span class="source-label">U.S. government source</span><h3>Avoid immigration scams</h3><p>USCIS explains how to identify immigration-services scams and find authorized legal help.</p>${ext('https://www.uscis.gov/avoid-scams','Read USCIS guidance','o')}</article></div></section>
+function ice(){return `<header class="page-title"><h1>ICE information</h1><p class="lead">Official agency information, independent know-your-rights materials, and nonprofit legal-help directories.</p></header>
+<div class="notice">General information only, not legal advice. This page cannot assess an individual situation or tell you what to do. For advice about a specific case, contact a licensed attorney or a DOJ-accredited representative. Do not post case details or identity documents here.</div><p class="related-page">Related: <button class="text-action" data-a="nav" data-v="imm">Immigration Support</button></p>
+<section class="resource-section"><h2>Official information</h2><div class="resource-rows"><article class="imm-resource-row"><div class="source-label">Government source<small>U.S. Immigration and Customs Enforcement</small></div><div class="imm-resource-copy"><h3>ICE.gov</h3><p>ICE's official website for agency information, announcements, and contact resources.</p></div><div class="resource-actions">${ext('https://www.ice.gov/','Visit ICE.gov','o')}</div></article><article class="imm-resource-row"><div class="source-label">Government source<small>USCIS</small></div><div class="imm-resource-copy"><h3>Avoid scams</h3><p>How to identify immigration-services scams and find authorized legal help.</p></div><div class="resource-actions">${ext('https://www.uscis.gov/avoid-scams','Visit website','o')}</div></article></div></section>
 <section class="resource-section"><h2>Independent rights and legal-help resources</h2><div class="resource-rows">${['rights','red','dir','doj'].map(id=>resCard(RES.find(r=>r.id===id))).join('')}</div></section>
 <p class="sm">Resources are provided for general education and are not endorsements. Confirm current details directly with each organization.</p>`}
 /* Language Support has its own navigation so pronunciation is a
    dedicated subpage, rather than a section at the end of lessons. */
-function languageNav(){return `<nav class="subnav" aria-label="Language Support pages"><button data-a="sub" data-v="lessons" class="${S.langView==='lessons'?'on':''}" aria-current="${S.langView==='lessons'?'page':'false'}">Everyday lessons</button><button data-a="sub" data-v="pron" class="${S.langView==='pron'?'on':''}" aria-current="${S.langView==='pron'?'page':'false'}">Pronunciation Studio</button></nav>`}
+function levelRow(){return `<div class="level-row"><p class="level-row-label" id="level-row-label">Your English level</p><div class="level-pick" role="group" aria-labelledby="level-row-label">${LV.map(level=>`<button data-a="lv" data-v="${level}" class="${level===S.lv?'selected':''}" aria-pressed="${level===S.lv}">${level}</button>`).join('')}</div><p class="sm">Not a test. Pick the level that feels right; you can change it any time.</p></div>`}
+function languageNav(){return `<nav class="subnav" aria-label="Language Learning pages"><button data-a="sub" data-v="lessons" class="${S.langView==='lessons'?'on':''}" aria-current="${S.langView==='lessons'?'page':'false'}">Everyday lessons</button><button data-a="sub" data-v="pron" class="${S.langView==='pron'?'on':''}" aria-current="${S.langView==='pron'?'page':'false'}">Pronunciation Studio</button></nav>`}
 /* Standalone Pronunciation Studio subpage (browser audio demo). */
 function pron(){
  const l=lesson();
  return `<header class="page-title"><h1>Practice being understood.</h1><p class="lead">Every accent is welcome. Listen, speak at your own pace, and compare your recording with the example. This is a separate learning space, not a speech-scoring tool.</p></header>
  ${languageNav()}
- <section class="level-section"><div class="level-staircase level-staircase-large" role="group" aria-label="English level">${LV.map((level,index)=>`<button data-a="lv" data-v="${level}" class="${level===S.lv?'selected':''}" style="--level-height:${56+index*56}px" aria-pressed="${level===S.lv}">${level}</button>`).join('')}</div></section>
+ <section class="level-section">${levelRow()}</section>
  <nav class="situation-tabs" aria-label="Situation">${CX.map(category=>`<button data-a="cx" data-v="${e(category)}" class="${category===S.cx?'selected':''}" ${category===S.cx?'aria-current="page"':''}>${e(category)}</button>`).join('')}</nav>
  <section class="lesson-stage"><h2>${e(l[0])}</h2><div class="lesson-phrase" lang="en">“${e(l[1])}”</div><div class="listen-row"><button class="listen-button" data-a="say" data-v="${e(l[1])}" aria-label="Listen to the phrase">▶</button><div><strong>Listen to the phrase</strong><p>Repeat the phrase at your own pace.</p></div></div><div class="lesson-detail"><h3>Practice options</h3><div class="resource-actions"><button class="btn o s" data-a="say" data-v="${e(l[1])}" data-slow="1">Listen slower</button><button class="btn o s" data-a="rec">${rec&&rec.state==='recording'?'■ Stop recording':'● Record yourself'}</button></div>${S.clip?`<div><label>Your recording</label><audio controls src="${e(S.clip)}"></audio></div>`:''}<p class="sm">Microphone permission may be required. Recordings stay in your browser session; nothing is uploaded or automatically graded.</p></div><button class="btn o s" data-a="tmark" data-v="pron" aria-pressed="${!!S.done.pron}">${S.done.pron?'Practice marked complete':'Mark practice complete'}</button></section>
  <section class="language-followups"><a class="language-followup" href="${e(RES[6].u)}" target="_blank" rel="noopener noreferrer"><small>More free lessons</small><span>USAHello</span><b>↗</b></a></section>`;
@@ -786,13 +718,13 @@ function lang(){
  const l=lesson(),i=LV.indexOf(S.lv),total=Object.values(LS).reduce((sum,lessons)=>sum+lessons.length,0),completed=Object.keys(S.ld).length,p=S.pick;
  const categoryCount=category=>Object.keys(S.ld).filter(key=>key.startsWith(category)).length;
  return `<header class="page-title"><h1>Everyday English, for everyday life.</h1><p class="lead">Practice useful phrases for situations you may encounter. Choose a level and a topic; you can change either whenever you like.</p></header>
- ${languageNav()}<section class="level-section"><div class="level-staircase level-staircase-large" role="group" aria-label="English level">${LV.map((level,index)=>`<button data-a="lv" data-v="${level}" class="${level===S.lv?'selected':''}" style="--level-height:${56+index*56}px" aria-pressed="${level===S.lv}">${level}</button>`).join('')}</div><div class="learning-progress"><div class="bar" role="progressbar" aria-label="Lessons completed" aria-valuenow="${completed}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${total?completed/total*100:0}%"></i></div><p>${completed} of ${total} lessons completed</p></div><p class="sm">This is for browsing, not an assessment. Choose the level that feels right for you.</p></section>
+ ${languageNav()}<section class="level-section">${levelRow()}<p class="learning-progress-copy">${completed} of ${total} lessons completed</p></section>
  <nav class="situation-tabs" aria-label="Lesson situations">${CX.map(category=>`<button data-a="cx" data-v="${e(category)}" class="${category===S.cx?'selected':''}" ${category===S.cx?'aria-current="page"':''}>${e(category)}${categoryCount(category)?` <span>· ${categoryCount(category)} done</span>`:''}</button>`).join('')}</nav>
- <section class="lesson-stage" aria-label="Practice phrase"><h2>${e(l[0])}</h2><div class="lesson-phrase" lang="en">“${e(l[1])}”</div><div class="listen-row"><button class="listen-button" data-a="say" data-v="${e(l[1])}" aria-label="Listen to the phrase">▶</button><div><strong>Listen to the phrase</strong><p>Take your time and repeat it aloud.</p></div></div><div class="lesson-detail"><h3>Useful words</h3><p>${e(l[6])}</p></div><div class="lesson-detail"><h3>Why this phrase works</h3><p>${e(l[7])}</p></div><div class="practice-check"><h3 id="lesson-check-title">${e(l[2])}</h3><div class="quiz-grid" role="group" aria-labelledby="lesson-check-title">${l[3].map((choice,index)=>`<button class="quiz-option ${p===null?'':index===l[4]?'correct':index===p?'incorrect':''}" data-a="pick" data-v="${index}" ${p!==null?'aria-disabled="true"':''}><span>${String.fromCharCode(65+index)}</span>${e(choice)}</button>`).join('')}</div>${p!==null?`<div class="${p===l[4]?'ok':'warn'}" role="status"><b>${p===l[4]?'Correct.':'Not quite. The answer is '+e(l[3][l[4]])+'.'}</b> ${e(l[5])}</div><button class="btn o s" data-a="pick" data-v="-1">Try again</button>`:''}</div></section>
- <section class="language-followups"><a class="language-followup" data-a="sub" data-v="pron"><small>Practice speaking</small><span>Pronunciation Studio</span><b>→</b></a><a class="language-followup" href="${e(RES[6].u)}" target="_blank" rel="noopener noreferrer"><small>More free lessons</small><span>USAHello</span><b>↗</b></a></section>`;
+ <section class="lesson-stage" aria-label="Practice phrase"><h2>${e(l[0])}${S.ld[lk()]?' <span class="lesson-done">Completed</span>':''}</h2><div class="lesson-phrase" lang="en">“${e(l[1])}”</div><div class="listen-row"><button class="listen-button" data-a="say" data-v="${e(l[1])}" aria-label="Listen to the phrase">▶</button><div><strong>Listen to the phrase</strong><p>Take your time and repeat it aloud.</p></div></div><div class="lesson-detail"><h3>Useful words</h3><p>${e(l[6])}</p></div><div class="lesson-detail"><h3>Why this phrase works</h3><p>${e(l[7])}</p></div><div class="practice-check"><h3 id="lesson-check-title">${e(l[2])}</h3><div class="quiz-grid" role="group" aria-labelledby="lesson-check-title">${l[3].map((choice,index)=>`<button class="quiz-option ${p===null?'':index===l[4]?'correct':index===p?'incorrect':''}" data-a="pick" data-v="${index}" ${p!==null?'aria-disabled="true"':''}><span>${String.fromCharCode(65+index)}</span>${e(choice)}</button>`).join('')}</div>${p!==null?`<div class="${p===l[4]?'ok':'warn'}" role="status"><b>${p===l[4]?'Correct.':'Not quite. The answer is '+e(l[3][l[4]])+'.'}</b> ${e(l[5])}</div>${p===l[4]?'':'<button class="btn o s" data-a="pick" data-v="-1">Try again</button>'}`:''}</div></section>
+ <section class="language-followups"><a class="language-followup" href="pronunciation.html" data-a="sub" data-v="pron"><small>Practice speaking</small><span>Pronunciation Studio</span><b>→</b></a><a class="language-followup" href="${e(RES[6].u)}" target="_blank" rel="noopener noreferrer"><small>More free lessons</small><span>USAHello</span><b>↗</b></a></section>`;
 }
 function fitems(){const q=S.q.trim().toLowerCase();const a=S.posts.filter(p=>(S.fl==='All'||p.l===S.fl)&&(S.ft==='All'||p.t===S.ft)&&(!q||(p.h+' '+p.b).toLowerCase().includes(q)));
-return a.length?a.map(p=>`<article class="fi"><div class="meta"><span class="tag">${e(p.t)}</span><span>${e(p.l)}</span>${p.createdAt?`<time datetime="${e(p.createdAt)}">${e(new Date(p.createdAt).toLocaleDateString())}</time>`:''}</div><h3>${e(p.h)}</h3><p style="margin:0 0 8px;color:var(--mut)">${e(p.b)}</p><div class="meta">By ${e(p.a)}</div></article>`).join(''):'<div class="empty-state"><b>No posts yet.</b><br>Start the first discussion, or adjust the filters.</div>'}
+return a.length?a.map(p=>`<article class="fi"><h3>${e(p.h)}</h3><p class="fi-body">${e(p.b)}</p><p class="meta">${e(p.a)} · ${e(p.t)} · ${e(p.l)}${p.createdAt?` · <time datetime="${e(p.createdAt)}">${e(new Date(p.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</time>`:''}</p></article>`).join(''):(S.posts.length?'<p class="empty-state">No posts match these filters.</p>':'<p class="empty-state">No posts yet.</p>')}
 function com() {
     if (!community) {
         return `
@@ -806,20 +738,27 @@ function com() {
     return community.render();
 }
 /* Community Circle posts are user-created and stored in this browser's IndexedDB. */
-function circle(){return `<header class="page-title"><h1>Community Circle</h1><p class="lead">Start a conversation about everyday life, language learning, housing, and new beginnings.</p></header>
-<section class="label-section label-content"><div class="label"><span class="section-num">01</span><h2>Write a post</h2><p>Share a question or experience.</p></div><div class="content"><div class="notice">${S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. If you reload this page, create a demo profile to keep posts on this device.'} <button class="text-action" data-a="nav" data-v="acc">Create demo profile</button></div><div class="warn"><b>Community guidelines:</b> Be kind. Never post names of others, addresses, ID or case numbers, or legal documents. Posts stay in this browser only.</div><div class="community-tools"><div><label for="fq">${e(t('find'))}</label><input class="inp" id="fq" data-a="q" value="${e(S.q)}"></div><div><label for="fl">Language</label><select class="inp" id="fl" data-a="fl">${['All',...LANGS].map(x=>`<option ${x===S.fl?'selected':''}>${x}</option>`).join('')}</select></div><div><label for="ft">Topic</label><select class="inp" id="ft" data-a="ft">${['All',...TOPICS].map(x=>`<option ${x===S.ft?'selected':''}>${x}</option>`).join('')}</select></div><button class="btn" data-a="compose">${e(t('newp'))}</button></div>${S.compose?(S.name?`<form data-f="post" class="composer"><label for="ph">Title</label><input class="inp" id="ph" name="h" maxlength="110" required><label for="pb">Post</label><textarea class="inp" id="pb" name="b" maxlength="800" rows="4" required></textarea><div class="composer-options"><div><label for="pl">Language</label><select class="inp" id="pl" name="l">${LANGS.map(x=>`<option ${x===S.pref?'selected':''}>${x}</option>`).join('')}</select></div><div><label for="pt">Topic</label><select class="inp" id="pt" name="t">${TOPICS.map(x=>`<option>${x}</option>`).join('')}</select></div><button class="btn">Publish post</button></div>${S.err?`<div class="warn" role="alert">${e(S.err)}</div>`:''}</form>`:`<div class="warn">Choose a display name to post. <button class="btn s" data-a="nav" data-v="acc">Go to profile →</button></div>`):''}</div></section>
-<section class="label-section label-content"><div class="label"><span class="section-num">02</span><h2>Posts</h2></div><div class="content"><div id="fl-list">${fitems()}</div></div></section>`}
-function acc(){const sv=RES.filter(r=>S.saved[r.id]);return `<header class="page-title"><h1>Profile</h1><p class="lead">${S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Demo profile only. Create one to keep progress and posts on this device.'}</p></header>
-<section class="label-section label-content"><div class="label"><span class="section-num">01</span><h2>Profile</h2><p>Your preferred settings.</p></div><div class="content"><form data-f="acct" class="profile-form"><div><label for="nm">Display name</label><input class="inp" id="nm" name="name" minlength="2" maxlength="30" required value="${e(S.name)}" autocomplete="off"></div><div><label for="pf">Preferred language</label><select class="inp" id="pf" name="pref">${LANGS.map(x=>`<option ${x===S.pref?'selected':''}>${x}</option>`).join('')}</select></div><div><label for="pc">County (general location)</label><input class="inp" id="pc" name="county" maxlength="80" value="${e(S.county)}"></div><div><label for="pv">English level</label><select class="inp" id="pv" name="lv">${LV.map(x=>`<option ${x===S.lv?'selected':''}>${x}</option>`).join('')}</select></div><div class="profile-actions"><button class="btn">${S.name?'Save profile':'Continue with demo profile'}</button>${S.name?'<button type="button" class="btn o" data-a="out">Sign out</button>':''}</div></form></div></section>
-<section class="label-section label-content"><div class="label"><span class="section-num">02</span><h2>Saved resources</h2><p>${sv.length} saved</p></div><div class="content">${sv.length?sv.map(r=>`<a class="resource-row" href="${e(r.u)}" target="_blank" rel="noopener noreferrer"><span>${e(r.t)}</span><b>Open →</b></a>`).join(''):'<p class="sm">Nothing saved yet. Use Save on resource cards.</p>'}</div></section>
-<section class="label-section label-content"><div class="label"><span class="section-num">03</span><h2>Learning progress</h2></div><div class="content"><p>${Object.keys(S.ld).length} ${Object.keys(S.ld).length===1?'lesson':'lessons'} completed</p></div></section>
-<section class="label-section label-content"><div class="label"><span class="section-num">04</span><h2>What Imminent stores</h2></div><div class="content"><p>Demo-profile data is kept in this browser. Guest changes are kept only until you close this tab. The interface language may be stored separately as a preference.</p></div></section>
-<section class="label-section label-content"><div class="label"><span class="section-num">05</span><h2>Privacy</h2></div><div class="content"><div class="notice">Imminent never asks for immigration status, passport or A-numbers, or legal documents. Only a display name, language, level, and broad location are used.</div>${S.name?' <button type="button" class="btn o" data-a="out">Log out and delete saved data</button>':''}</div></section>`}
+function circle(){
+ const composer=S.compose&&S.demoProfile?`<form data-f="post" class="composer"><p class="composer-rules"><b>Before you post:</b> be kind, and never include other people's names, addresses, ID or case numbers, or legal documents.</p><label for="ph">Title</label><input class="inp" id="ph" name="h" maxlength="110" required><label for="pb">Your post</label><textarea class="inp" id="pb" name="b" maxlength="800" rows="5" required></textarea><label for="pl">Language</label><select class="inp" id="pl" name="l">${LANGS.map(x=>`<option ${x===S.pref?'selected':''}>${x}</option>`).join('')}</select><label for="pt">Topic</label><select class="inp" id="pt" name="t">${TOPICS.map(x=>`<option>${x}</option>`).join('')}</select>${S.err?`<div class="warn" role="alert">${e(S.err)}</div>`:''}<div class="composer-actions"><button class="btn" type="submit">Post</button><button class="text-action" type="button" data-a="compose">Cancel</button></div></form>`:'';
+ const start=S.demoProfile?(S.compose?composer:`<button class="btn" data-a="compose">Write a post</button>`):`<p>To write a post, create a demo profile with a display name. <button class="text-action" data-a="nav" data-v="acc">Create a demo profile</button></p>`;
+ return `<header class="page-title"><h1>Community Circle</h1><p class="lead">Ask a question or share an experience about everyday life, learning English, housing, and new beginnings.</p></header>
+<section class="label-section label-content"><div class="label"><h2>Write a post</h2></div><div class="content"><p class="circle-note">This is a prototype. Posts are saved only in this browser on this device, and no one else can see them.</p>${start}</div></section>
+<section class="label-section label-content"><div class="label"><h2>Posts</h2></div><div class="content"><div class="community-tools"><div><label for="fq">Search posts</label><input class="inp" id="fq" type="search" data-a="q" value="${e(S.q)}"></div><div><label for="fl">Language</label><select class="inp" id="fl" data-a="fl">${['All',...LANGS].map(x=>`<option value="${e(x)}" ${x===S.fl?'selected':''}>${x==='All'?'All languages':e(x)}</option>`).join('')}</select></div><div><label for="ft">Topic</label><select class="inp" id="ft" data-a="ft">${['All',...TOPICS].map(x=>`<option value="${e(x)}" ${x===S.ft?'selected':''}>${x==='All'?'All topics':e(x)}</option>`).join('')}</select></div></div><div id="fl-list">${fitems()}</div></div></section>`}
+function acc(){const sv=RES.filter(r=>S.saved[r.id]),lessons=Object.keys(S.ld).length,progress=journeyProgress();return `<header class="page-title"><h1>Profile</h1><p class="lead">Imminent has no accounts or passwords. A demo profile keeps your progress, saved resources, and posts in this browser on this device.</p></header>
+<p class="storage-notice">${saveStatus()}</p>
+<section class="label-section label-content"><div class="label"><h2>${S.demoProfile?'Your demo profile':'Create a demo profile'}</h2><p>Use a nickname. Do not use your full name.</p></div><div class="content"><form data-f="acct" class="profile-form"><div><label for="nm">Display name</label><input class="inp" id="nm" name="name" minlength="2" maxlength="30" required value="${e(S.name)}" autocomplete="off"></div><div><label for="pf">Your main language</label><select class="inp" id="pf" name="pref">${LANGS.map(x=>`<option ${x===S.pref?'selected':''}>${x}</option>`).join('')}</select></div><div><label for="pc">County and state (optional)</label><input class="inp" id="pc" name="county" maxlength="80" value="${e(S.county)}"></div><div><label for="pv">English level</label><select class="inp" id="pv" name="lv">${LV.map(x=>`<option ${x===S.lv?'selected':''}>${x}</option>`).join('')}</select></div><div class="profile-actions"><button class="btn">${S.demoProfile?'Save changes':'Create demo profile'}</button></div></form></div></section>
+<section class="label-section label-content"><div class="label"><h2>Saved resources</h2></div><div class="content">${sv.length?sv.map(r=>`<a class="resource-row" href="${e(r.u)}" target="_blank" rel="noopener noreferrer"><span>${e(r.t)}</span><b>Visit website ↗</b></a>`).join(''):'<p>Nothing saved yet. Use "Save to profile" on the <button class="text-action" data-a="nav" data-v="imm">Immigration Support</button> page.</p>'}</div></section>
+<section class="label-section label-content"><div class="label"><h2>Your progress</h2></div><div class="content"><p>${progress.completed} of ${progress.total} My Journey tasks completed</p><p>${lessons} ${lessons===1?'lesson':'lessons'} completed in Language Learning</p></div></section>
+<section class="label-section label-content"><div class="label"><h2>Your data and privacy</h2></div><div class="content"><p>Imminent never asks for immigration status, passport or A-numbers, or legal documents. It only uses a display name, language, English level, and a general location.</p><p>Guest progress is kept until you close the tab. Demo profile data stays in this browser until you delete it.</p>${S.demoProfile?'<button type="button" class="btn o danger-button" data-a="out">Delete demo profile and data</button>':''}</div></section>`}
 /* Keep navigation labels localized independently of page content. */
-function navText(k){const labels={home:{en:'Home',es:'Inicio',ko:'홈',zh:'首页'},timeline:{en:'My Timeline',es:'Mi cronología',ko:'나의 타임라인',zh:'我的时间线'},journey:{en:'My Journey',es:'Mi recorrido',ko:'나의 여정',zh:'我的旅程'},imm:{en:'Immigration Support',es:'Apoyo migratorio',ko:'이민 지원',zh:'移民支持'},lang:{en:'Language Learning',es:'Aprendizaje de idiomas',ko:'언어 학습',zh:'语言学习'},com:{en:'Communities',es:'Comunidades',ko:'커뮤니티',zh:'社区'},ice:{en:'ICE information',es:'Información sobre ICE',ko:'ICE 정보',zh:'ICE 信息'},circle:{en:'Community Circle',es:'Círculo comunitario',ko:'커뮤니티 모임',zh:'社区交流'},acc:{en:'Profile',es:'Perfil',ko:'프로필',zh:'个人资料'},more:{en:'More',es:'Más',ko:'더 보기',zh:'更多'}};return labels[k]?.[S.lang]||t(k)}
+function navText(k,lang=S.lang){const labels={home:{en:'Home',es:'Inicio',ko:'홈',zh:'首页'},timeline:{en:'Personalize my journey',es:'Personaliza tu recorrido',ko:'나의 여정 맞춤 설정',zh:'个性化你的旅程'},journey:{en:'My Journey',es:'Mi recorrido',ko:'나의 여정',zh:'我的旅程'},imm:{en:'Immigration Support',es:'Apoyo migratorio',ko:'이민 지원',zh:'移民支持'},lang:{en:'Language Learning',es:'Aprendizaje de idiomas',ko:'언어 학습',zh:'语言学习'},com:{en:'Communities',es:'Comunidades',ko:'커뮤니티',zh:'社区'},ice:{en:'ICE information',es:'Información sobre ICE',ko:'ICE 정보',zh:'ICE 信息'},circle:{en:'Community Circle',es:'Círculo comunitario',ko:'커뮤니티 모임',zh:'社区交流'},acc:{en:'Profile',es:'Perfil',ko:'프로필',zh:'个人资料'},more:{en:'More',es:'Más',ko:'더 보기',zh:'更多'}};return labels[k]?.[lang]||labels[k]?.en||''}
+const uiLang=()=>S.lang==='zh'?'zh-Hans':S.lang;
+const ct=k=>T[S.lang]?.[k]||T.en[k]||'';
+// Translated chrome carries its own lang attribute; the document itself stays English.
+const chrome=(k,tag='span',attrs='')=>`<${tag} lang="${uiLang()}"${attrs}>${e(ct(k))}</${tag}>`;
+const navBtn=(k,cls='')=>`<button data-a="nav" data-v="${k}" class="${cls}" lang="${uiLang()}">${e(navText(k))}</button>`;
 function pageFooter(){
- const storage=S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. Your progress stays only until you close this tab. Create a demo profile to keep it on this device.';
- return `<footer class="site-footer"><div><h2>Main</h2><button data-a="nav" data-v="home">Home</button><button data-a="nav" data-v="journey">My Journey</button><button data-a="nav" data-v="timeline">My Timeline</button></div><div><h2>Quick help</h2><button data-a="nav" data-v="imm">Immigration Support</button><button data-a="nav" data-v="ice">ICE information</button><button data-a="nav" data-v="com">Communities</button></div><div><h2>Account</h2><button data-a="nav" data-v="acc">${S.name?'Profile':'Log In'}</button><button data-a="nav" data-v="timeline">Personalize timeline</button></div><div><h2>Information</h2><button data-a="nav" data-v="lang">Language Learning</button><button data-a="nav" data-v="circle">Community Circle</button><div class="footer-languages"><button data-a="footerLang" data-v="en" lang="en">English</button><button data-a="footerLang" data-v="es" lang="es">Español</button><button data-a="footerLang" data-v="ko" lang="ko">한국어</button><button data-a="footerLang" data-v="zh" lang="zh-Hans">中文</button></div></div><p class="prototype-line">Imminent is an educational prototype, not immigration or legal advice. ${storage}</p></footer>`;
+ return `<footer class="site-footer"><div>${chrome('explore','h2')}${['home','journey','imm','lang','com'].map(k=>navBtn(k)).join('')}</div><div>${chrome('quick','h2')}${navBtn('ice')}</div><div>${chrome('more','h2')}${navBtn('timeline')}${navBtn('circle')}</div><div>${chrome('account','h2')}${navBtn('acc')}${chrome('language','h2')}<div class="footer-languages">${Object.keys(T).map(k=>`<button data-a="footerLang" data-v="${k}" lang="${k==='zh'?'zh-Hans':k}" ${S.lang===k?'aria-current="true"':''}>${T[k].n}</button>`).join('')}</div></div>${chrome('proto','p',' class="prototype-line"')}</footer>`;
 }
 let initialHashScroll=true;
 function render(){
@@ -828,37 +767,36 @@ function render(){
   }
  closeActiveRoutePreview?.();
  closeActiveRoutePreview=null;
+ // Re-rendering replaces every element, so remember which control had focus.
+ const focusedId=document.activeElement&&document.activeElement!==document.body?document.activeElement.id:'';
  const V={home,timeline,journey,imm,ice,lang,com,circle,acc};
  const primaryNav=['home','journey','imm','lang','com'];
  const page=S.page==='pron'?'lang':S.page;
  const nextTask=nextJourneyTask();
- const nextStage=nextTask?stageForTask(nextTask.id):null;
  const progress=journeyProgress();
- const continueCopy=nextTask?'Next:':'Next:';
- const continueLabel=progress.completed?continueCopy:'Start';
- const continueTitle=nextTask?.title||JOURNEY[0]?.tasks[0]?.title||'Your first task';
- const titles={home:'Imminent — Newcomer support and resources',timeline:'My Timeline — Imminent',journey:'My Journey — Imminent',imm:'Immigration Support — Imminent',ice:'ICE Information and Support — Imminent',lang:S.langView==='pron'?'Pronunciation Studio — Imminent':'Language Learning — Imminent',com:'Communities — Imminent',circle:'Community Circle — Imminent',acc:'Log In / Profile — Imminent'};
- document.documentElement.lang=S.lang;
+ const titles={home:'Imminent — Newcomer support and resources',timeline:'Personalize your journey — Imminent',journey:'My Journey — Imminent',imm:'Immigration Support — Imminent',ice:'ICE information — Imminent',lang:S.langView==='pron'?'Pronunciation Studio — Imminent':'Language Learning — Imminent',com:'Communities — Imminent',circle:'Community Circle — Imminent',acc:'Profile — Imminent'};
+ document.documentElement.lang='en';
  document.title=titles[S.page]||titles.home;
  document.body.classList.toggle('menu-open',S.menuOpen);
  document.documentElement.classList.toggle('menu-open',S.menuOpen);
  $('#app').innerHTML=`<a class="skip" href="#main">Skip to content</a><div class="app"><header class="side site-header ${S.menuOpen?'menu-open':''}"><div class="header-inner">
- <button class="menu-toggle" data-a="menu" aria-label="${S.menuOpen?'Close menu':'Menu'}" aria-expanded="${S.menuOpen}" aria-controls="main-nav"><span class="menu-lines" aria-hidden="true"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></span><span>Menu</span></button>
+ <button class="menu-toggle" data-a="menu" aria-label="${e(ct(S.menuOpen?'close':'menu'))}" lang="${uiLang()}" aria-expanded="${S.menuOpen}" aria-controls="main-nav"><span class="menu-lines" aria-hidden="true"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></span><span>${e(ct('menu'))}</span></button>
  <button class="brand" data-a="nav" data-v="home" aria-label="Imminent home"><img class="brand-logo" src="assets/imminent-heart-logo.png" alt=""><span class="brand-name">Imminent</span></button>
- <button class="profile-toggle" data-a="nav" data-v="acc" aria-label="${e(navText('acc'))}" lang="${S.lang==='zh'?'zh-Hans':S.lang}">${S.name?'Profile':'Log In'}</button></div>
+ <button class="profile-toggle" data-a="nav" data-v="acc" aria-label="${e(navText('acc'))}" lang="${S.lang==='zh'?'zh-Hans':S.lang}">${e(navText('acc'))}</button></div>
  <nav class="nav ${S.menuOpen?'is-open':''}" id="main-nav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="${!S.menuOpen}" ${S.menuOpen?'':'inert'}>
  <svg class="nav-contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="white" stroke-width="1"><path d="M-80 120C180 20 340 240 580 120S980 15 1190 120s310 180 520 45"/><path d="M-80 175C180 75 340 295 580 175s400-105 610 0 310 180 520 45"/><path d="M-80 230C180 130 340 350 580 230s400-105 610 0 310 180 520 45"/><path d="M-80 285C180 185 340 405 580 285s400-105 610 0 310 180 520 45"/><path d="M-80 340C180 240 340 460 580 340s400-105 610 0 310 180 520 45"/><path d="M-80 395C180 295 340 515 580 395s400-105 610 0 310 180 520 45"/></g></svg>
  <div class="nav-inner">
- <div class="nav-primary"><h2>Explore</h2>${primaryNav.map((k,index)=>`<button data-a="nav" data-v="${k}" class="nav-link ${page===k?'on':''}" style="--nav-index:${index}" ${page===k?'aria-current="page"':''} lang="${S.lang==='zh'?'zh-Hans':S.lang}"><span class="nav-route" aria-hidden="true"><span class="nav-route-node"></span></span><span class="nav-number">${String(index+1).padStart(2,'0')}</span><span class="nav-label">${e(navText(k))}</span><span class="nav-arrow" aria-hidden="true">→</span></button>`).join('')}</div>
- <div class="nav-tools">${nextTask?`<div class="nav-continue" style="--progress:${progress.percent}%"><span class="nav-continue-label">${continueLabel}</span><h2 class="nav-continue-title">${e(continueTitle)}</h2><div class="nav-progress-copy">${progress.completed} of ${progress.total} tasks done</div><div class="nav-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}"><i></i></div><button class="nav-continue-button" data-a="openTask" data-taskid="${e(nextTask.id)}">${progress.completed?'Continue':'Start'}</button></div>`:''}<div class="nav-group"><p class="nav-group-label">Quick help</p><button class="nav-link" data-a="nav" data-v="ice">${e(navText('ice'))}</button></div><div class="nav-group"><p class="nav-group-label">More</p><button class="nav-link ${page==='timeline'?'on':''}" data-a="nav" data-v="timeline">${e(navText('timeline'))}</button><button class="nav-link ${page==='circle'?'on':''}" data-a="nav" data-v="circle">${e(navText('circle'))}</button></div><div class="nav-group"><p class="nav-group-label">Account</p><button class="nav-link ${page==='acc'?'on':''}" data-a="nav" data-v="acc">${S.name?'Profile':'Log In'}</button></div></div>
- <div class="nav-language"><h2>Language</h2>${Object.keys(T).map(k=>`<button data-a="footerLang" data-v="${k}" class="nav-language-option ${S.lang===k?'on':''}" lang="${k==='zh'?'zh-Hans':k}" ${S.lang===k?'aria-current="true"':''}>${T[k].n}</button>`).join('')}<span class="nav-language-note">Imminent is an educational prototype, not immigration or legal advice.</span></div></div></nav>
+ <div class="nav-primary">${chrome('explore','h2')}${primaryNav.map((k,index)=>`<button data-a="nav" data-v="${k}" class="nav-link ${page===k?'on':''}" style="--nav-index:${index}" ${page===k?'aria-current="page"':''} lang="${uiLang()}"><span class="nav-label">${e(navText(k))}</span></button>`).join('')}</div>
+ <div class="nav-tools">${nextTask?`<div class="nav-continue"><span class="nav-continue-label">Next up</span><h2 class="nav-continue-title">${e(nextTask.title)}</h2><div class="nav-progress-copy">${progress.completed} of ${progress.total} tasks completed</div><div class="nav-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}" style="--progress:${progress.percent}%"><i></i></div><button class="nav-continue-button" data-a="openTask" data-taskid="${e(nextTask.id)}">Open task</button></div>`:''}<div class="nav-group">${chrome('quick','p',' class="nav-group-label"')}${navBtn('ice','nav-link'+(page==='ice'?' on':''))}</div><div class="nav-group">${chrome('more','p',' class="nav-group-label"')}${navBtn('timeline','nav-link'+(page==='timeline'?' on':''))}${navBtn('circle','nav-link'+(page==='circle'?' on':''))}</div><div class="nav-group">${chrome('account','p',' class="nav-group-label"')}${navBtn('acc','nav-link'+(page==='acc'?' on':''))}</div></div>
+ <div class="nav-language">${chrome('language','h2')}${Object.keys(T).map(k=>`<button data-a="footerLang" data-v="${k}" class="nav-language-option ${S.lang===k?'on':''}" lang="${k==='zh'?'zh-Hans':k}" ${S.lang===k?'aria-current="true"':''}>${T[k].n}</button>`).join('')}${chrome('proto','span',' class="nav-language-note"')}</div></div></nav>
  </header>
- <main class="main" id="main" tabindex="-1" ${S.menuOpen?'inert':''}><div class="${S.page==='home'?'home-content':'wrap'}"><div class="warn" role="status" data-storage-warning style="${S.storageIssue?'':'display:none'}">${e(S.storageIssue)}</div>${S.lang!=='en'&&t('untr')?`<div class="warn translation-note" lang="${S.lang==='zh'?'zh-Hans':S.lang}">${e(t('untr'))}</div>`:''}${S.toast?`<div class="ok toast" role="status">${e(S.toast)} <button class="btn o s" data-a="x">Dismiss</button></div>`:''}${V[S.page]()}</div>${pageFooter()}</main></div>`;
+ <main class="main" id="main" tabindex="-1" ${S.menuOpen?'inert':''}><div class="${S.page==='home'?'home-content':'wrap'}"><div class="warn" role="status" data-storage-warning style="${S.storageIssue?'':'display:none'}">${e(S.storageIssue)}</div>${S.lang!=='en'?`<p class="translation-note" lang="${uiLang()}">${e(ct('untr'))}</p>`:''}${S.toast?`<div class="toast" role="status"><span>${e(S.toast)}</span> <button class="text-action" data-a="x">Dismiss</button></div>`:''}${V[S.page]()}</div></main>${pageFooter()}</div>`;
  document.querySelectorAll('body > #main-nav').forEach(nav=>nav.remove());
  document.body.append($('#app #main-nav'));
  $('.skip').inert=S.menuOpen;
  $('#main').inert=S.menuOpen;
  document.documentElement.classList.add('js');
+ if(focusedId&&!S.menuOpen){const again=document.getElementById(focusedId);if(again&&document.activeElement!==again)again.focus({preventScroll:true})}
  if(S.page==='home')setupHomeEnhancements();
  if(S.page==='imm')applyImmigrationFilters();
  if (
@@ -872,6 +810,19 @@ function render(){
 }
  if(initialHashScroll&&location.hash&&S.page!=='journey')requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
  initialHashScroll=false;
+ playMotion();
+}
+// One-off motion after a re-render: only the element that just changed animates.
+let lastToast='';
+const progressMemory={};
+function playMotion(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.motionStatus=S.motionOpen=S.motionStage='';lastToast=S.toast;return}
+ const flag=(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})};
+ if(S.motionStatus){const task=document.getElementById(`task-${S.motionStatus}`);flag(document.getElementById(`status-dot-${S.motionStatus}`),task?.dataset.status==='completed'?'status-celebrate':'status-pop');flag(task?.querySelector('.task-meta'),'meta-swap');const stage=stageForTask(S.motionStatus),stats=JOURNEY.includes(stage)?stageProgress(stage):null;if(stats&&stats.total&&stats.completed===stats.total&&task?.dataset.status==='completed')flag(document.querySelector(`.roadmap-card[data-stageid="${stage.id}"]`),'stage-done-pop');S.motionStatus=''}
+ if(S.motionStage){flag(document.getElementById(`stage-${S.motionStage}`),'stage-enter');S.motionStage=''}
+ if(S.motionOpen){flag(document.getElementById(`task-panel-${S.motionOpen}`),'panel-enter');S.motionOpen=''}
+ document.querySelectorAll('[data-progress-bar]').forEach(bar=>{const fill=bar.querySelector('i'),to=fill.style.width,key=bar.dataset.progressBar,from=progressMemory[key];progressMemory[key]=to;if(from===undefined||from===to)return;fill.style.transition='none';fill.style.width=from;void fill.offsetWidth;fill.style.transition='';fill.style.width=to});
+ const toastEl=document.querySelector('.toast');if(toastEl&&S.toast!==lastToast)flag(toastEl,'toast-enter');lastToast=S.toast;
 }
 
 const $ = s => document.querySelector(s);
@@ -922,6 +873,10 @@ const updateMenuPresentation=open=>{
  };
 document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'&&S.menuOpen){closeMenu(true);return}
+ if(S.statusMenu){const items=[...document.querySelectorAll('.status-menu .status-option')],i=items.indexOf(document.activeElement);
+  if(ev.key==='Escape'){const id=S.statusMenu;S.statusMenu='';render();document.getElementById(`status-dot-${id}`)?.focus({preventScroll:true});return}
+  if(i>=0&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();items[(i+(ev.key==='ArrowDown'?1:items.length-1))%items.length].focus();return}
+  if(i>=0&&(ev.key==='Home'||ev.key==='End')){ev.preventDefault();items[ev.key==='Home'?0:items.length-1].focus();return}}
  if(ev.key==='Escape')closeActiveRoutePreview?.();
  if(ev.key==='Tab'&&S.menuOpen){
   const items=[...document.querySelectorAll('#main-nav button:not([disabled]), #main-nav summary, #main-nav select')].filter(item=>item.getClientRects().length);
@@ -951,7 +906,7 @@ else if (a === 'communityReset') {
 else if (a === 'toggleStage') {
 
     S.openStage = el.dataset.stageid || v;
-    S.openTask = '';
+    S.openTask = '';S.motionStage = S.openStage;
 
     if (location.hash) {
         history.replaceState(
@@ -963,18 +918,20 @@ else if (a === 'toggleStage') {
 
     render();
 
-    requestAnimationFrame(() => {
-        document.querySelector(
-            `.roadmap-card[data-stageid="${CSS.escape(S.openStage)}"]`
-        )?.focus({ preventScroll: true });
-    });
+    // Bring the newly chosen stage into view if the reader had scrolled past its top.
+    const panel = document.getElementById(`stage-${S.openStage}`);
+    const top = panel?.getBoundingClientRect().top ?? 0;
+    if (panel && (top < journeyHeaderHeight() || top > innerHeight * .6)) scrollJourneyTarget(panel);
+    document.querySelector(
+        `.roadmap-card[data-stageid="${CSS.escape(S.openStage)}"]`
+    )?.focus({ preventScroll: true });
 
 }
-else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv=v;S.done.level=true;S.pick=null;save();render()}else if(a==='cx'){S.cx=v;S.pick=null;render()}
+else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv=v;S.done.level=true;S.pick=null;S.clip='';save();render()}else if(a==='homeLevel'){S.lv=v;S.done.level=true;S.pick=null;save();go('lang')}else if(a==='cx'){S.cx=v;S.pick=null;S.clip='';render()}
 else if(a==='pick'){if(+v===-1)S.pick=null;else if(S.pick===null){S.pick=+v;if(S.pick===lesson()[4]){S.ld[lk()]=1;S.done.english=true;save()}}render()}
 else if(a==='say'){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang='en-US';u.rate=el.dataset.slow?.6:.9;speechSynthesis.speak(u)}else toast('Audio is not supported in this browser.')}
-else if(a==='save'){S.saved[v]=!S.saved[v];save();render()}else if(a==='compose'){S.compose=!S.compose;S.err='';render()}
-else if(a==='out'){if(!globalThis.confirm('Log out and delete saved data? This will clear your saved journey, notes, resources, lessons, and profile data.'))return;S.demoProfile=false;S.name='';S.pref='English';S.county='';S.goal='settle';S.lv='A1';S.done={};S.ld={};S.saved={};S.journey={};S.customTasks=[];S.compose=false;try{sessionStorage.removeItem('imminent-profile');sessionStorage.removeItem(GUEST_PROGRESS_KEY);localStorage.removeItem(DEMO_PROFILE_KEY);localStorage.removeItem('imminent');localStorage.removeItem('immily');indexedDB.deleteDatabase?.('imminent-community')}catch(err){console.error('Imminent data could not be fully cleared.',err)}toast('Demo profile deleted. Guest mode is active.')}else if(a==='x'){S.toast='';render()}
+else if(a==='save'){S.saved[v]=!S.saved[v];save();render()}else if(a==='compose'){S.compose=!S.compose;S.err='';render();if(S.compose)document.getElementById('ph')?.focus();else document.querySelector('[data-a="compose"]')?.focus()}
+else if(a==='out'){if(!globalThis.confirm('Delete your demo profile and data? This clears your journey progress, notes, saved resources, lessons, and posts from this browser.'))return;S.demoProfile=false;S.name='';S.pref='English';S.county='';S.goal='settle';S.lv='A1';S.done={};S.ld={};S.saved={};S.journey={};S.customTasks=[];S.compose=false;try{sessionStorage.removeItem('imminent-profile');sessionStorage.removeItem(GUEST_PROGRESS_KEY);localStorage.removeItem(DEMO_PROFILE_KEY);localStorage.removeItem('imminent');localStorage.removeItem('immily');indexedDB.deleteDatabase?.('imminent-community')}catch(err){console.error('Imminent data could not be fully cleared.',err)}S.posts=[];toast('Demo profile deleted. You are now in guest mode.');document.getElementById('main')?.focus()}else if(a==='x'){S.toast='';render()}
 else if(a==='rec'){if(rec&&rec.state==='recording'){rec.stop();return}if(!navigator.mediaDevices||!window.MediaRecorder)return toast('Recording is not supported in this browser.');navigator.mediaDevices.getUserMedia({audio:true}).then(m=>{rec=new MediaRecorder(m);chunks=[];rec.ondataavailable=x=>chunks.push(x.data);rec.onstop=()=>{m.getTracks().forEach(k=>k.stop());S.clip=URL.createObjectURL(new Blob(chunks));render()};rec.start();el.textContent='■ Stop recording'}).catch(()=>toast('Microphone unavailable or permission denied.'))}});
 document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a;if(!a)return;
 if(a==='chk'){S.done[el.dataset.v]=el.checked;save();render()}else if(a==='L'){S.lang=el.value;save();render()}else if(a==='cult'){S.cult=el.value;render()}
@@ -999,8 +956,16 @@ document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-a]');
  if(!el)return;
  const a=el.dataset.a,id=el.dataset.taskid;
- if(a==='toggleTask'&&id){S.openTask=S.openTask===id?'':id;render()}
- else if(a==='immCategoryRail'){S.immCategory=el.dataset.v||'all';render()}
+ if(a==='statusMenu'&&id){S.statusMenu=S.statusMenu===id?'':id;render();if(S.statusMenu)document.querySelector(`#status-menu-${CSS.escape(id)} [aria-checked="true"]`)?.focus({preventScroll:true});else document.getElementById(`status-dot-${id}`)?.focus({preventScroll:true})}
+ else if(a==='setStatus'&&id){setTaskStatus(id,el.dataset.v)}
+ else if(a==='toggleTask'&&id){
+  // Keep the clicked task where it is on screen, even when a long task above it closes.
+  const before=el.getBoundingClientRect().top;
+  S.openTask=S.openTask===id?'':id;S.motionOpen=S.openTask;render();
+  const again=document.querySelector(`.task-disclosure[data-taskid="${CSS.escape(id)}"]`);
+  if(again){const after=again.getBoundingClientRect().top;if(Math.abs(after-before)>1)window.scrollTo({top:window.scrollY+after-before,behavior:'instant'});if(before<journeyHeaderHeight())scrollJourneyTarget(again.closest('.task'));again.focus({preventScroll:true})}
+ }
+
  else if(a==='stageNav'){
   const preview=document.querySelector('.route-preview');
   if(ev.detail&&matchMedia('(max-width:1023px)').matches&&el.matches('.route-stop')&&(!preview?.classList.contains('is-visible')||preview.dataset.stageId!==el.dataset.stageid)){
@@ -1020,16 +985,17 @@ document.addEventListener('click',ev=>{
   S.openStage=el.dataset.stageid||'';
   go('journey',null,'stage-'+S.openStage);
  }else if(a==='openTask'&&id){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>openTask(id),140)}else openTask(id)}
- else if(a==='skipTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'skipped'};if(S.openTask===id)S.openTask='';save();render()}
- else if(a==='restoreTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'not-started'};save();render()}
+ else if(a==='deleteTask'&&id){const task=findTask(id);if(!task?.custom||!globalThis.confirm(`Delete "${task.title}" and its notes?`))return;S.customTasks=S.customTasks.filter(t=>t.id!==id);delete S.journey[id];if(S.openTask===id)S.openTask='';save();S.toast='Task deleted';render();document.getElementById('personal-tasks')?.focus({preventScroll:true})}
  else if(a==='openFinder'){S.rfCategory=el.dataset.category||'All services';S.openTask='';save();if(S.page==='journey')refreshJourneyAt('resource-finder');else go('journey',null,'resource-finder')}
  else if(a==='scrollTo'){document.getElementById(el.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})}
 });
-document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a,id=el.dataset.taskid;if(a==='taskStatus'&&id){const state=S.journey[id]||{status:'not-started',notes:'',date:''};state.status=el.value;if(el.value==='completed')state.completedAt=new Date().toISOString();S.journey[id]=state;save();S.toast=el.value==='completed'?'Task marked completed':'';render();if(el.value==='completed')requestAnimationFrame(()=>document.querySelector(`[data-taskid="${CSS.escape(id)}"]`)?.focus())}else if(a==='taskDate'&&id){S.journey[id]={...(S.journey[id]||{status:'not-started',notes:''}),date:el.value};save();render()}else if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
+document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a,id=el.dataset.taskid;if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='taskNotes'&&el.dataset.taskid){const id=el.dataset.taskid;S.journey[id]={...(S.journey[id]||{status:'not-started',date:''}),notes:el.value};save()}else if(el.id==='resource-county'){S.rfCounty=el.value}});
-document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={id:'personal-'+Date.now().toString(36),title,what:notes||title,why:'A personal reminder can help you focus on a step that matters to you.',how:['Choose one small next action.','Reach out to a trusted local organization if you need support.'],needs:'This depends on your situation. Avoid recording sensitive identity, immigration, or case details.',time:'Your choice',resources:['local'],related:[],custom:true};S.customTasks.unshift(task);S.journey[task.id]={status:'not-started',notes:'',date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
-const done=()=>{if(S.page==='imm'&&S.done)0};
+document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={...PERSONAL_TASK_DEFAULTS,id:'personal-'+Date.now().toString(36),title,what:title};S.customTasks.push(task);S.journey[task.id]={status:'not-started',notes,date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
+// Close an open status menu when the person clicks or taps elsewhere.
+document.addEventListener('pointerdown',ev=>{if(S.statusMenu&&!ev.target.closest('.status-picker')){S.statusMenu='';render()}});
 render();
 if(S.page==='journey'&&location.hash)requestAnimationFrame(revealJourneyHash);
 loadForumPosts();
 })();
+
