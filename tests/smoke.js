@@ -137,6 +137,27 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
 
     // 10. Task cards have no status dropdown or target date.
     check(await guest.$$eval('select[id^="status-"], input[type="date"]', els => els.length) === 0, 'journey: no status dropdown or date field');
+    // 11. Build Your Journey reorders My Journey.
+    const plan = await (await browser.newContext()).newPage();
+    plan.on('pageerror', e => { failures++; console.log('FAIL build journey script error', e.message); });
+    await plan.goto(base + 'timeline.html');
+    await plan.click('.byj-option:has(input[value="year"])');
+    await plan.click('.byj-form button[type="submit"]');
+    await plan.click('.byj-option:has(input[value="work"])');
+    await plan.click('.byj-option:has(input[value="housing"])');
+    await plan.click('.byj-form button[type="submit"]');
+    await plan.click('.byj-option:has(input[value="no"])');
+    await plan.click('.byj-form button[type="submit"]');
+    await plan.click('.byj-form button[type="submit"]');
+    await plan.click('.byj-form button[type="submit"]');
+    check(await plan.$('#byj-check-title') !== null, 'build journey: check-your-answers step shows');
+    await plan.click('.byj-form button[type="submit"]');
+    await plan.waitForTimeout(200);
+    const firstPlanned = await plan.$eval('.byj-plan-item [data-taskid]', el => el.dataset.taskid);
+    check(firstPlanned === 'employment-resources', `build journey: first need comes first (${firstPlanned})`);
+    await plan.goto(base + 'journey.html');
+    const nextId = await plan.$eval('.next-up [data-taskid]', el => el.dataset.taskid);
+    check(nextId === 'employment-resources', `build journey: My Journey Next up follows the plan (${nextId})`);
   } finally {
     await browser.close();
     server.close();
