@@ -54,14 +54,13 @@ for(const k in X2)Object.assign(T[k],X2[k]);
 */
 const pageFromDocument=document.body.dataset.page||'home';
 const S={page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',
-communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],activeView:0,openTask:'',openStage:'',journeyAnnouncement:'',pendingTaskOpen:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
+communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
 let closeActiveRoutePreview=null;
 const DEMO_PROFILE_KEY='imminent-demo-profile';
+// Guest progress lives in sessionStorage, so it survives page changes but is cleared when the tab closes.
+const GUEST_PROGRESS_KEY='imminent-guest';
 if(location.hash.startsWith('#task-'))S.openTask=decodeURIComponent(location.hash.slice('#task-'.length));
 if(location.hash.startsWith('#stage-'))S.openStage=decodeURIComponent(location.hash.slice('#stage-'.length));
-if(location.hash==='#personal')S.activeView='personal';
-if(location.hash==='#local-help')S.activeView='local';
-if(/^#stage-\d+$/.test(location.hash))S.activeView=Number(location.hash.slice(7))-1;
 // Only an explicit demo-profile marker authorizes loading browser-persisted profile data.
 try{
   S.demoProfile=localStorage.getItem(DEMO_PROFILE_KEY)!==null;
@@ -70,11 +69,12 @@ try{
     localStorage.removeItem('imminent');
     localStorage.removeItem('immily');
     sessionStorage.removeItem('imminent-profile');
+    Object.assign(S,JSON.parse(sessionStorage.getItem(GUEST_PROGRESS_KEY)||'{}').p||{});
   }
 }catch(err){S.storageIssue='Saved information could not be loaded from this browser.';console.warn('Imminent local data could not be loaded.',err)}
 if(S.demoProfile)try{Object.assign(S,JSON.parse(sessionStorage.getItem('imminent-profile')||'{}'))}catch(err){S.storageIssue='Your demo profile could not be loaded for this browser session.';console.warn('Imminent session profile could not be loaded.',err)}
 try{const lang=localStorage.getItem('imminent-lang');if(lang&&T[lang])S.lang=lang}catch(err){}
-const save=()=>{if(!S.demoProfile)return;try{localStorage.setItem(DEMO_PROFILE_KEY,'1');localStorage.setItem('imminent',JSON.stringify({p:{lang:S.lang,goal:S.goal,lv:S.lv,done:S.done,ld:S.ld,saved:S.saved,county:S.county,journey:S.journey,customTasks:S.customTasks,rfCounty:S.rfCounty,rfLanguage:S.rfLanguage,rfCategory:S.rfCategory}}));S.storageIssue=''}catch(err){S.storageIssue='Changes could not be saved in this browser. They may be lost when you leave this page.';console.warn('Imminent local data could not be saved.',err)}const warning=document.querySelector('[data-storage-warning]');if(warning){warning.textContent=S.storageIssue;warning.style.display=S.storageIssue?'block':'none'}};
+const save=()=>{const data=JSON.stringify({p:{lang:S.lang,goal:S.goal,lv:S.lv,done:S.done,ld:S.ld,saved:S.saved,county:S.county,journey:S.journey,customTasks:S.customTasks,rfCounty:S.rfCounty,rfLanguage:S.rfLanguage,rfCategory:S.rfCategory}});try{if(S.demoProfile){localStorage.setItem(DEMO_PROFILE_KEY,'1');localStorage.setItem('imminent',data);sessionStorage.removeItem(GUEST_PROGRESS_KEY)}else sessionStorage.setItem(GUEST_PROGRESS_KEY,data);S.storageIssue=''}catch(err){S.storageIssue='Changes could not be saved in this browser. They may be lost when you leave this page.';console.warn('Imminent local data could not be saved.',err)}const warning=document.querySelector('[data-storage-warning]');if(warning){warning.textContent=S.storageIssue;warning.style.display=S.storageIssue?'block':'none'}};
 const saveSessionProfile=()=>{try{sessionStorage.setItem('imminent-profile',JSON.stringify({name:S.name,pref:S.pref}));return true}catch(err){S.storageIssue='Your demo profile could not be kept for this browser session.';console.error('Imminent session profile could not be saved.',err);return false}};
 const openForumDb=()=>new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB is unavailable in this browser.'));return}const request=indexedDB.open('imminent-community',1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('posts'))request.result.createObjectStore('posts',{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Could not open the community database.'))});
 const storeForumPost=async post=>{if(!S.demoProfile)return;const db=await openForumDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction('posts','readwrite');tx.objectStore('posts').add(post);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Could not save your post.'));tx.onabort=()=>reject(tx.error||new Error('Saving your post was cancelled.'))})}finally{db.close()}};
@@ -257,7 +257,7 @@ function journeyTaskCard(task){
 <div class="warn"><b>General educational information:</b> This is not legal, financial, housing, or benefits advice. Rules and services vary by location and individual circumstances. Confirm details with an official source or qualified provider.</div>
 ${task.obstacle?`<section class="obstacle"><h3>${e(task.obstacle.title)}</h3><p>${e(task.obstacle.text)}</p><h3 class="obstacle-words-title">Helpful words</h3><ul>${task.obstacle.vocabulary.map(word=>`<li>${e(word)}</li>`).join('')}</ul><p class="obstacle-phrase"><b>Try saying:</b> ${e(task.obstacle.phrase)}</p><div class="task-tools obstacle-tools"><button class="btn o s" data-a="openFinder" data-category="${e(taskFinderCategory(task.id))}">Find local support by county and language</button>${task.id==='interview-preparation'||task.id==='job-applications'?'<button class="btn o s" data-a="nav" data-v="lang">Practice English phrases</button>':''}</div></section>`:''}
 <div class="task-resource-section"><h3>Helpful resources</h3><div class="task-resources">${task.resources.map(id=>{const r=JOURNEY_RESOURCES[id];return r?`<article class="task-resource"><span class="tag gr">${e(r.kind)}</span><h3>${e(r.name)}</h3><p>${e(r.detail)}</p>${ext(r.url,'Visit resource','o s')}</article>`:''}).join('')}</div></div>
-<div class="task-control-grid"><div><label for="status-${e(task.id)}">Progress status</label><select class="inp" id="status-${e(task.id)}" data-a="taskStatus" data-taskid="${e(task.id)}"><option value="not-started" ${state.status==='not-started'?'selected':''}>Not started</option><option value="in-progress" ${state.status==='in-progress'?'selected':''}>In progress</option><option value="completed" ${state.status==='completed'?'selected':''}>Completed</option></select></div><div><label for="date-${e(task.id)}">Optional target date</label><input class="inp" type="date" id="date-${e(task.id)}" data-a="taskDate" data-taskid="${e(task.id)}" value="${e(state.date||'')}"></div></div>
+<div class="task-control-grid"><div><label for="status-${e(task.id)}">Progress status</label><select class="inp" id="status-${e(task.id)}" data-a="taskStatus" data-taskid="${e(task.id)}"><option value="not-started" ${state.status==='not-started'?'selected':''}>Not started</option><option value="in-progress" ${state.status==='in-progress'?'selected':''}>In progress</option><option value="completed" ${state.status==='completed'?'selected':''}>Completed</option><option value="skipped" ${state.status==='skipped'?'selected':''}>Skipped</option></select></div><div><label for="date-${e(task.id)}">Optional target date</label><input class="inp" type="date" id="date-${e(task.id)}" data-a="taskDate" data-taskid="${e(task.id)}" value="${e(state.date||'')}"></div></div>
 <div class="task-notes"><label for="notes-${e(task.id)}">Personal notes (stored only in this browser)</label><textarea class="inp" rows="3" maxlength="1200" id="notes-${e(task.id)}" data-a="taskNotes" data-taskid="${e(task.id)}" placeholder="Write questions, reminders, or next steps for yourself. Avoid sensitive case or document numbers.">${e(state.notes||'')}</textarea></div>
 <div class="task-tools">${state.status==='skipped'?`<button class="btn o s" data-a="restoreTask" data-taskid="${e(task.id)}">Add this task back</button>`:`<button class="btn o s" data-a="skipTask" data-taskid="${e(task.id)}">Skip — not relevant to me</button>`}</div>
 ${task.related?.length?`<div class="task-related-section"><h3>Related tasks</h3><div class="task-related">${task.related.map(id=>{const related=findTask(id);return related?`<button class="btn o s" data-a="openTask" data-taskid="${e(id)}">${e(related.title)} →</button>`:''}).join('')}</div></div>`:''}
@@ -286,7 +286,7 @@ function journey(){
   const nextStageIndex=nextStage?JOURNEY.findIndex(stage=>stage.id===nextStage.id):-1;
   const nextStageLabel=nextStageIndex>=0?`Stage ${String(nextStageIndex+1).padStart(2,'0')} · ${nextStage.title}`:nextStage?.title||'';
   const requestedStage =
-    S.openStage ||
+    resolveStageId(S.openStage) ||
     (S.openTask ? stageForTask(S.openTask).id : null) ||
     currentStage;
 
@@ -299,7 +299,7 @@ function journey(){
 <header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="lead">Six stages, in order. Open a task to see what to do and where to get help. Skip what does not apply to you.</p></div><div class="journey-progress-summary"><strong><span>${progress.completed}</span><span class="journey-progress-total">/ ${progress.total}</span></strong><span class="journey-progress-caption">Tasks completed</span><div class="journey-progress-bar" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${progress.completed} of ${progress.total} tasks completed"><i style="width:${progress.percent}%"></i></div><span class="journey-progress-note">Skipped tasks are not counted</span></div></header>
 ${next?`<section class="next-up"><p class="next-up-label"><span>Next up</span><span class="next-up-stage">${e(nextStageLabel)}</span></p><h2>${e(next.title)}</h2><p class="next-up-copy">${e(next.what)}</p><div class="next-up-footer"><span class="next-up-time">Estimated ${e(next.time)}</span><div class="journey-actions"><button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Open this task</button><button class="btn o" data-a="scrollTo" data-target="resource-finder">Find local support</button></div></div></section>`:''}
 </div>
-<section class="storage-notice notice">${S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. If you reload this page, your progress will be cleared. Create a demo profile to keep it on this device.'} <button class="text-action" data-a="nav" data-v="acc">${S.demoProfile?'Details':'Create demo profile'}</button></section>
+<section class="storage-notice notice">${S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. Your progress stays only until you close this tab. Create a demo profile to keep it on this device.'} <button class="text-action" data-a="nav" data-v="acc">${S.demoProfile?'Details':'Create demo profile'}</button></section>
 
 <div class="journey-roadmap-layout">
 
@@ -408,115 +408,43 @@ ${next?`<section class="next-up"><p class="next-up-label"><span>Next up</span><s
 <p>Add steps that matter to your own situation. Personal tasks are private to this browser.</p>${personalTasksView()||'<p class="empty-state">No personal tasks yet. Add one when you are ready.</p>'}<form data-f="personalTask"><label for="new-task-title">Your task</label><input class="inp" id="new-task-title" name="title" maxlength="100" required placeholder="e.g. Ask the library about computer access"><label for="new-task-notes">A short note (optional)</label><textarea class="inp" id="new-task-notes" name="notes" maxlength="240" placeholder="What would help you get started?"></textarea><button class="btn" type="submit">Add personal task</button></form></section></div></div>
 ${resourceFinder()}</div>`;
 }
-const journeyHashForView=view=>typeof view==='number'?`stage-${view+1}`:view==='local'?'local-help':'stage-1';
 const replaceJourneyHash=hash=>history.replaceState(history.state,'',`${location.pathname}${location.search}#${encodeURIComponent(hash)}`);
+// Accept stage IDs ("employment") and older numbered links ("stage-5").
+const resolveStageId=value=>{if(JOURNEY.some(stage=>stage.id===value))return value;const index=/^\d+$/.test(value||'')?Number(value)-1:-1;return JOURNEY[index]?.id||''};
 function journeyHeaderHeight(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h'))||76}
-function scrollJourneyRailToCurrentView(){
-  if(!matchMedia('(max-width:1023px)').matches)return;
-  document.querySelector('.journey-rail-row[aria-current="page"]')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
-}
-function focusAndScrollJourneyTask(taskId){
-  const row=document.getElementById(`task-${CSS.escape(taskId)}`);
-  const button=row?.querySelector('.task-toggle');
-  if(!row||!button)return;
-  const top=row.getBoundingClientRect().top+window.scrollY-journeyHeaderHeight()-16;
+function scrollJourneyTarget(target,focusTarget){
+  if(!target)return;
+  const top=target.getBoundingClientRect().top+window.scrollY-journeyHeaderHeight()-16;
   window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-  button.focus({preventScroll:true});
+  focusTarget?.focus({preventScroll:true});
 }
-function openTask(taskId,{source='interaction'}={}){
+function openTask(taskId){
   const task=findTask(taskId);
   if(!task)return;
-  if(task.custom&&S.page==='journey'){selectJourneyView(0);return}
-  const stage=stageForTask(taskId);
-  const stageIndex=JOURNEY.findIndex(item=>item.id===stage.id);
-  const view=task.custom?0:Math.max(0,stageIndex);
-  if(S.page!=='journey'){
-    S.activeView=view;
-    S.openStage=stage.id;
-    S.openTask=taskId;
-    go('journey',null,`task-${taskId}`);
-    return;
-  }
-  const alreadyOpen=S.openTask===taskId&&document.getElementById(`task-${CSS.escape(taskId)}`)?.querySelector('.task-detail.is-open');
-  S.activeView=view;
-  S.openStage=stage.id;
+  if(!task.custom)S.openStage=stageForTask(taskId).id;
   S.openTask=taskId;
+  if(S.page!=='journey'){go('journey',null,`task-${taskId}`);return}
   replaceJourneyHash(`task-${taskId}`);
-  if(alreadyOpen){
-    requestAnimationFrame(()=>requestAnimationFrame(()=>focusAndScrollJourneyTask(taskId)));
-    return;
-  }
-  S.pendingTaskOpen=taskId;
-  render();
-  const panel=document.getElementById(`task-panel-${CSS.escape(taskId)}`);
-  if(!panel){S.pendingTaskOpen='';return}
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(S.openTask!==taskId)return;
-    panel.classList.add('is-open');
-    panel.classList.remove('is-pending');
-    panel.setAttribute('aria-hidden','false');
-    let finished=false;
-    const finish=()=>{
-      if(finished)return;
-      finished=true;
-      clearTimeout(fallback);
-      panel.removeEventListener('transitionend',onTransitionEnd);
-      if(S.openTask===taskId)focusAndScrollJourneyTask(taskId);
-      if(S.pendingTaskOpen===taskId)S.pendingTaskOpen='';
-    };
-    const onTransitionEnd=event=>{if(event.target===panel&&event.propertyName==='grid-template-rows')finish()};
-    panel.addEventListener('transitionend',onTransitionEnd);
-    const fallback=window.setTimeout(finish,300);
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
-  }));
-}
-function closeJourneyTask(taskId){
-  if(S.openTask!==taskId)return;
-  S.openTask='';
-  S.pendingTaskOpen='';
-  replaceJourneyHash(journeyHashForView(S.activeView));
-  render();
-}
-function selectJourneyView(view){
-  const main=document.querySelector('.journey-main');
-  const shouldScroll=main&&main.getBoundingClientRect().top<journeyHeaderHeight();
-  S.activeView=Number.isInteger(view)&&view>=0&&view<JOURNEY.length?view:view==='local'?'local':0;
-  S.openTask='';
-  S.pendingTaskOpen='';
-  S.openStage=typeof S.activeView==='number'?JOURNEY[S.activeView]?.id||JOURNEY[0].id:'';
-  replaceJourneyHash(journeyHashForView(S.activeView));
   render();
   requestAnimationFrame(()=>{
-    scrollJourneyRailToCurrentView();
-    const target=document.querySelector('.journey-stage-header,.journey-local-view h2');
-    if(shouldScroll&&target){
-      const top=target.getBoundingClientRect().top+window.scrollY-journeyHeaderHeight()-24;
-      window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-    }
+    const row=document.getElementById(`task-${taskId}`);
+    scrollJourneyTarget(row,row?.querySelector('.task-disclosure'));
   });
 }
-function setJourneyTaskStatus(taskId,status){
-  const state={...(S.journey[taskId]||{status:'not-started',notes:'',date:''}),status};
-  if(status==='completed')state.completedAt=new Date().toISOString();
-  S.journey[taskId]=state;
-  save();
-  const progress=stageProgress({tasks:JOURNEY.flatMap(stage=>stage.tasks)});
-  S.journeyAnnouncement=status==='completed'?`Task marked done. ${progress.completed} of ${progress.total} tasks done.`:`Task marked not done. ${progress.completed} of ${progress.total} tasks done.`;
-  S.toast=status==='completed'?'Task marked completed':'';
+function selectJourneyStage(stageId){
+  S.openStage=stageId;
+  S.openTask='';
   render();
-  requestAnimationFrame(()=>document.querySelector(`#task-${CSS.escape(taskId)} .task-toggle`)?.focus({preventScroll:true}));
+  requestAnimationFrame(()=>scrollJourneyTarget(document.getElementById(`stage-${stageId}`)));
 }
-window.addEventListener('hashchange',()=>{
-  if(S.page!=='journey')return;
+function revealJourneyHash(){
   const hash=decodeURIComponent(location.hash.slice(1));
-  if(hash.startsWith('task-')){openTask(hash.slice(5),{source:'hash'});return}
-  if(hash==='personal'||hash==='local-help'){selectJourneyView(hash==='personal'?0:'local');return}
-  if(hash.startsWith('stage-')){
-    const value=hash.slice(6),index=Number(value)-1;
-    const stageIndex=Number.isInteger(index)&&index>=0&&index<JOURNEY.length?index:JOURNEY.findIndex(stage=>stage.id===value);
-    if(stageIndex>=0)selectJourneyView(stageIndex);
-  }
-});
+  if(hash.startsWith('task-')){openTask(hash.slice(5));return}
+  if(hash.startsWith('stage-')){const stageId=resolveStageId(hash.slice(6));if(stageId)selectJourneyStage(stageId);return}
+  const target=hash==='personal'?document.querySelector('.personal-stage'):hash==='local-help'?document.getElementById('resource-finder'):hash?document.getElementById(hash):null;
+  if(target)requestAnimationFrame(()=>scrollJourneyTarget(target));
+}
+window.addEventListener('hashchange',()=>{if(S.page==='journey')revealJourneyHash()});
 function timeline(){
  const plan=PLAN[S.goal]||PLAN.settle,n=plan.filter(isDone).length,active=plan.findIndex(x=>!isDone(x));
  return `<section class="timeline-intro"><header class="page-title"><h1>Personalize your timeline</h1><p class="lead">Choose what matters most to you. Imminent builds a flexible plan around your goals, English level, and general location.</p></header>
@@ -885,12 +813,12 @@ function acc(){const sv=RES.filter(r=>S.saved[r.id]);return `<header class="page
 <section class="label-section label-content"><div class="label"><span class="section-num">01</span><h2>Profile</h2><p>Your preferred settings.</p></div><div class="content"><form data-f="acct" class="profile-form"><div><label for="nm">Display name</label><input class="inp" id="nm" name="name" minlength="2" maxlength="30" required value="${e(S.name)}" autocomplete="off"></div><div><label for="pf">Preferred language</label><select class="inp" id="pf" name="pref">${LANGS.map(x=>`<option ${x===S.pref?'selected':''}>${x}</option>`).join('')}</select></div><div><label for="pc">County (general location)</label><input class="inp" id="pc" name="county" maxlength="80" value="${e(S.county)}"></div><div><label for="pv">English level</label><select class="inp" id="pv" name="lv">${LV.map(x=>`<option ${x===S.lv?'selected':''}>${x}</option>`).join('')}</select></div><div class="profile-actions"><button class="btn">${S.name?'Save profile':'Continue with demo profile'}</button>${S.name?'<button type="button" class="btn o" data-a="out">Sign out</button>':''}</div></form></div></section>
 <section class="label-section label-content"><div class="label"><span class="section-num">02</span><h2>Saved resources</h2><p>${sv.length} saved</p></div><div class="content">${sv.length?sv.map(r=>`<a class="resource-row" href="${e(r.u)}" target="_blank" rel="noopener noreferrer"><span>${e(r.t)}</span><b>Open →</b></a>`).join(''):'<p class="sm">Nothing saved yet. Use Save on resource cards.</p>'}</div></section>
 <section class="label-section label-content"><div class="label"><span class="section-num">03</span><h2>Learning progress</h2></div><div class="content"><p>${Object.keys(S.ld).length} ${Object.keys(S.ld).length===1?'lesson':'lessons'} completed</p></div></section>
-<section class="label-section label-content"><div class="label"><span class="section-num">04</span><h2>What Imminent stores</h2></div><div class="content"><p>Demo-profile data is kept in this browser. Guest changes remain in memory until reload. The interface language may be stored separately as a preference.</p></div></section>
+<section class="label-section label-content"><div class="label"><span class="section-num">04</span><h2>What Imminent stores</h2></div><div class="content"><p>Demo-profile data is kept in this browser. Guest changes are kept only until you close this tab. The interface language may be stored separately as a preference.</p></div></section>
 <section class="label-section label-content"><div class="label"><span class="section-num">05</span><h2>Privacy</h2></div><div class="content"><div class="notice">Imminent never asks for immigration status, passport or A-numbers, or legal documents. Only a display name, language, level, and broad location are used.</div>${S.name?' <button type="button" class="btn o" data-a="out">Log out and delete saved data</button>':''}</div></section>`}
 /* Keep navigation labels localized independently of page content. */
 function navText(k){const labels={home:{en:'Home',es:'Inicio',ko:'홈',zh:'首页'},timeline:{en:'My Timeline',es:'Mi cronología',ko:'나의 타임라인',zh:'我的时间线'},journey:{en:'My Journey',es:'Mi recorrido',ko:'나의 여정',zh:'我的旅程'},imm:{en:'Immigration Support',es:'Apoyo migratorio',ko:'이민 지원',zh:'移民支持'},lang:{en:'Language Learning',es:'Aprendizaje de idiomas',ko:'언어 학습',zh:'语言学习'},com:{en:'Communities',es:'Comunidades',ko:'커뮤니티',zh:'社区'},ice:{en:'ICE information',es:'Información sobre ICE',ko:'ICE 정보',zh:'ICE 信息'},circle:{en:'Community Circle',es:'Círculo comunitario',ko:'커뮤니티 모임',zh:'社区交流'},acc:{en:'Profile',es:'Perfil',ko:'프로필',zh:'个人资料'},more:{en:'More',es:'Más',ko:'더 보기',zh:'更多'}};return labels[k]?.[S.lang]||t(k)}
 function pageFooter(){
- const storage=S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. If you reload this page, your progress will be cleared. Create a demo profile to keep it on this device.';
+ const storage=S.demoProfile?'Saved in this browser on this device. Clearing browser data or switching devices will remove it.':'Not saved. Your progress stays only until you close this tab. Create a demo profile to keep it on this device.';
  return `<footer class="site-footer"><div><h2>Main</h2><button data-a="nav" data-v="home">Home</button><button data-a="nav" data-v="journey">My Journey</button><button data-a="nav" data-v="timeline">My Timeline</button></div><div><h2>Quick help</h2><button data-a="nav" data-v="imm">Immigration Support</button><button data-a="nav" data-v="ice">ICE information</button><button data-a="nav" data-v="com">Communities</button></div><div><h2>Account</h2><button data-a="nav" data-v="acc">${S.name?'Profile':'Log In'}</button><button data-a="nav" data-v="timeline">Personalize timeline</button></div><div><h2>Information</h2><button data-a="nav" data-v="lang">Language Learning</button><button data-a="nav" data-v="circle">Community Circle</button><div class="footer-languages"><button data-a="footerLang" data-v="en" lang="en">English</button><button data-a="footerLang" data-v="es" lang="es">Español</button><button data-a="footerLang" data-v="ko" lang="ko">한국어</button><button data-a="footerLang" data-v="zh" lang="zh-Hans">中文</button></div></div><p class="prototype-line">Imminent is an educational prototype, not immigration or legal advice. ${storage}</p></footer>`;
 }
 let initialHashScroll=true;
@@ -926,7 +854,8 @@ function render(){
  <div class="nav-language"><h2>Language</h2>${Object.keys(T).map(k=>`<button data-a="footerLang" data-v="${k}" class="nav-language-option ${S.lang===k?'on':''}" lang="${k==='zh'?'zh-Hans':k}" ${S.lang===k?'aria-current="true"':''}>${T[k].n}</button>`).join('')}<span class="nav-language-note">Imminent is an educational prototype, not immigration or legal advice.</span></div></div></nav>
  </header>
  <main class="main" id="main" tabindex="-1" ${S.menuOpen?'inert':''}><div class="${S.page==='home'?'home-content':'wrap'}"><div class="warn" role="status" data-storage-warning style="${S.storageIssue?'':'display:none'}">${e(S.storageIssue)}</div>${S.lang!=='en'&&t('untr')?`<div class="warn translation-note" lang="${S.lang==='zh'?'zh-Hans':S.lang}">${e(t('untr'))}</div>`:''}${S.toast?`<div class="ok toast" role="status">${e(S.toast)} <button class="btn o s" data-a="x">Dismiss</button></div>`:''}${V[S.page]()}</div>${pageFooter()}</main></div>`;
- document.body.append($('#main-nav'));
+ document.querySelectorAll('body > #main-nav').forEach(nav=>nav.remove());
+ document.body.append($('#app #main-nav'));
  $('.skip').inert=S.menuOpen;
  $('#main').inert=S.menuOpen;
  document.documentElement.classList.add('js');
@@ -942,7 +871,6 @@ function render(){
     );
 }
  if(initialHashScroll&&location.hash&&S.page!=='journey')requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
- if(S.page==='journey')requestAnimationFrame(scrollJourneyRailToCurrentView);
  initialHashScroll=false;
 }
 
@@ -1046,7 +974,7 @@ else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv
 else if(a==='pick'){if(+v===-1)S.pick=null;else if(S.pick===null){S.pick=+v;if(S.pick===lesson()[4]){S.ld[lk()]=1;S.done.english=true;save()}}render()}
 else if(a==='say'){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang='en-US';u.rate=el.dataset.slow?.6:.9;speechSynthesis.speak(u)}else toast('Audio is not supported in this browser.')}
 else if(a==='save'){S.saved[v]=!S.saved[v];save();render()}else if(a==='compose'){S.compose=!S.compose;S.err='';render()}
-else if(a==='out'){if(!globalThis.confirm('Log out and delete saved data? This will clear your saved journey, notes, resources, lessons, and profile data.'))return;S.demoProfile=false;S.name='';S.pref='English';S.county='';S.goal='settle';S.lv='A1';S.done={};S.ld={};S.saved={};S.journey={};S.customTasks=[];S.compose=false;try{sessionStorage.removeItem('imminent-profile');localStorage.removeItem(DEMO_PROFILE_KEY);localStorage.removeItem('imminent');localStorage.removeItem('immily');indexedDB.deleteDatabase?.('imminent-community')}catch(err){console.error('Imminent data could not be fully cleared.',err)}toast('Demo profile deleted. Guest mode is active.')}else if(a==='x'){S.toast='';render()}
+else if(a==='out'){if(!globalThis.confirm('Log out and delete saved data? This will clear your saved journey, notes, resources, lessons, and profile data.'))return;S.demoProfile=false;S.name='';S.pref='English';S.county='';S.goal='settle';S.lv='A1';S.done={};S.ld={};S.saved={};S.journey={};S.customTasks=[];S.compose=false;try{sessionStorage.removeItem('imminent-profile');sessionStorage.removeItem(GUEST_PROGRESS_KEY);localStorage.removeItem(DEMO_PROFILE_KEY);localStorage.removeItem('imminent');localStorage.removeItem('immily');indexedDB.deleteDatabase?.('imminent-community')}catch(err){console.error('Imminent data could not be fully cleared.',err)}toast('Demo profile deleted. Guest mode is active.')}else if(a==='x'){S.toast='';render()}
 else if(a==='rec'){if(rec&&rec.state==='recording'){rec.stop();return}if(!navigator.mediaDevices||!window.MediaRecorder)return toast('Recording is not supported in this browser.');navigator.mediaDevices.getUserMedia({audio:true}).then(m=>{rec=new MediaRecorder(m);chunks=[];rec.ondataavailable=x=>chunks.push(x.data);rec.onstop=()=>{m.getTracks().forEach(k=>k.stop());S.clip=URL.createObjectURL(new Blob(chunks));render()};rec.start();el.textContent='■ Stop recording'}).catch(()=>toast('Microphone unavailable or permission denied.'))}});
 document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a;if(!a)return;
 if(a==='chk'){S.done[el.dataset.v]=el.checked;save();render()}else if(a==='L'){S.lang=el.value;save();render()}else if(a==='cult'){S.cult=el.value;render()}
@@ -1091,7 +1019,7 @@ document.addEventListener('click',ev=>{
   }
   S.openStage=el.dataset.stageid||'';
   go('journey',null,'stage-'+S.openStage);
- }else if(a==='openTask'&&id){S.openTask=id;const task=findTask(id);if(task){const stage=stageForTask(id);S.openStage=stage?.id||''}if(S.menuOpen){closeMenu(false);window.setTimeout(()=>S.page==='journey'?refreshJourneyAt('task-'+id):go('journey',null,'task-'+id),140)}else if(S.page==='journey')refreshJourneyAt('task-'+id);else go('journey',null,'task-'+id)}
+ }else if(a==='openTask'&&id){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>openTask(id),140)}else openTask(id)}
  else if(a==='skipTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'skipped'};if(S.openTask===id)S.openTask='';save();render()}
  else if(a==='restoreTask'&&id){S.journey[id]={...(S.journey[id]||{}),status:'not-started'};save();render()}
  else if(a==='openFinder'){S.rfCategory=el.dataset.category||'All services';S.openTask='';save();if(S.page==='journey')refreshJourneyAt('resource-finder');else go('journey',null,'resource-finder')}
@@ -1101,8 +1029,7 @@ document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a,id=el.
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='taskNotes'&&el.dataset.taskid){const id=el.dataset.taskid;S.journey[id]={...(S.journey[id]||{status:'not-started',date:''}),notes:el.value};save()}else if(el.id==='resource-county'){S.rfCounty=el.value}});
 document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={id:'personal-'+Date.now().toString(36),title,what:notes||title,why:'A personal reminder can help you focus on a step that matters to you.',how:['Choose one small next action.','Reach out to a trusted local organization if you need support.'],needs:'This depends on your situation. Avoid recording sensitive identity, immigration, or case details.',time:'Your choice',resources:['local'],related:[],custom:true};S.customTasks.unshift(task);S.journey[task.id]={status:'not-started',notes:'',date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
 const done=()=>{if(S.page==='imm'&&S.done)0};
-if(S.page==='journey'&&S.openTask&&findTask(S.openTask))S.pendingTaskOpen=S.openTask;
 render();
-if(S.page==='journey'&&S.openTask)requestAnimationFrame(()=>openTask(S.openTask,{source:'hash'}));
+if(S.page==='journey'&&location.hash)requestAnimationFrame(revealJourneyHash);
 loadForumPosts();
 })();
