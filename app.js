@@ -55,7 +55,7 @@ for(const k in X2)Object.assign(T[k],X2[k]);
    User-selected goals, county, and learning progress personalize My Timeline.
 */
 const pageFromDocument=document.body.dataset.page||'home';
-const S={page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',
+const S={plan:null,bq:0,bqDraft:null,page:pageFromDocument==='pron'?'lang':pageFromDocument,menuOpen:false,moreOpen:false,demoProfile:false,goal:'settle',langView:pageFromDocument==='pron'?'pron':'lessons',lang:'en',county:'',cult:'Korean',communityCategory:'all',communityLanguage:'All languages',
 communityArea:null,communityTab:'events',communityCulture:'All cultures',communityType:'All types',communityQuery:'',immQuery:'',immCategory:'all',lv:'A1',cx:CX[0],pick:null,done:{},ld:{},saved:{},name:'',pref:'English',posts:[],rep:{},fl:'All',ft:'All',q:'',compose:false,err:'',toast:'',journey:{},customTasks:[],openTask:'',openStage:'',statusMenu:'',rfCounty:'',rfLanguage:'All languages',rfCategory:'All services',storageIssue:''};
 let closeActiveRoutePreview=null;
 const DEMO_PROFILE_KEY='imminent-demo-profile';
@@ -76,6 +76,7 @@ const normalizeSaved=raw=>{
   const journey=obj(p.journey);
   if(journey){out.journey={};for(const [id,st] of Object.entries(journey)){if(!obj(st))continue;out.journey[id]={status:statuses.includes(st.status)?st.status:'not-started',notes:str(st.notes,2000)||'',date:str(st.date,20)||'',...(str(st.completedAt,40)?{completedAt:st.completedAt}:{})}}}
   if(Array.isArray(p.customTasks))out.customTasks=p.customTasks.filter(t=>obj(t)&&typeof t.id==='string'&&t.id.startsWith('personal-')&&typeof t.title==='string'&&t.title.trim()).map(t=>({...PERSONAL_TASK_DEFAULTS,id:t.id,title:t.title.slice(0,100),what:str(t.what,240)||t.title.slice(0,100)}));
+  if(obj(p.plan))out.plan=p.plan;
   return out;
 };
 // Only an explicit demo-profile marker authorizes loading browser-persisted profile data.
@@ -91,7 +92,7 @@ try{
 }catch(err){S.storageIssue='Saved information could not be loaded from this browser.';console.warn('Imminent local data could not be loaded.',err)}
 if(S.demoProfile)try{Object.assign(S,JSON.parse(sessionStorage.getItem('imminent-profile')||'{}'))}catch(err){S.storageIssue='Your demo profile could not be loaded for this browser session.';console.warn('Imminent session profile could not be loaded.',err)}
 try{const lang=localStorage.getItem('imminent-lang');if(lang&&T[lang])S.lang=lang}catch(err){}
-const save=()=>{const data=JSON.stringify({v:STORAGE_VERSION,p:{name:S.demoProfile?S.name:'',pref:S.pref,lang:S.lang,goal:S.goal,lv:S.lv,done:S.done,ld:S.ld,saved:S.saved,county:S.county,journey:S.journey,customTasks:S.customTasks,rfCounty:S.rfCounty,rfLanguage:S.rfLanguage,rfCategory:S.rfCategory}});try{if(S.demoProfile){localStorage.setItem(DEMO_PROFILE_KEY,'1');localStorage.setItem('imminent',data);sessionStorage.removeItem(GUEST_PROGRESS_KEY)}else sessionStorage.setItem(GUEST_PROGRESS_KEY,data);S.storageIssue=''}catch(err){S.storageIssue='Changes could not be saved in this browser. They may be lost when you leave this page.';console.warn('Imminent local data could not be saved.',err)}const warning=document.querySelector('[data-storage-warning]');if(warning){warning.textContent=S.storageIssue;warning.style.display=S.storageIssue?'block':'none'}};
+const save=()=>{const data=JSON.stringify({v:STORAGE_VERSION,p:{name:S.demoProfile?S.name:'',pref:S.pref,lang:S.lang,goal:S.goal,lv:S.lv,done:S.done,ld:S.ld,saved:S.saved,county:S.county,plan:S.plan,journey:S.journey,customTasks:S.customTasks,rfCounty:S.rfCounty,rfLanguage:S.rfLanguage,rfCategory:S.rfCategory}});try{if(S.demoProfile){localStorage.setItem(DEMO_PROFILE_KEY,'1');localStorage.setItem('imminent',data);sessionStorage.removeItem(GUEST_PROGRESS_KEY)}else sessionStorage.setItem(GUEST_PROGRESS_KEY,data);S.storageIssue=''}catch(err){S.storageIssue='Changes could not be saved in this browser. They may be lost when you leave this page.';console.warn('Imminent local data could not be saved.',err)}const warning=document.querySelector('[data-storage-warning]');if(warning){warning.textContent=S.storageIssue;warning.style.display=S.storageIssue?'block':'none'}};
 const saveSessionProfile=()=>{try{sessionStorage.setItem('imminent-profile',JSON.stringify({name:S.name,pref:S.pref}));return true}catch(err){S.storageIssue='Your demo profile could not be kept for this browser session.';console.error('Imminent session profile could not be saved.',err);return false}};
 const openForumDb=()=>new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB is unavailable in this browser.'));return}const request=indexedDB.open('imminent-community',1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('posts'))request.result.createObjectStore('posts',{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Could not open the community database.'))});
 const storeForumPost=async post=>{if(!S.demoProfile)return;const db=await openForumDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction('posts','readwrite');tx.objectStore('posts').add(post);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Could not save your post.'));tx.onabort=()=>reject(tx.error||new Error('Saving your post was cancelled.'))})}finally{db.close()}};
@@ -245,7 +246,7 @@ const taskState=task=>S.journey[task.id]||{status:'not-started',notes:'',date:''
 const taskStatusLabel=status=>({'not-started':'Not started','in-progress':'In progress',completed:'Completed',skipped:'Skipped'}[status]||'Not started');
 const activeTasks=()=>JOURNEY.flatMap(stage=>stage.tasks).filter(task=>taskState(task).status!=='skipped');
 const journeyProgress=()=>{const tasks=activeTasks(),completed=tasks.filter(task=>taskState(task).status==='completed').length;return {completed,total:tasks.length,percent:tasks.length?Math.round(completed/tasks.length*100):0}};
-const nextJourneyTask=(tasks=allJourneyTasks())=>tasks.find(task=>!['completed','skipped'].includes(taskState(task).status));
+const nextJourneyTask=(tasks=S.plan?[...planOrder().map(item=>item.task),...S.customTasks]:allJourneyTasks())=>tasks.find(task=>!['completed','skipped'].includes(taskState(task).status));
 const stageProgress=stage=>{const tasks=stage.tasks.filter(task=>taskState(task).status!=='skipped'),completed=tasks.filter(task=>taskState(task).status==='completed').length;return {completed,total:tasks.length,percent:tasks.length?Math.round(completed/tasks.length*100):0}};
 const stageForTask=id=>JOURNEY.find(stage=>stage.tasks.some(task=>task.id===id))||{id:'personal',title:'My personal tasks'};
 const taskFinderCategory=id=>({'understand-renting':'Housing','find-housing-help':'Housing','find-legal-help':'Legal help','job-applications':'Jobs','interview-preparation':'Jobs'}[id]||'All services');
@@ -307,7 +308,7 @@ function journey(){
   const nextUp=next?`<section class="next-up" aria-labelledby="next-up-title"><p class="next-up-label">Next up <span class="next-up-stage">${e(nextStageLabel)}</span></p><h2 id="next-up-title">${e(next.title)}</h2>${next.what&&next.what!==next.title?`<p class="next-up-copy">${e(next.what)}</p>`:''}<div class="next-up-footer">${next.custom?'':`<span class="next-up-time">About ${e(next.time)}</span>`}<div class="journey-actions"><button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Open task</button><button class="text-action" data-a="scrollTo" data-target="resource-finder">Find local help</button></div></div></section>`
     :progress.total?`<section class="next-up next-up-done"><p class="next-up-label">All done</p><h2>You have finished every task on your journey.</h2><p class="next-up-copy">Your notes stay here. You can add a personal task below, or change a task's status at any time.</p></section>`:'';
   return `<div class="journey-overview">
-<header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="lead">Six stages of settling in. Open a task to see what to do and where to find help. If a task does not apply to you, set it to Skipped.</p><p class="journey-personalize"><button class="text-action" data-a="nav" data-v="timeline">Personalize your journey</button></p></div><div class="journey-progress-summary"><p class="journey-progress-caption"><strong>${progress.completed} of ${progress.total}</strong> tasks completed</p><div class="journey-progress-bar" data-progress-bar="journey" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${progress.completed} of ${progress.total} tasks completed"><i style="width:${progress.percent}%"></i></div></div></header>
+<header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="lead">Six stages of settling in. Open a task to see what to do and where to find help. If a task does not apply to you, set it to Skipped.</p><p class="journey-personalize">${S.plan?`Ordered by your plan. <button class="text-action" data-a="nav" data-v="timeline">See or change your plan</button>`:`<button class="text-action" data-a="nav" data-v="timeline">Build your journey</button> to put these tasks in the order that fits you.`}</p></div><div class="journey-progress-summary"><p class="journey-progress-caption"><strong>${progress.completed} of ${progress.total}</strong> tasks completed</p><div class="journey-progress-bar" data-progress-bar="journey" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${progress.completed} of ${progress.total} tasks completed"><i style="width:${progress.percent}%"></i></div></div></header>
 ${nextUp}
 </div>
 <p class="storage-notice">${saveStatus()} <button class="text-action" data-a="nav" data-v="acc">${S.demoProfile?'Profile details':'Create a demo profile'}</button></p>
@@ -371,15 +372,107 @@ function revealJourneyHash(){
   if(target)requestAnimationFrame(()=>scrollJourneyTarget(target));
 }
 window.addEventListener('hashchange',()=>{if(S.page==='journey')revealJourneyHash()});
+/* ===== BUILD YOUR JOURNEY =====
+   A rules-based planner. It never invents tasks or advice: it only reorders the
+   existing My Journey tasks from the person's answers and says why each one moved. */
+const BYJ_ARRIVAL={new:'Less than 3 months',settling:'3 to 12 months',year:'More than a year'};
+const BYJ_NEEDS={
+  housing:{label:'A place to live',tasks:['find-housing-help','understand-renting','utilities-services']},
+  legal:{label:'Immigration or legal questions',tasks:['find-reliable-legal','avoid-scams','find-legal-help','understand-documents']},
+  work:{label:'Finding work',tasks:['employment-resources','prepare-resume','job-applications','interview-preparation','workplace-expectations']},
+  school:{label:'School for children',tasks:['school-enrollment','education-options']},
+  english:{label:'Learning English',tasks:['english-learning','community-education']},
+  money:{label:'Money and banking',tasks:['banking']},
+  transport:{label:'Getting around',tasks:['transportation']},
+  people:{label:'Meeting people',tasks:['same-language-community','cultural-communities','community-organizations','local-events','participate']}
+};
+const BYJ_CHILDREN={yes:'Yes',no:'No',skip:'I prefer not to say'};
+const BYJ_STEPS=['arrival','needs','children','english','place','check'];
+const BYJ_QUESTIONS=BYJ_STEPS.length-1;
+function normalizePlan(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const needs=Array.isArray(raw.needs)?raw.needs.filter(n=>BYJ_NEEDS[n]).slice(0,3):[];
+  const arrival=BYJ_ARRIVAL[raw.arrival]?raw.arrival:'';
+  if(!arrival&&!needs.length)return null;
+  return {arrival,needs:[...new Set(needs)],children:BYJ_CHILDREN[raw.children]?raw.children:'skip',builtAt:typeof raw.builtAt==='string'?raw.builtAt.slice(0,40):''};
+}
+// Returns every built-in task in plan order, each with the reasons it moved.
+function planOrder(plan=S.plan){
+  const base=JOURNEY.flatMap((stage,si)=>stage.tasks.map((task,ti)=>({task,stage,tier:10,score:si*10+ti,reasons:[],mayNotApply:false})));
+  if(!plan)return base;
+  const byId=Object.fromEntries(base.map(item=>[item.task.id,item]));
+  const lift=(item,tier,score,reason)=>{if(tier<item.tier){item.tier=tier;item.score=score}item.reasons.push(reason)};
+  // Tier 0: newly arrived people start with Getting Started. Tiers 1-3: chosen needs, in the order chosen.
+  if(plan.arrival==='new')['understand-area','find-services'].forEach((id,k)=>byId[id]&&lift(byId[id],0,k,'You arrived recently'));
+  plan.needs.forEach((need,rank)=>BYJ_NEEDS[need].tasks.forEach((id,k)=>byId[id]&&lift(byId[id],1+rank,k,`You chose “${BYJ_NEEDS[need].label}”`)));
+  if(['A1','A2'].includes(S.lv)&&byId['english-learning'])lift(byId['english-learning'],4,0,`Your English level is ${S.lv}`);
+  // Later: things people who have been here a while may have done, and school when no children need it.
+  if(plan.arrival==='year')JOURNEY[0].tasks.forEach(t=>{const item=byId[t.id];if(item.tier===10){item.tier=20}item.reasons.push('You may have done this already')});
+  if(plan.children==='no'&&byId['school-enrollment']){const item=byId['school-enrollment'];item.tier=30;item.mayNotApply=true;item.reasons=['No children need school, so this may not apply']}
+  return base.sort((a,b)=>a.tier-b.tier||a.score-b.score);
+}
+const planGoal=plan=>({work:'work',english:'learn',people:'belong'}[plan?.needs?.[0]]||'settle');
+S.plan=normalizePlan(S.plan);
+function byjQuestion(step,draft){
+  const opt=(name,value,label,checked,type='radio',extra='')=>`<label class="byj-option ${checked?'is-checked':''}"><input type="${type}" name="${name}" value="${e(value)}" ${checked?'checked':''} ${extra}><span class="byj-option-mark" aria-hidden="true"></span><span class="byj-option-label">${e(label)}</span></label>`;
+  if(step==='arrival')return `<fieldset class="byj-fieldset"><legend><span class="byj-q">How long have you been in the United States?</span></legend><div class="byj-options">${Object.entries(BYJ_ARRIVAL).map(([k,v])=>opt('arrival',k,v,draft.arrival===k)).join('')}</div></fieldset>`;
+  if(step==='needs'){const full=draft.needs.length>=3;return `<fieldset class="byj-fieldset"><legend><span class="byj-q">What do you need help with first?</span><span class="byj-hint">Choose up to three, most important first.</span></legend><div class="byj-options byj-options-grid">${Object.entries(BYJ_NEEDS).map(([k,v])=>{const pos=draft.needs.indexOf(k);return `<label class="byj-option byj-need ${pos>=0?'is-checked':''}"><input type="checkbox" name="needs" value="${k}" ${pos>=0?'checked':''} ${full&&pos<0?'disabled':''}><span class="byj-rank" aria-hidden="true">${pos>=0?pos+1:''}</span><span class="byj-option-label">${e(v.label)}</span>${pos>=0?`<span class="visually-hidden">, choice ${pos+1}</span>`:''}</label>`}).join('')}</div><p class="byj-count" aria-live="polite">${draft.needs.length} of 3 chosen</p></fieldset>`}
+  if(step==='children')return `<fieldset class="byj-fieldset"><legend><span class="byj-q">Do any children in your home need to go to school?</span><span class="byj-hint">This only decides whether school tasks come early or late.</span></legend><div class="byj-options">${Object.entries(BYJ_CHILDREN).map(([k,v])=>opt('children',k,v,draft.children===k)).join('')}</div></fieldset>`;
+  if(step==='english')return `<fieldset class="byj-fieldset"><legend><span class="byj-q">How comfortable are you with English?</span><span class="byj-hint">Not a test. Pick what feels right.</span></legend><div class="byj-options byj-levels">${[['A1','Just starting'],['A2','Simple everyday phrases'],['B1','Most daily conversations'],['B2','Comfortable in most situations'],['C1','Very comfortable'],['C2','Fluent']].map(([lv,label])=>opt('lv',lv,`${lv} · ${label}`,draft.lv===lv)).join('')}</div></fieldset>`;
+  return `<fieldset class="byj-fieldset"><legend><span class="byj-q">Where are you living? <span class="byj-optional">(optional)</span></span><span class="byj-hint">A county and state is enough. Do not enter a street address.</span></legend><label class="visually-hidden" for="byj-county">County and state</label><input class="inp byj-input" id="byj-county" name="county" maxlength="80" value="${e(draft.county)}" placeholder="e.g. Sacramento County, CA" autocomplete="off"></fieldset>`;
+}
+function byjCheck(draft){
+  const rows=[['How long in the U.S.',BYJ_ARRIVAL[draft.arrival]||'Not answered',0],['Help needed first',draft.needs.map((n,i)=>`${i+1}. ${BYJ_NEEDS[n].label}`).join(', ')||'Not answered',1],['Children who need school',BYJ_CHILDREN[draft.children],2],['English level',draft.lv||'Not answered',3],['Where you live',draft.county||'Not given',4]];
+  return `<h2 class="byj-q" id="byj-check-title" tabindex="-1">Check your answers</h2><dl class="summary-list">${rows.map(([k,v,step])=>`<div class="summary-row"><dt>${e(k)}</dt><dd>${e(v)}</dd><dd class="summary-action"><button type="button" class="text-action" data-a="byjGo" data-v="${step}">Change<span class="visually-hidden"> ${e(k.toLowerCase())}</span></button></dd></div>`).join('')}</dl>`;
+}
+function byjWizard(){
+  const draft=S.bqDraft,step=BYJ_STEPS[S.bq],check=step==='check';
+  const canNext=step==='arrival'?!!draft.arrival:step==='needs'?draft.needs.length>0:true;
+  const back=S.bq?`<button type="button" class="back-link" data-a="byjBack"><span aria-hidden="true">←</span> Back</button>`:S.plan?`<button type="button" class="back-link" data-a="byjCancel"><span aria-hidden="true">←</span> Back to your plan</button>`:'';
+  return `<section class="byj-wizard" aria-labelledby="byj-title">${back}<div class="progress-track" aria-hidden="true"><i style="width:${Math.min(S.bq+1,BYJ_QUESTIONS)/BYJ_QUESTIONS*100}%"></i></div><p class="byj-step" id="byj-title">${check?'Last step':`Question ${S.bq+1} of ${BYJ_QUESTIONS}`}</p><form class="byj-form" data-f="byj" data-step="${step}" novalidate>${!canNext&&S.byjError?`<div class="notice notice-error" role="alert"><b>There is a problem.</b> ${step==='arrival'?'Choose one answer to continue.':'Choose at least one thing you need help with.'}</div>`:''}<div class="panel byj-card" data-step-card="${S.bq}">${check?byjCheck(draft):byjQuestion(step,draft)}</div><div class="byj-nav"><button class="btn" type="submit">${check?'Build my plan':S.bqReturn?'Save and go back':'Continue'}</button></div></form></section>`;
+}
+function byjResult(){
+  const order=planOrder(),next=order.filter(item=>!['completed','skipped'].includes(taskState(item.task).status));
+  const top=next.slice(0,6),later=next.filter(item=>item.mayNotApply);
+  const summary=[BYJ_ARRIVAL[S.plan.arrival],...S.plan.needs.map(n=>BYJ_NEEDS[n].label),`English ${S.lv}`,S.county].filter(Boolean);
+  return `<section class="byj-result" aria-labelledby="byj-result-title"><div class="byj-result-head"><div><p class="byj-step">Your plan</p><h2 id="byj-result-title" tabindex="-1">${top.length?'Start with these':'You have finished every task in your plan'}</h2><p class="byj-summary">${summary.map(e).join(' · ')}</p></div><div class="byj-result-actions"><button class="btn" data-a="nav" data-v="journey">Open My Journey <span aria-hidden="true">→</span></button><button class="text-action" data-a="byjEdit">Change answers</button></div></div>
+<ol class="byj-plan">${top.map((item,i)=>`<li class="byj-plan-item" style="--i:${i}"><span class="byj-plan-num" aria-hidden="true">${i+1}</span><div class="byj-plan-copy"><span class="byj-plan-stage">${e(item.stage.title)}</span><h3><button class="byj-plan-link" data-a="openTask" data-taskid="${e(item.task.id)}">${e(item.task.title)}</button></h3>${item.reasons.length?`<p class="byj-plan-why">${e([...new Set(item.reasons)].join(' · '))}</p>`:''}</div><span class="byj-plan-time">About ${e(item.task.time)}</span></li>`).join('')}</ol>
+${later.length?`<p class="byj-later">Moved to the end: ${later.map(item=>e(item.task.title)).join(', ')}. You can set it to Skipped in My Journey if it does not apply.</p>`:''}
+<p class="byj-note">My Journey now follows this order for “Next up”. Your answers stay in this browser${S.demoProfile?'':' until you close this tab'}, and you can change them any time.</p></section>`;
+}
+// Copy what is on screen into the draft (used before Back so no answer is lost).
+function byjCapture(){
+  const form=document.querySelector('[data-f="byj"]');if(!form||!S.bqDraft)return;
+  const d=S.bqDraft,step=form.dataset.step,fd=new FormData(form);
+  if(step==='arrival')d.arrival=BYJ_ARRIVAL[fd.get('arrival')]?fd.get('arrival'):d.arrival;
+  if(step==='children')d.children=BYJ_CHILDREN[fd.get('children')]?fd.get('children'):d.children;
+  if(step==='english')d.lv=LV.includes(fd.get('lv'))?fd.get('lv'):d.lv;
+  if(step==='place')d.county=String(fd.get('county')||'').trim().slice(0,80);
+}
+function byjFocus(){requestAnimationFrame(()=>(document.querySelector('.byj-card input:checked')||document.querySelector('.byj-card input:not([disabled])')||document.getElementById('byj-check-title'))?.focus({preventScroll:true}))}
+function byjSubmit(form){
+  byjCapture();
+  const d=S.bqDraft,step=form.dataset.step;
+  if(step==='arrival'&&!d.arrival){S.byjError=true;render();return byjFocus()}
+  if(step==='needs'&&!d.needs.length){S.byjError=true;render();return byjFocus()}
+  S.byjError=false;
+  if(S.bqReturn){S.bqReturn=false;S.bq=BYJ_STEPS.length-1;S.motionStep='next';render();return byjFocus()}
+  if(S.bq<BYJ_STEPS.length-1){S.bq++;S.motionStep='next';render();return byjFocus()}
+  if(d.county&&PII.test(d.county)){toast('Please enter only a county and state, not personal details.');return}
+  S.plan={arrival:d.arrival,needs:d.needs.slice(0,3),children:d.children,builtAt:new Date().toISOString()};
+  if(d.lv){S.lv=d.lv;S.done.level=true}
+  S.county=d.county;S.goal=planGoal(S.plan);S.bqDraft=null;S.bq=0;S.openStage='';S.motionPlan=true;
+  save();render();
+  const result=document.querySelector('.byj-result');scrollJourneyTarget(result,result?.querySelector('h2'));
+}
 function timeline(){
- // Personalize view of My Journey: the goal, level and county shape suggestions.
- // Progress is tracked only in My Journey, so this page shows no separate count.
- const plan=PLAN[S.goal]||PLAN.settle,progress=journeyProgress();
- return `<section class="timeline-intro"><header class="page-title"><h1>Personalize your journey</h1><p class="lead">Choose what matters most to you. Your goal, English level, and general location shape the suggestions below. Your progress is tracked in My Journey.</p></header>
- <section class="label-section label-content"><div class="label"><h2>My plan</h2><p>Choose a starting direction.</p></div><div class="content"><form class="personalize" data-f="personalize"><div class="personalize-grid"><div><label for="goal">I'm here to...</label><select class="inp" name="goal" id="goal">${Object.entries(GOALS).map(([k,v])=>`<option value="${k}" ${S.goal===k?'selected':''}>${e(v)}</option>`).join('')}</select></div><div><label for="tllevel">My English level</label><select class="inp" name="lv" id="tllevel">${LV.map(v=>`<option ${S.lv===v?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="tlcounty">County and state (optional)</label><input class="inp" id="tlcounty" name="county" maxlength="80" value="${e(S.county)}" placeholder="e.g. Sacramento County, CA"></div><button class="btn">Save my choices</button></div></form></div></section>
- <section class="label-section label-content"><div class="label"><h2>Suggested next steps</h2><p>${e(GOALS[S.goal]||GOALS.settle)}${S.county?' · '+e(S.county):''} · Level ${e(S.lv)}</p></div><div class="content">
- <section class="journey" aria-label="Suggested next steps">${plan.map((step,i)=>`<article class="mile"><div class="mile-num" aria-hidden="true">${i+1}</div><div class="mile-body"><h3>${e(step.title)}</h3><p>${e(step.detail)}</p></div><div class="mile-actions"><button class="text-action" data-a="nav" data-v="${step.page}" ${step.sub?`data-sub="${step.sub}"`:''}>Open ${e(navText(step.page==="pron"?"lang":step.page,"en"))}</button></div></article>`).join('')}</section>
- <p class="secure-tip">These are suggestions for learning and exploring, not a legal process. You have completed ${progress.completed} of ${progress.total} tasks in My Journey. <button class="text-action" data-a="nav" data-v="journey">Go to My Journey</button></p></div></section>
+ const plan=PLAN[planGoal(S.plan)]||PLAN.settle;
+ if(!S.bqDraft&&!S.plan)S.bqDraft={arrival:'',needs:[],children:'skip',lv:S.done.level?S.lv:'',county:S.county};
+ const editing=!!S.bqDraft;
+ return `<section class="timeline-intro"><header class="page-title byj-hero"><h1>Build your journey</h1><p class="lead">Answer a few questions and Imminent will put the My Journey tasks in the order that fits you, and tell you why. It only reorders the existing tasks; it does not give legal advice.</p></header>
+ ${editing?byjWizard():byjResult()}
+ <section class="label-section label-content byj-more"><div class="label"><h2>Beyond your tasks</h2><p>Other parts of Imminent that fit your answers.</p></div><div class="content">
+ <section class="journey" aria-label="Other suggestions">${plan.map((step,i)=>`<article class="mile"><div class="mile-num" aria-hidden="true">${i+1}</div><div class="mile-body"><h3>${e(step.title)}</h3><p>${e(step.detail)}</p></div><div class="mile-actions"><button class="text-action" data-a="nav" data-v="${step.page}" ${step.sub?`data-sub="${step.sub}"`:''}>Open ${e(navText(step.page==="pron"?"lang":step.page,"en"))}</button></div></article>`).join('')}</section></div></section>
  </section>`;
 }
 function supportIcon(name){
@@ -741,8 +834,9 @@ function com() {
 function circle(){
  const composer=S.compose&&S.demoProfile?`<form data-f="post" class="composer"><p class="composer-rules"><b>Before you post:</b> be kind, and never include other people's names, addresses, ID or case numbers, or legal documents.</p><label for="ph">Title</label><input class="inp" id="ph" name="h" maxlength="110" required><label for="pb">Your post</label><textarea class="inp" id="pb" name="b" maxlength="800" rows="5" required></textarea><label for="pl">Language</label><select class="inp" id="pl" name="l">${LANGS.map(x=>`<option ${x===S.pref?'selected':''}>${x}</option>`).join('')}</select><label for="pt">Topic</label><select class="inp" id="pt" name="t">${TOPICS.map(x=>`<option>${x}</option>`).join('')}</select>${S.err?`<div class="warn" role="alert">${e(S.err)}</div>`:''}<div class="composer-actions"><button class="btn" type="submit">Post</button><button class="text-action" type="button" data-a="compose">Cancel</button></div></form>`:'';
  const start=S.demoProfile?(S.compose?composer:`<button class="btn" data-a="compose">Write a post</button>`):`<p>To write a post, create a demo profile with a display name. <button class="text-action" data-a="nav" data-v="acc">Create a demo profile</button></p>`;
- return `<header class="page-title"><h1>Community Circle</h1><p class="lead">Ask a question or share an experience about everyday life, learning English, housing, and new beginnings.</p></header>
-<section class="label-section label-content"><div class="label"><h2>Write a post</h2></div><div class="content"><p class="circle-note">This is a prototype. Posts are saved only in this browser on this device, and no one else can see them.</p>${start}</div></section>
+ return `<header class="page-title"><h1>Community Circle <span class="title-tag">Preview</span></h1><p class="lead">Ask a question or share an experience about everyday life, learning English, housing, and new beginnings.</p></header>
+<div class="notice" role="note"><b>This is a preview of Community Circle.</b> Posts are saved only in this browser on this device. No one else can see them, and nothing is sent anywhere.</div>
+<section class="label-section label-content"><div class="label"><h2>Write a post</h2></div><div class="content">${start}</div></section>
 <section class="label-section label-content"><div class="label"><h2>Posts</h2></div><div class="content"><div class="community-tools"><div><label for="fq">Search posts</label><input class="inp" id="fq" type="search" data-a="q" value="${e(S.q)}"></div><div><label for="fl">Language</label><select class="inp" id="fl" data-a="fl">${['All',...LANGS].map(x=>`<option value="${e(x)}" ${x===S.fl?'selected':''}>${x==='All'?'All languages':e(x)}</option>`).join('')}</select></div><div><label for="ft">Topic</label><select class="inp" id="ft" data-a="ft">${['All',...TOPICS].map(x=>`<option value="${e(x)}" ${x===S.ft?'selected':''}>${x==='All'?'All topics':e(x)}</option>`).join('')}</select></div></div><div id="fl-list">${fitems()}</div></div></section>`}
 function acc(){const sv=RES.filter(r=>S.saved[r.id]),lessons=Object.keys(S.ld).length,progress=journeyProgress();return `<header class="page-title"><h1>Profile</h1><p class="lead">Imminent has no accounts or passwords. A demo profile keeps your progress, saved resources, and posts in this browser on this device.</p></header>
 <p class="storage-notice">${saveStatus()}</p>
@@ -751,7 +845,7 @@ function acc(){const sv=RES.filter(r=>S.saved[r.id]),lessons=Object.keys(S.ld).l
 <section class="label-section label-content"><div class="label"><h2>Your progress</h2></div><div class="content"><p>${progress.completed} of ${progress.total} My Journey tasks completed</p><p>${lessons} ${lessons===1?'lesson':'lessons'} completed in Language Learning</p></div></section>
 <section class="label-section label-content"><div class="label"><h2>Your data and privacy</h2></div><div class="content"><p>Imminent never asks for immigration status, passport or A-numbers, or legal documents. It only uses a display name, language, English level, and a general location.</p><p>Guest progress is kept until you close the tab. Demo profile data stays in this browser until you delete it.</p>${S.demoProfile?'<button type="button" class="btn o danger-button" data-a="out">Delete demo profile and data</button>':''}</div></section>`}
 /* Keep navigation labels localized independently of page content. */
-function navText(k,lang=S.lang){const labels={home:{en:'Home',es:'Inicio',ko:'홈',zh:'首页'},timeline:{en:'Personalize my journey',es:'Personaliza tu recorrido',ko:'나의 여정 맞춤 설정',zh:'个性化你的旅程'},journey:{en:'My Journey',es:'Mi recorrido',ko:'나의 여정',zh:'我的旅程'},imm:{en:'Immigration Support',es:'Apoyo migratorio',ko:'이민 지원',zh:'移民支持'},lang:{en:'Language Learning',es:'Aprendizaje de idiomas',ko:'언어 학습',zh:'语言学习'},com:{en:'Communities',es:'Comunidades',ko:'커뮤니티',zh:'社区'},ice:{en:'ICE information',es:'Información sobre ICE',ko:'ICE 정보',zh:'ICE 信息'},circle:{en:'Community Circle',es:'Círculo comunitario',ko:'커뮤니티 모임',zh:'社区交流'},acc:{en:'Profile',es:'Perfil',ko:'프로필',zh:'个人资料'},more:{en:'More',es:'Más',ko:'더 보기',zh:'更多'}};return labels[k]?.[lang]||labels[k]?.en||''}
+function navText(k,lang=S.lang){const labels={home:{en:'Home',es:'Inicio',ko:'홈',zh:'首页'},timeline:{en:'Build your journey',es:'Arma tu recorrido',ko:'나의 여정 만들기',zh:'规划你的旅程'},journey:{en:'My Journey',es:'Mi recorrido',ko:'나의 여정',zh:'我的旅程'},imm:{en:'Immigration Support',es:'Apoyo migratorio',ko:'이민 지원',zh:'移民支持'},lang:{en:'Language Learning',es:'Aprendizaje de idiomas',ko:'언어 학습',zh:'语言学习'},com:{en:'Communities',es:'Comunidades',ko:'커뮤니티',zh:'社区'},ice:{en:'ICE information',es:'Información sobre ICE',ko:'ICE 정보',zh:'ICE 信息'},circle:{en:'Community Circle',es:'Círculo comunitario',ko:'커뮤니티 모임',zh:'社区交流'},acc:{en:'Profile',es:'Perfil',ko:'프로필',zh:'个人资料'},more:{en:'More',es:'Más',ko:'더 보기',zh:'更多'}};return labels[k]?.[lang]||labels[k]?.en||''}
 const uiLang=()=>S.lang==='zh'?'zh-Hans':S.lang;
 const ct=k=>T[S.lang]?.[k]||T.en[k]||'';
 // Translated chrome carries its own lang attribute; the document itself stays English.
@@ -774,7 +868,7 @@ function render(){
  const page=S.page==='pron'?'lang':S.page;
  const nextTask=nextJourneyTask();
  const progress=journeyProgress();
- const titles={home:'Imminent — Newcomer support and resources',timeline:'Personalize your journey — Imminent',journey:'My Journey — Imminent',imm:'Immigration Support — Imminent',ice:'ICE information — Imminent',lang:S.langView==='pron'?'Pronunciation Studio — Imminent':'Language Learning — Imminent',com:'Communities — Imminent',circle:'Community Circle — Imminent',acc:'Profile — Imminent'};
+ const titles={home:'Imminent — Newcomer support and resources',timeline:'Build your journey — Imminent',journey:'My Journey — Imminent',imm:'Immigration Support — Imminent',ice:'ICE information — Imminent',lang:S.langView==='pron'?'Pronunciation Studio — Imminent':'Language Learning — Imminent',com:'Communities — Imminent',circle:'Community Circle — Imminent',acc:'Profile — Imminent'};
  document.documentElement.lang='en';
  document.title=titles[S.page]||titles.home;
  document.body.classList.toggle('menu-open',S.menuOpen);
@@ -816,9 +910,11 @@ function render(){
 let lastToast='';
 const progressMemory={};
 function playMotion(){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.motionStatus=S.motionOpen=S.motionStage='';lastToast=S.toast;return}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.motionStatus=S.motionOpen=S.motionStage=S.motionStep='';S.motionPlan=false;lastToast=S.toast;return}
  const flag=(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})};
  if(S.motionStatus){const task=document.getElementById(`task-${S.motionStatus}`);flag(document.getElementById(`status-dot-${S.motionStatus}`),task?.dataset.status==='completed'?'status-celebrate':'status-pop');flag(task?.querySelector('.task-meta'),'meta-swap');const stage=stageForTask(S.motionStatus),stats=JOURNEY.includes(stage)?stageProgress(stage):null;if(stats&&stats.total&&stats.completed===stats.total&&task?.dataset.status==='completed')flag(document.querySelector(`.roadmap-card[data-stageid="${stage.id}"]`),'stage-done-pop');S.motionStatus=''}
+ if(S.motionStep){flag(document.querySelector('.byj-card'),S.motionStep==='back'?'byj-in-back':'byj-in');S.motionStep=''}
+ if(S.motionPlan){flag(document.querySelector('.byj-plan'),'byj-plan-in');S.motionPlan=false}
  if(S.motionStage){flag(document.getElementById(`stage-${S.motionStage}`),'stage-enter');S.motionStage=''}
  if(S.motionOpen){flag(document.getElementById(`task-panel-${S.motionOpen}`),'panel-enter');S.motionOpen=''}
  document.querySelectorAll('[data-progress-bar]').forEach(bar=>{const fill=bar.querySelector('i'),to=fill.style.width,key=bar.dataset.progressBar,from=progressMemory[key];progressMemory[key]=to;if(from===undefined||from===to)return;fill.style.transition='none';fill.style.width=from;void fill.offsetWidth;fill.style.transition='';fill.style.width=to});
@@ -950,7 +1046,7 @@ else if(f==='cloc'){S.county=(d.county||'').trim().slice(0,80);S.cult=CULT.inclu
 else if(f==='acct'){const n=(d.name||'').trim();if(n.length<2||PII.test(n)){return toast('Please enter a nickname (2+ characters, no personal identifiers).')}S.demoProfile=true;S.name=n.slice(0,30);S.pref=LANGS.includes(d.pref)?d.pref:'English';S.county=(d.county||'').trim().slice(0,80);S.lv=LV.includes(d.lv)?d.lv:'A1';S.done.level=true;save();saveSessionProfile();toast('Demo profile saved in this browser on this device.')}
 else if(f==='post'){const h=(d.h||'').trim(),b=(d.b||'').trim();if(h.length<5||b.length<10){S.err='Please add a title (5+ characters) and a post (10+ characters).';return render()}
 if(PII.test(h+' '+b)){S.err='This looks like it may include private information (such as an email, phone, ID or case number). Please remove it and post again.';return render()}
-const post={id:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`,createdAt:new Date().toISOString(),a:S.name,l:d.l,t:d.t,h,b};try{await storeForumPost(post);S.posts.unshift(post);S.compose=false;S.err='';S.storageIssue='';toast('Your post was saved in this browser.')}catch(err){console.error('Community post could not be saved.',err);S.storageIssue='Your community post could not be saved. Check browser storage settings and try again.';S.err='The post was not saved. Please try again.';render()}}});
+const post={id:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`,createdAt:new Date().toISOString(),a:S.name,l:d.l,t:d.t,h,b};try{await storeForumPost(post);S.posts.unshift(post);S.compose=false;S.err='';S.storageIssue='';toast('Your post was saved on this device only.')}catch(err){console.error('Community post could not be saved.',err);S.storageIssue='Your community post could not be saved. Check browser storage settings and try again.';S.err='The post was not saved. Please try again.';render()}}});
 
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-a]');
@@ -985,13 +1081,22 @@ document.addEventListener('click',ev=>{
   S.openStage=el.dataset.stageid||'';
   go('journey',null,'stage-'+S.openStage);
  }else if(a==='openTask'&&id){if(S.menuOpen){closeMenu(false);window.setTimeout(()=>openTask(id),140)}else openTask(id)}
+ else if(a==='byjGo'){S.bq=Math.max(0,Math.min(BYJ_QUESTIONS-1,+el.dataset.v||0));S.bqReturn=true;S.motionStep='back';render();byjFocus()}
+ else if(a==='byjBack'){S.bqReturn=false;byjCapture();S.bq=Math.max(0,S.bq-1);S.motionStep='back';render();byjFocus()}
+ else if(a==='byjCancel'){S.bqDraft=null;S.bq=0;render();document.querySelector('.byj-result')?.scrollIntoView({block:'start'})}
+ else if(a==='byjEdit'){S.bqDraft={arrival:S.plan?.arrival||'',needs:[...(S.plan?.needs||[])],children:S.plan?.children||'skip',lv:S.lv,county:S.county};S.bq=0;S.motionStep='next';render();scrollJourneyTarget(document.querySelector('.byj-wizard'));byjFocus()}
  else if(a==='deleteTask'&&id){const task=findTask(id);if(!task?.custom||!globalThis.confirm(`Delete "${task.title}" and its notes?`))return;S.customTasks=S.customTasks.filter(t=>t.id!==id);delete S.journey[id];if(S.openTask===id)S.openTask='';save();S.toast='Task deleted';render();document.getElementById('personal-tasks')?.focus({preventScroll:true})}
  else if(a==='openFinder'){S.rfCategory=el.dataset.category||'All services';S.openTask='';save();if(S.page==='journey')refreshJourneyAt('resource-finder');else go('journey',null,'resource-finder')}
  else if(a==='scrollTo'){document.getElementById(el.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})}
 });
 document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a,id=el.dataset.taskid;if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='taskNotes'&&el.dataset.taskid){const id=el.dataset.taskid;S.journey[id]={...(S.journey[id]||{status:'not-started',date:''}),notes:el.value};save()}else if(el.id==='resource-county'){S.rfCounty=el.value}});
-document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={...PERSONAL_TASK_DEFAULTS,id:'personal-'+Date.now().toString(36),title,what:title};S.customTasks.push(task);S.journey[task.id]={status:'not-started',notes,date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
+document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='byj'){ev.preventDefault();byjSubmit(form);return}if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={...PERSONAL_TASK_DEFAULTS,id:'personal-'+Date.now().toString(36),title,what:title};S.customTasks.push(task);S.journey[task.id]={status:'not-started',notes,date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
+// Build Your Journey: keep option styles and the needs ranking in step with the inputs.
+document.addEventListener('change',ev=>{const el=ev.target,form=el.closest('[data-f="byj"]');if(!form||!S.bqDraft)return;
+  if(el.name==='needs'){const d=S.bqDraft;if(el.checked&&!d.needs.includes(el.value)&&d.needs.length<3)d.needs.push(el.value);if(!el.checked)d.needs=d.needs.filter(n=>n!==el.value)}else byjCapture();
+  S.byjError=false;const value=el.value,name=el.name;render();document.querySelector(`[data-f="byj"] input[name="${name}"][value="${CSS.escape(value)}"]`)?.focus({preventScroll:true});
+});
 // Close an open status menu when the person clicks or taps elsewhere.
 document.addEventListener('pointerdown',ev=>{if(S.statusMenu&&!ev.target.closest('.status-picker')){S.statusMenu='';render()}});
 render();
