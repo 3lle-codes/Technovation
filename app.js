@@ -918,17 +918,19 @@ else if (a === 'toggleStage') {
 
     render();
 
-    requestAnimationFrame(() => {
-        document.querySelector(
-            `.roadmap-card[data-stageid="${CSS.escape(S.openStage)}"]`
-        )?.focus({ preventScroll: true });
-    });
+    // Bring the newly chosen stage into view if the reader had scrolled past its top.
+    const panel = document.getElementById(`stage-${S.openStage}`);
+    const top = panel?.getBoundingClientRect().top ?? 0;
+    if (panel && (top < journeyHeaderHeight() || top > innerHeight * .6)) scrollJourneyTarget(panel);
+    document.querySelector(
+        `.roadmap-card[data-stageid="${CSS.escape(S.openStage)}"]`
+    )?.focus({ preventScroll: true });
 
 }
 else if(a==='tmark'){S.done[v]=!S.done[v];save();render()}else if(a==='lv'){S.lv=v;S.done.level=true;S.pick=null;S.clip='';save();render()}else if(a==='homeLevel'){S.lv=v;S.done.level=true;S.pick=null;save();go('lang')}else if(a==='cx'){S.cx=v;S.pick=null;S.clip='';render()}
 else if(a==='pick'){if(+v===-1)S.pick=null;else if(S.pick===null){S.pick=+v;if(S.pick===lesson()[4]){S.ld[lk()]=1;S.done.english=true;save()}}render()}
 else if(a==='say'){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang='en-US';u.rate=el.dataset.slow?.6:.9;speechSynthesis.speak(u)}else toast('Audio is not supported in this browser.')}
-else if(a==='save'){S.saved[v]=!S.saved[v];save();render()}else if(a==='compose'){S.compose=!S.compose;S.err='';render()}
+else if(a==='save'){S.saved[v]=!S.saved[v];save();render()}else if(a==='compose'){S.compose=!S.compose;S.err='';render();if(S.compose)document.getElementById('ph')?.focus();else document.querySelector('[data-a="compose"]')?.focus()}
 else if(a==='out'){if(!globalThis.confirm('Delete your demo profile and data? This clears your journey progress, notes, saved resources, lessons, and posts from this browser.'))return;S.demoProfile=false;S.name='';S.pref='English';S.county='';S.goal='settle';S.lv='A1';S.done={};S.ld={};S.saved={};S.journey={};S.customTasks=[];S.compose=false;try{sessionStorage.removeItem('imminent-profile');sessionStorage.removeItem(GUEST_PROGRESS_KEY);localStorage.removeItem(DEMO_PROFILE_KEY);localStorage.removeItem('imminent');localStorage.removeItem('immily');indexedDB.deleteDatabase?.('imminent-community')}catch(err){console.error('Imminent data could not be fully cleared.',err)}S.posts=[];toast('Demo profile deleted. You are now in guest mode.');document.getElementById('main')?.focus()}else if(a==='x'){S.toast='';render()}
 else if(a==='rec'){if(rec&&rec.state==='recording'){rec.stop();return}if(!navigator.mediaDevices||!window.MediaRecorder)return toast('Recording is not supported in this browser.');navigator.mediaDevices.getUserMedia({audio:true}).then(m=>{rec=new MediaRecorder(m);chunks=[];rec.ondataavailable=x=>chunks.push(x.data);rec.onstop=()=>{m.getTracks().forEach(k=>k.stop());S.clip=URL.createObjectURL(new Blob(chunks));render()};rec.start();el.textContent='■ Stop recording'}).catch(()=>toast('Microphone unavailable or permission denied.'))}});
 document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a;if(!a)return;
@@ -956,7 +958,13 @@ document.addEventListener('click',ev=>{
  const a=el.dataset.a,id=el.dataset.taskid;
  if(a==='statusMenu'&&id){S.statusMenu=S.statusMenu===id?'':id;render();if(S.statusMenu)document.querySelector(`#status-menu-${CSS.escape(id)} [aria-checked="true"]`)?.focus({preventScroll:true});else document.getElementById(`status-dot-${id}`)?.focus({preventScroll:true})}
  else if(a==='setStatus'&&id){setTaskStatus(id,el.dataset.v)}
- else if(a==='toggleTask'&&id){S.openTask=S.openTask===id?'':id;S.motionOpen=S.openTask;render()}
+ else if(a==='toggleTask'&&id){
+  // Keep the clicked task where it is on screen, even when a long task above it closes.
+  const before=el.getBoundingClientRect().top;
+  S.openTask=S.openTask===id?'':id;S.motionOpen=S.openTask;render();
+  const again=document.querySelector(`.task-disclosure[data-taskid="${CSS.escape(id)}"]`);
+  if(again){const after=again.getBoundingClientRect().top;if(Math.abs(after-before)>1)window.scrollTo({top:window.scrollY+after-before,behavior:'instant'});if(before<journeyHeaderHeight())scrollJourneyTarget(again.closest('.task'));again.focus({preventScroll:true})}
+ }
 
  else if(a==='stageNav'){
   const preview=document.querySelector('.route-preview');

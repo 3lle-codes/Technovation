@@ -48,7 +48,7 @@
 
         /* ===== BASE MAP ===== */
 
-        L.tileLayer(
+        const tiles = L.tileLayer(
             "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
             {
                 maxZoom: 19,
@@ -56,6 +56,46 @@
                     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }
         ).addTo(map);
+
+        /* ===== FALLBACK WHEN STREET TILES CANNOT LOAD =====
+           Some places (offline, strict networks, embedded previews) block the
+           tile server. Draw county outlines instead so the pins keep context. */
+
+        let fallbackShown = false;
+
+        tiles.on("tileerror", () => {
+
+            if (fallbackShown || !map || !window.ImminentRegionOutline) return;
+            fallbackShown = true;
+
+            map.removeLayer(tiles);
+            container.classList.add("map-fallback");
+
+            const outline = L.geoJSON(window.ImminentRegionOutline, {
+                interactive: false,
+                style: feature => ({
+                    color: "#1E6B55",
+                    weight: feature.properties.focus ? 2 : 1,
+                    opacity: feature.properties.focus ? .7 : .4,
+                    fillColor: feature.properties.focus ? "#F2B441" : "#FFFFFF",
+                    fillOpacity: feature.properties.focus ? .16 : .5
+                }),
+            }).addTo(map);
+
+            // Label the two counties the sample listings are in, near the listings.
+            [["Sacramento County", [38.52, -121.24]], ["Placer County", [38.86, -121.10]], ["Yolo County", [38.62, -121.78]]].forEach(([name, point]) => {
+                L.tooltip({ permanent: true, direction: "center", className: "county-label", interactive: false })
+                    .setLatLng(point).setContent(name).addTo(map);
+            });
+
+            outline.bringToBack();
+
+            const note = document.createElement("p");
+            note.className = "map-fallback-note";
+            note.textContent = "Street map unavailable here. Showing county outlines.";
+            container.appendChild(note);
+
+        });
 
         /* ===== GROUP SAMPLE LISTINGS BY CITY ===== */
 
@@ -130,6 +170,8 @@
                 popup.appendChild(listing);
 
             });
+
+            marker.bindTooltip(city, { permanent: true, direction: "right", offset: [14, -24], className: "city-label" });
 
             marker.bindPopup(popup, {
                 maxWidth: 300

@@ -1429,3 +1429,4 @@ body[data-page="journey"] .journey-progress-bar > i { transition:width 700ms var
 .giant-search .round-arrow { transition:transform 220ms var(--ease-strong),background-color 200ms ease; }
 .giant-search:focus-within .round-arrow,.giant-search .round-arrow:hover { transform:translateX(4px) rotate(-8deg); }
 @media (prefers-reduced-motion: reduce){ .route-here,.hard-resource-panel.selected .hard-row { animation:none !important; } .hard-task.selected { padding-left:0; } }
+body[data-page="journey"] { overflow-anchor:none; }

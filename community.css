@@ -133,3 +133,9 @@
 .community-pin svg,.community-pin-count { animation:pinDrop 460ms cubic-bezier(.23,1,.32,1) both; }
 @keyframes pinDrop { from { opacity:0; transform:translateY(-18px); } }
 @media (prefers-reduced-motion: reduce){ .community-pin svg,.community-pin-count { animation:none; } }
+.map-fallback { background:#F6F1E6; }
+.county-label { background:none; border:0; box-shadow:none; color:#5B544A; font:600 12px/1.2 Figtree,sans-serif; letter-spacing:.01em; }
+.county-label:before { display:none; }
+.map-fallback-note { position:absolute; z-index:500; left:12px; bottom:8px; margin:0; padding:4px 8px; border-radius:4px; background:rgba(255,255,255,.85); color:#5B544A; font-size:13px; }
+.city-label { background:#fff; border:0; border-radius:4px; box-shadow:0 2px 6px rgba(32,42,53,.18); color:#202A35; font:700 13px/1.2 Figtree,sans-serif; padding:3px 7px; }
+.city-label:before { display:none; }
