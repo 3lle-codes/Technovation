@@ -1216,3 +1216,6 @@ body[data-page="journey"] .site-footer { max-width:1200px; }
 @media (max-width:420px) {
   .menu-toggle > span:not(.menu-lines) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 }
+.related-page { margin:var(--imminent-space-3) 0 0; color:var(--text-2); font-size:var(--text-sm); }
+.related-page .text-action,.secure-tip .text-action,.journey-title .lead .text-action { min-height:0; padding:0; border:0; background:none; color:var(--blue); font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.site-footer h2 + .footer-languages,.site-footer button + h2 { margin-top:var(--imminent-space-5); }
