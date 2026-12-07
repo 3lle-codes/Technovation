@@ -1686,3 +1686,122 @@ body[data-page] .main .mic-message { border-left-color:var(--danger); }
   .level-pick button:hover,.topic-option:hover,.listen-button:hover { transform:none; }
   .lesson-swap > *,.lesson-next,.quiz-celebrate,.next-in,.listen-button.is-speaking:after,.rec-button.is-recording .rec-dot,.topic-picker.is-open .topic-list { animation:none !important; }
 }
+
+/* ===== SHARED PAGE PATTERNS (UI consistency, Dec 7) =====
+   Every inner page uses the same parts, built by helpers in app.js:
+   pageHeader → .page-title, pageIntro → .page-intro (notice, related page, storage note),
+   pageSection → .page-section, listRow → .list-row, and .filter-bar for search and filters. */
+:root { --control-h-s:44px; --status-done-text:#226E46; --status-progress-text:#865A06; --page-gap:48px; }
+/* Page header: title on the left, lead on the right, one rule underneath */
+body[data-page] .main .page-title { padding-top:72px; padding-bottom:32px; border-bottom:1px solid var(--line); row-gap:16px; align-items:end; }
+body[data-page] .main .page-title .lead { color:var(--text-2); }
+body[data-page] .main .page-title + * { margin-top:32px; border-top:0; }
+body[data-page] .main .page-title + .subnav { margin-top:16px; }
+.page-title h1 { text-wrap:balance; }
+/* Intro block: notice and related links sit together under the header */
+.page-intro { display:grid; gap:12px; max-width:880px; }
+.page-intro .related-page,.page-intro .storage-notice { margin:0; }
+body[data-page] .main .page-intro .notice { margin:0; }
+/* Sections: same spacing and heading on every page */
+body[data-page] .main .page-section { padding:var(--page-gap) 0 0; border:0; }
+body[data-page] .main .page-section > h2 { margin:0 0 16px; }
+.imm-resource-list section.page-section { padding-top:var(--page-gap); }
+.resource-rows { display:grid; }
+.source-note { margin:32px 0 72px; color:var(--text-2); }
+/* Filter bar: one light panel holding search, filters and the result count */
+body[data-page] .main .filter-bar { align-items:end; gap:16px 24px; padding:24px; border-radius:var(--radius-lg); background:var(--imminent-sand); }
+.filter-bar label { margin-bottom:6px; }
+.filter-bar .resource-count { grid-column:1 / -1; margin:0; color:var(--text-2); font-size:15px; }
+body[data-page] .main .imm-layout { padding:32px 0 0; }
+/* List row: source, title and description, then actions */
+.list-row { position:relative; min-height:0; padding:24px 0; transition:background-color 200ms ease; }
+.list-row:before { content:""; position:absolute; left:-16px; top:24px; bottom:24px; width:3px; border-radius:3px; background:var(--imminent-marigold); transform:scaleY(0); transform-origin:top; transition:transform 260ms var(--ease-strong); }
+.list-row:hover:before,.list-row:focus-within:before { transform:scaleY(1); }
+.list-row .source-label { color:var(--text-2); font-size:14px; font-weight:600; }
+.list-row .source-label small { font-weight:400; }
+.list-row .imm-resource-copy h3 { font-size:var(--text-md); }
+.list-row .resource-actions { align-items:center; gap:8px 16px; }
+.resource-rows .list-row:first-child { border-top:1px solid var(--line); }
+/* Inside a two-column label section (Profile) the row stacks its source above the title */
+.label-content .content .list-row { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; gap:6px 24px; }
+.label-content .content .list-row .source-label { grid-column:1; grid-row:1; }
+.label-content .content .list-row .imm-resource-copy { grid-column:1; grid-row:2; }
+.label-content .content .list-row .resource-actions { grid-column:2; grid-row:1 / 3; align-self:center; }
+/* Find help in your area: the same light panel as Find local help on My Journey */
+body[data-page] .main .local-support { margin:var(--page-gap) 0 72px; padding:clamp(20px,3vw,32px); border-radius:var(--radius-lg); background:var(--imminent-sand); }
+.local-support > h2 { margin:0 0 8px; }
+.local-support > p { margin:0 0 16px; color:var(--text-2); }
+.local-support .location-form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:end; max-width:640px; }
+.local-support ol { margin:20px 0; padding-left:22px; }
+.local-support li + li { margin-top:6px; }
+/* Profile sections */
+body[data-page="acc"] .main .label-section,body[data-page="timeline"] .main .label-section { padding:var(--page-gap) 0; }
+body[data-page="acc"] .main .page-intro + .label-section { margin-top:32px; }
+.label h2 { margin-bottom:8px; }
+/* Readable status colours for text (the fills stay the same) */
+body[data-page="journey"] .task[data-status="in-progress"] .task-meta { color:var(--status-progress-text); }
+body[data-page="journey"] .task[data-status="completed"] .task-meta { color:var(--status-done-text); }
+.lesson-done,.topic-option.complete .topic-count,.all-done,.quiz-option.correct > span { color:var(--status-done-text) !important; }
+/* Touch targets: footer and menu links at least 44px tall */
+.site-footer button { min-height:44px; display:flex; align-items:center; }
+@media (max-width:768px) {
+  :root { --page-gap:36px; }
+  body[data-page] .main .page-title { padding-top:40px; padding-bottom:24px; }
+  body[data-page] .main .page-title + * { margin-top:24px; }
+  body[data-page] .main .page-title + .subnav { margin-top:8px; }
+  body[data-page] .main .filter-bar { padding:16px; }
+  .list-row { gap:10px; padding:20px 0; }
+  .list-row:before { left:-12px; top:20px; bottom:20px; }
+  .list-row .source-label small { display:inline; margin:0; }
+  .list-row .source-label small:before { content:" · "; }
+  .label-content .content .list-row { grid-template-columns:1fr; }
+  .label-content .content .list-row .resource-actions { grid-column:1; grid-row:3; }
+  .label-content { gap:16px; }
+  .local-support .location-form { grid-template-columns:1fr; }
+  .local-support .location-form .btn { justify-self:start; }
+  .source-note { margin:24px 0 48px; }
+}
+@media (prefers-reduced-motion: reduce){ .list-row:before { transition:none; } }
+.label-content .content > p:first-child { margin-top:0; }
+.brand { min-height:44px; }
+.nav-group .nav-link { min-height:44px; display:flex; align-items:center; }
+.hero-chevron { width:44px; height:44px; }
+body[data-page] .main .plain-link { min-height:44px; display:inline-flex; align-items:center; }
+@media (max-width:768px) {
+  .mile { grid-template-columns:44px minmax(0,1fr); align-items:start; gap:4px 16px; }
+  .mile-num { width:44px; height:44px; font-size:19px; }
+  .mile-body,.mile-actions { grid-column:2; }
+  .mile-body p { margin:6px 0 0; }
+}
+
+/* ===== SOFT CONTROLS (Dec 7) =====
+   No ink-black outlines on the beige background. Secondary buttons and choice tiles
+   are white surfaces lifted by a warm hairline and a soft shadow; selected states use
+   Evergreen; text inputs keep a warm taupe edge at 3:1 so the field stays findable
+   (WCAG 1.4.11), but at 1px instead of a heavy dark line. */
+:root { --edge:#E3D9C9; --edge-strong:#CDBFA9; --edge-input:#948A7B; --lift:0 1px 2px rgba(42,40,37,.06),0 2px 6px -2px rgba(42,40,37,.08); --lift-hover:0 2px 4px rgba(42,40,37,.06),0 10px 20px -8px rgba(42,40,37,.18); }
+/* Secondary buttons */
+body[data-page] .main .btn.o,body[data-page] .btn.o,.discover-hero .btn.o,body[data-page="journey"] .main .btn.o { background:#fff; border:1px solid var(--edge); color:var(--ink); box-shadow:var(--lift); }
+body[data-page] .main .btn.o:hover,body[data-page] .btn.o:hover,body[data-page="journey"] .main .btn.o:hover { background:#fff; border-color:var(--edge-strong); color:var(--ink); box-shadow:var(--lift-hover); transform:translateY(-1px); }
+body[data-page] .main .btn.o:active { transform:scale(.98); box-shadow:var(--lift); }
+body[data-page] .main .danger-button,body[data-page] .main .btn.o.danger-button { color:var(--danger); border-color:#E8C9C2; }
+.local-support .btn.o,.filter-bar .btn.o { border-color:transparent; }
+/* Header Profile button */
+.profile-toggle,body[data-page="journey"] .profile-toggle { border:1px solid var(--edge); background:#fff; color:var(--ink); box-shadow:var(--lift); }
+.profile-toggle:hover,body[data-page="journey"] .profile-toggle:hover { background:#fff; border-color:var(--edge-strong); box-shadow:var(--lift-hover); }
+/* Text inputs and selects */
+body[data-page] .main .inp,body[data-page] .main select,body[data-page] .main input[type="search"],body[data-page] .main input[type="text"],body[data-page] .main textarea,body[data-page="journey"] .main input,body[data-page="journey"] .main select,body[data-page="journey"] .main textarea { border:1px solid var(--edge-input); background:#fff; box-shadow:inset 0 1px 2px rgba(42,40,37,.05); }
+body[data-page] .main .inp:hover,body[data-page] .main select:hover { border-color:#7C7365; }
+body[data-page] .main .inp:focus,body[data-page] .main select:focus,body[data-page] .main textarea:focus { border-color:var(--imminent-green); outline:3px solid rgba(242,180,65,.55); outline-offset:1px; }
+/* Choice tiles: English level, topics, quiz answers, topic toggle */
+body[data-page] .main .level-pick button,.topic-option,body[data-page] .main .quiz-option,.topic-toggle { border:1px solid var(--edge); background:#fff; box-shadow:var(--lift); }
+.level-pick button:hover,.topic-option:hover,.quiz-option:hover { border-color:var(--edge-strong); box-shadow:var(--lift-hover); }
+body[data-page] .main .level-pick button.selected { border-color:var(--imminent-green); background:var(--imminent-green); }
+.topic-option.selected { border-color:rgba(30,107,85,.35); background:var(--imminent-green-soft); box-shadow:inset 4px 0 0 var(--imminent-green); }
+@media (max-width:720px){ .topic-toggle { border:1px solid var(--edge) !important; } }
+/* Numbered circles on Build your journey */
+body[data-page] .main .mile-num { border:0; background:var(--imminent-green-soft); color:var(--imminent-green); }
+/* Community search line and form controls follow the same rules */
+.giant-search { border-bottom-color:var(--edge-strong); }
+.discover-empty { border-color:var(--edge-strong); }
+@media (prefers-reduced-motion: reduce){ body[data-page] .main .btn.o:hover { transform:none; } }
