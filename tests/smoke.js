@@ -223,6 +223,23 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
     await ll.reload();
     check(/1 of 33/.test(await ll.$eval('.learning-progress-copy p', el => el.textContent)), 'language: lesson progress kept after reload');
 
+    // 15. Phone layout: home stage numbers stay on one line, the Chinese Profile button fits, language buttons are tappable.
+    for (const width of [360, 390]) {
+      const ph = await (await browser.newContext({ viewport: { width, height: 844 } })).newPage();
+      await ph.goto(base + 'index.html');
+      const numHeights = await ph.$$eval('.stage-index-num', els => els.map(el => { const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3; return el.getBoundingClientRect().height <= lh + 2; }));
+      check(numHeights.length === 6 && numHeights.every(Boolean), `home: stage numbers stay on one line at ${width}px`);
+      await ph.evaluate(() => localStorage.setItem('imminent-lang', 'zh'));
+      await ph.reload();
+      const prof = await ph.$eval('.profile-toggle', el => ({ text: el.textContent.trim(), h: el.getBoundingClientRect().height }));
+      check(prof.text === '我' && prof.h <= 48, `header: Chinese Profile button reads 我 and stays one line at ${width}px (${prof.text}, ${Math.round(prof.h)}px)`);
+      await ph.click('.menu-toggle');
+      await ph.waitForTimeout(300);
+      const langSizes = await ph.$$eval('.nav-language-option', els => els.map(el => { const r = el.getBoundingClientRect(); return Math.min(r.width, r.height); }));
+      check(langSizes.length === 4 && langSizes.every(s => s >= 44), `menu: language buttons are at least 44px at ${width}px (${langSizes.map(Math.round).join(',')})`);
+      await ph.context().close();
+    }
+
     // 14. Pronunciation Studio: recording works, and a blocked microphone explains itself.
     const recCtx = await browser.newContext({ permissions: ['microphone'] });
     const rp = await recCtx.newPage();
