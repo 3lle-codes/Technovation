@@ -496,7 +496,7 @@ window.createImminentCommunity = ({
                     </p>
 
                     <button
-                        class="btn o"
+                        class="text-action"
                         data-a="nav"
                         data-v="circle"
                     >

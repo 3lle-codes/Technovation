@@ -107,7 +107,7 @@ const saveStatus=()=>S.demoProfile?'Demo profile: your progress is kept in this 
 const loc=()=>S.county.trim()||'your area';
 const PAGE_URL={home:'index.html',timeline:'timeline.html',journey:'journey.html',imm:'immigration.html',ice:'ice.html',lang:'language.html',pron:'pronunciation.html',com:'communities.html',circle:'community-circle.html',acc:'profile.html'};
 const map=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
-const ext=(u,l,c='')=>`<a class="btn ${c}" href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(l)} ↗<span class="sm" style="position:absolute;left:-9999px"> (opens external site)</span></a>`;
+const ext=(u,l,c='')=>`<a class="${/(^|\s)o(\s|$)/.test(c)?'text-action ext-link':'btn '+c}" href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(l)} ↗<span class="sm" style="position:absolute;left:-9999px"> (opens external site)</span></a>`;
 const lesson=()=>{const a=LS[S.cx],i=LV.indexOf(S.lv);return a.length===6?a[i]:a[Math.min(2,i>>1)]};
 const key=(c,v)=>{const i=LV.indexOf(v);return c+(LS[c].length===6?v:LV[(i>>1)*2])};
 const lk=()=>key(S.cx,S.lv);

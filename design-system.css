@@ -1811,3 +1811,7 @@ body[data-page] .main .mile-num { border:0; background:var(--imminent-green-soft
 .profile-toggle:hover,body[data-page="journey"] .profile-toggle:hover { background:transparent; box-shadow:none; transform:none; color:var(--imminent-green); text-decoration-color:currentColor; }
 .profile-toggle:focus-visible { outline:2px solid var(--imminent-green); outline-offset:4px; }
 @media (max-width:380px) { .profile-toggle,body[data-page="journey"] .profile-toggle { font-size:14px; } }
+
+/* Outside links: underlined text, not boxed buttons. Main actions stay green buttons. */
+body[data-page="journey"] .task-tools { column-gap:24px; }
+.ext-link { white-space:nowrap; }
