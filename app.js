@@ -61,20 +61,35 @@ const DEMO_PROFILE_KEY='imminent-demo-profile';
 const GUEST_PROGRESS_KEY='imminent-guest';
 if(location.hash.startsWith('#task-'))S.openTask=decodeURIComponent(location.hash.slice('#task-'.length));
 if(location.hash.startsWith('#stage-'))S.openStage=decodeURIComponent(location.hash.slice('#stage-'.length));
+// Stored data format version. Bump it and add a step in normalizeSaved when the shape changes.
+const STORAGE_VERSION=1;
+const PERSONAL_TASK_DEFAULTS={why:'A personal reminder can help you focus on a step that matters to you.',how:['Choose one small next action.','Reach out to a trusted local organization if you need support.'],needs:'This depends on your situation. Avoid recording sensitive identity, immigration, or case details.',time:'Your choice',resources:['local'],related:[],custom:true};
+// Older or damaged saved data must never blank the page: keep only well-formed values.
+const normalizeSaved=raw=>{
+  const p=raw&&typeof raw==='object'?raw.p:null;if(!p||typeof p!=='object')return{};
+  const str=(v,max=200)=>typeof v==='string'?v.slice(0,max):undefined,obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:undefined;
+  const statuses=['not-started','in-progress','completed','skipped'],out={};
+  for(const k of ['name','pref','lang','goal','lv','county','rfCounty','rfLanguage','rfCategory']){const v=str(p[k],80);if(v!==undefined)out[k]=v}
+  for(const k of ['done','ld','saved']){const v=obj(p[k]);if(v)out[k]=v}
+  const journey=obj(p.journey);
+  if(journey){out.journey={};for(const [id,st] of Object.entries(journey)){if(!obj(st))continue;out.journey[id]={status:statuses.includes(st.status)?st.status:'not-started',notes:str(st.notes,2000)||'',date:str(st.date,20)||'',...(str(st.completedAt,40)?{completedAt:st.completedAt}:{})}}}
+  if(Array.isArray(p.customTasks))out.customTasks=p.customTasks.filter(t=>obj(t)&&typeof t.id==='string'&&t.id.startsWith('personal-')&&typeof t.title==='string'&&t.title.trim()).map(t=>({...PERSONAL_TASK_DEFAULTS,id:t.id,title:t.title.slice(0,100),what:str(t.what,240)||t.title.slice(0,100)}));
+  return out;
+};
 // Only an explicit demo-profile marker authorizes loading browser-persisted profile data.
 try{
   S.demoProfile=localStorage.getItem(DEMO_PROFILE_KEY)!==null;
-  if(S.demoProfile)Object.assign(S,JSON.parse(localStorage.getItem('imminent')||'{}').p||{});
+  if(S.demoProfile)Object.assign(S,normalizeSaved(JSON.parse(localStorage.getItem('imminent')||'{}')));
   else{
     localStorage.removeItem('imminent');
     localStorage.removeItem('immily');
     sessionStorage.removeItem('imminent-profile');
-    Object.assign(S,JSON.parse(sessionStorage.getItem(GUEST_PROGRESS_KEY)||'{}').p||{});
+    Object.assign(S,normalizeSaved(JSON.parse(sessionStorage.getItem(GUEST_PROGRESS_KEY)||'{}')));
   }
 }catch(err){S.storageIssue='Saved information could not be loaded from this browser.';console.warn('Imminent local data could not be loaded.',err)}
 if(S.demoProfile)try{Object.assign(S,JSON.parse(sessionStorage.getItem('imminent-profile')||'{}'))}catch(err){S.storageIssue='Your demo profile could not be loaded for this browser session.';console.warn('Imminent session profile could not be loaded.',err)}
 try{const lang=localStorage.getItem('imminent-lang');if(lang&&T[lang])S.lang=lang}catch(err){}
-const save=()=>{const data=JSON.stringify({p:{name:S.demoProfile?S.name:'',pref:S.pref,lang:S.lang,goal:S.goal,lv:S.lv,done:S.done,ld:S.ld,saved:S.saved,county:S.county,journey:S.journey,customTasks:S.customTasks,rfCounty:S.rfCounty,rfLanguage:S.rfLanguage,rfCategory:S.rfCategory}});try{if(S.demoProfile){localStorage.setItem(DEMO_PROFILE_KEY,'1');localStorage.setItem('imminent',data);sessionStorage.removeItem(GUEST_PROGRESS_KEY)}else sessionStorage.setItem(GUEST_PROGRESS_KEY,data);S.storageIssue=''}catch(err){S.storageIssue='Changes could not be saved in this browser. They may be lost when you leave this page.';console.warn('Imminent local data could not be saved.',err)}const warning=document.querySelector('[data-storage-warning]');if(warning){warning.textContent=S.storageIssue;warning.style.display=S.storageIssue?'block':'none'}};
+const save=()=>{const data=JSON.stringify({v:STORAGE_VERSION,p:{name:S.demoProfile?S.name:'',pref:S.pref,lang:S.lang,goal:S.goal,lv:S.lv,done:S.done,ld:S.ld,saved:S.saved,county:S.county,journey:S.journey,customTasks:S.customTasks,rfCounty:S.rfCounty,rfLanguage:S.rfLanguage,rfCategory:S.rfCategory}});try{if(S.demoProfile){localStorage.setItem(DEMO_PROFILE_KEY,'1');localStorage.setItem('imminent',data);sessionStorage.removeItem(GUEST_PROGRESS_KEY)}else sessionStorage.setItem(GUEST_PROGRESS_KEY,data);S.storageIssue=''}catch(err){S.storageIssue='Changes could not be saved in this browser. They may be lost when you leave this page.';console.warn('Imminent local data could not be saved.',err)}const warning=document.querySelector('[data-storage-warning]');if(warning){warning.textContent=S.storageIssue;warning.style.display=S.storageIssue?'block':'none'}};
 const saveSessionProfile=()=>{try{sessionStorage.setItem('imminent-profile',JSON.stringify({name:S.name,pref:S.pref}));return true}catch(err){S.storageIssue='Your demo profile could not be kept for this browser session.';console.error('Imminent session profile could not be saved.',err);return false}};
 const openForumDb=()=>new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB is unavailable in this browser.'));return}const request=indexedDB.open('imminent-community',1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('posts'))request.result.createObjectStore('posts',{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Could not open the community database.'))});
 const storeForumPost=async post=>{if(!S.demoProfile)return;const db=await openForumDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction('posts','readwrite');tx.objectStore('posts').add(post);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Could not save your post.'));tx.onabort=()=>reject(tx.error||new Error('Saving your post was cancelled.'))})}finally{db.close()}};
@@ -1031,7 +1046,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{const el=ev.target,a=el.dataset.a,id=el.dataset.taskid;if(a==='taskStatus'&&id){const state=S.journey[id]||{status:'not-started',notes:'',date:''};state.status=el.value;if(el.value==='completed')state.completedAt=new Date().toISOString();S.journey[id]=state;save();S.toast=el.value==='completed'?'Task marked completed':'';render();if(el.value==='completed')requestAnimationFrame(()=>document.querySelector(`[data-taskid="${CSS.escape(id)}"]`)?.focus())}else if(a==='taskDate'&&id){S.journey[id]={...(S.journey[id]||{status:'not-started',notes:''}),date:el.value};save();render()}else if(a==='resource-language'){S.rfLanguage=el.value}else if(a==='resource-category'){S.rfCategory=el.value}});
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.a==='taskNotes'&&el.dataset.taskid){const id=el.dataset.taskid;S.journey[id]={...(S.journey[id]||{status:'not-started',date:''}),notes:el.value};save()}else if(el.id==='resource-county'){S.rfCounty=el.value}});
-document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={id:'personal-'+Date.now().toString(36),title,what:notes||title,why:'A personal reminder can help you focus on a step that matters to you.',how:['Choose one small next action.','Reach out to a trusted local organization if you need support.'],needs:'This depends on your situation. Avoid recording sensitive identity, immigration, or case details.',time:'Your choice',resources:['local'],related:[],custom:true};S.customTasks.unshift(task);S.journey[task.id]={status:'not-started',notes:'',date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
+document.addEventListener('submit',ev=>{const form=ev.target;if(form.dataset.f==='resourceSearch'){ev.preventDefault();const d=Object.fromEntries(new FormData(form));S.rfCounty=(d.county||'').trim().slice(0,80);S.rfLanguage=d.language||'All languages';S.rfCategory=d.category||'All services';save();render()}else if(form.dataset.f==='personalTask'){ev.preventDefault();const d=Object.fromEntries(new FormData(form)),title=(d.title||'').trim(),notes=(d.notes||'').trim();if(!title)return;const task={...PERSONAL_TASK_DEFAULTS,id:'personal-'+Date.now().toString(36),title,what:notes||title};S.customTasks.unshift(task);S.journey[task.id]={status:'not-started',notes:'',date:''};S.openTask=task.id;save();if(S.page==='journey')refreshJourneyAt('task-'+task.id);else go('journey',null,'task-'+task.id)}});
 const done=()=>{if(S.page==='imm'&&S.done)0};
 render();
 if(S.page==='journey'&&location.hash)requestAnimationFrame(revealJourneyHash);

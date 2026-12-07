@@ -100,7 +100,14 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
       check(await tab2.evaluate(() => localStorage.getItem('imminent') === null && localStorage.getItem('imminent-demo-profile') === null), 'demo profile: delete removes stored data');
     }
 
-    // 7. Changing a task status keeps keyboard focus on that control.
+    // 7. Damaged or older saved data does not blank the page.
+    const bad = await (await browser.newContext()).newPage();
+    await bad.goto(base + 'journey.html');
+    await bad.evaluate(() => sessionStorage.setItem('imminent-guest', JSON.stringify({ p: { customTasks: [{ id: 'personal-bad', title: 'x' }, 'junk', null], journey: { banking: 'oops', 'find-services': { status: 'weird' } } } })));
+    await bad.reload();
+    check(await bad.$$eval('article.task[id^="task-"]', els => els.length) === 28, 'damaged saved data is repaired on load');
+
+    // 8. Changing a task status keeps keyboard focus on that control.
     await guest.goto(base + 'journey.html#task-banking');
     await guest.waitForTimeout(200);
     await guest.focus('#status-banking');
