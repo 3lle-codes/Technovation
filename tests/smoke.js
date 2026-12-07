@@ -90,8 +90,8 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
     tab2.on('dialog', d => d.accept());
     await tab2.goto(base + 'journey.html#task-banking');
     check(await tab2.$eval('#status-banking', el => el.value) === 'in-progress', 'demo profile: progress kept in a new tab');
-    check(/Mina/.test(await tab2.$eval('.profile-toggle', el => el.textContent)), 'demo profile: name kept in a new tab');
     await tab2.goto(base + 'profile.html');
+    check(await tab2.$eval('#nm', el => el.value) === 'Mina', 'demo profile: name kept in a new tab');
     const del = await tab2.$('[data-a="out"]');
     check(del !== null, 'demo profile: delete-data button available in a new tab');
     if (del) {
@@ -102,6 +102,7 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
 
     // 7. Changing a task status keeps keyboard focus on that control.
     await guest.goto(base + 'journey.html#task-banking');
+    await guest.waitForTimeout(200);
     await guest.focus('#status-banking');
     await guest.selectOption('#status-banking', 'in-progress');
     await guest.waitForTimeout(150);

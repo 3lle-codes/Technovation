@@ -198,7 +198,7 @@ form > .field,form .field { min-width:0; }
   overscroll-behavior:contain;
 }
 .nav-primary { grid-column:1 / 9; display:grid; align-content:start; }
-.nav-primary h2,.nav-tools h2 { display:none; }
+.nav-primary h2,.nav-tools > h2 { display:none; }
 .nav-link {
   position:relative; isolation:isolate; min-width:0;
   min-height:clamp(68px,11vh,108px); height:clamp(68px,11vh,108px);
