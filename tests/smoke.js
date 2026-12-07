@@ -1,0 +1,115 @@
+/* Imminent smoke test.
+   Run: npm test   (needs Playwright: npm install, then npx playwright install chromium)
+   Serves the site from the repo root, loads every page, and checks the
+   content and behaviour the redesign must keep. Exits non-zero on failure. */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const PAGES = ['index', 'journey', 'immigration', 'ice', 'language', 'pronunciation', 'communities', 'community-circle', 'timeline', 'profile'];
+const TASK_IDS = ['understand-area', 'find-services', 'discover-support', 'first-steps', 'understand-documents', 'find-reliable-legal', 'find-legal-help', 'avoid-scams', 'understand-renting', 'find-housing-help', 'utilities-services', 'transportation', 'banking', 'school-enrollment', 'education-options', 'english-learning', 'community-education', 'prepare-resume', 'job-applications', 'interview-preparation', 'workplace-expectations', 'employment-resources', 'cultural-communities', 'local-events', 'community-organizations', 'same-language-community', 'participate'];
+const STAGE_IDS = ['getting-started', 'documents-legal', 'housing-daily-life', 'education', 'employment', 'community'];
+// External CDNs (Leaflet, Google Fonts) may be unreachable in CI or sandboxes; ignore those errors.
+const IGNORED = /unpkg\.com|fonts\.(googleapis|gstatic)\.com|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|Failed to load resource/;
+
+const server = http.createServer((req, res) => {
+  const url = decodeURIComponent(req.url.split('?')[0]);
+  const file = path.join(ROOT, url === '/' ? 'index.html' : url);
+  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+});
+
+let failures = 0;
+const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); if (!ok) failures++; };
+
+(async () => {
+  await new Promise(r => server.listen(0, r));
+  const base = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  try {
+    // 1. Every page renders without script errors and keeps the three-part header.
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    let errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error' && !IGNORED.test(m.text())) errors.push(m.text()); });
+    for (const name of PAGES) {
+      errors = [];
+      await page.goto(base + name + '.html');
+      await page.waitForSelector('#app main');
+      const header = await page.$$eval('.site-header .header-inner > *', els => els.map(el => el.className));
+      const mainText = await page.$eval('#main', el => el.innerText.trim().length);
+      check(errors.length === 0, `${name}: no script errors ${errors.join(' | ')}`);
+      check(mainText > 200, `${name}: main content rendered`);
+      check(header.length === 3 && /menu-toggle/.test(header[0]) && /brand/.test(header[1]) && /profile-toggle/.test(header[2]), `${name}: header is Menu / Imminent / Profile`);
+      check(await page.$('footer') !== null && await page.$('main footer') === null, `${name}: footer sits outside <main>`);
+    }
+
+    // 2. Journey keeps all 27 tasks and 6 stages.
+    await page.goto(base + 'journey.html');
+    const taskIds = await page.$$eval('article.task[id^="task-"]', els => els.map(el => el.id.slice(5)));
+    check(TASK_IDS.every(id => taskIds.includes(id)) && taskIds.length === 27, `journey: all 27 task ids render (${taskIds.length})`);
+    const stageIds = await page.$$eval('[id^="stage-"][class*="stage-panel"]', els => els.map(el => el.id.slice(6)));
+    check(STAGE_IDS.every(id => stageIds.includes(id)), `journey: all 6 stages render (${stageIds.length})`);
+
+    // 3. Deep links open the right task.
+    await page.goto(base + 'journey.html#task-banking');
+    await page.waitForTimeout(150);
+    check(await page.$eval('#task-panel-banking', el => !el.hidden), 'journey: #task-banking deep link opens that task');
+
+    // 4. Guest progress survives page changes in the same tab.
+    const guest = await (await browser.newContext()).newPage();
+    await guest.goto(base + 'journey.html#task-understand-area');
+    await guest.selectOption('#status-understand-area', 'completed');
+    await guest.goto(base + 'immigration.html');
+    await guest.goto(base + 'journey.html#task-understand-area');
+    check(await guest.$eval('#status-understand-area', el => el.value) === 'completed', 'guest: progress kept across pages in one tab');
+
+    // 5. User text is escaped.
+    await guest.goto(base + 'journey.html');
+    await guest.fill('[data-f="personalTask"] [name="title"]', '<img src=x onerror="window.__xss=1">');
+    await guest.click('[data-f="personalTask"] button[type="submit"]');
+    await guest.waitForTimeout(150);
+    check(!(await guest.evaluate(() => window.__xss)) && (await guest.$('.personal-stage img')) === null, 'personal task title is escaped');
+
+    // 6. A demo profile keeps its name and progress in a new tab, and can be deleted.
+    const demoCtx = await browser.newContext();
+    const demo = await demoCtx.newPage();
+    demo.on('dialog', d => d.accept());
+    await demo.goto(base + 'profile.html');
+    await demo.fill('[data-f="acct"] [name="name"]', 'Mina');
+    await demo.press('[data-f="acct"] [name="name"]', 'Enter');
+    await demo.waitForTimeout(150);
+    await demo.goto(base + 'journey.html#task-banking');
+    await demo.selectOption('#status-banking', 'in-progress');
+    const tab2 = await demoCtx.newPage();
+    tab2.on('dialog', d => d.accept());
+    await tab2.goto(base + 'journey.html#task-banking');
+    check(await tab2.$eval('#status-banking', el => el.value) === 'in-progress', 'demo profile: progress kept in a new tab');
+    check(/Mina/.test(await tab2.$eval('.profile-toggle', el => el.textContent)), 'demo profile: name kept in a new tab');
+    await tab2.goto(base + 'profile.html');
+    const del = await tab2.$('[data-a="out"]');
+    check(del !== null, 'demo profile: delete-data button available in a new tab');
+    if (del) {
+      await del.click();
+      await tab2.waitForTimeout(150);
+      check(await tab2.evaluate(() => localStorage.getItem('imminent') === null && localStorage.getItem('imminent-demo-profile') === null), 'demo profile: delete removes stored data');
+    }
+
+    // 7. Changing a task status keeps keyboard focus on that control.
+    await guest.goto(base + 'journey.html#task-banking');
+    await guest.focus('#status-banking');
+    await guest.selectOption('#status-banking', 'in-progress');
+    await guest.waitForTimeout(150);
+    check(await guest.evaluate(() => document.activeElement && document.activeElement.id) === 'status-banking', 'journey: focus stays on the status control after a change');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
+  process.exit(failures ? 1 : 0);
+})().catch(err => { console.error(err); process.exit(1); });
