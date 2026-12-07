@@ -85,7 +85,7 @@
             const coordinates = CITY_COORDINATES[city];
 
             const marker = L.marker(coordinates, {
-                title: city + " sample listings"
+                title: city
             }).addTo(map);
 
             const popup = document.createElement("div");
@@ -97,13 +97,6 @@
             heading.textContent = city;
 
             popup.appendChild(heading);
-
-            const note = document.createElement("p");
-
-            note.textContent =
-                "Approximate area — sample listings only";
-
-            popup.appendChild(note);
 
             items.forEach(item => {
 
