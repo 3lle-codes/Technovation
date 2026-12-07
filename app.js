@@ -307,7 +307,7 @@ function journey(){
   const nextUp=next?`<section class="next-up" aria-labelledby="next-up-title"><p class="next-up-label">Next up <span class="next-up-stage">${e(nextStageLabel)}</span></p><h2 id="next-up-title">${e(next.title)}</h2>${next.what&&next.what!==next.title?`<p class="next-up-copy">${e(next.what)}</p>`:''}<div class="next-up-footer">${next.custom?'':`<span class="next-up-time">About ${e(next.time)}</span>`}<div class="journey-actions"><button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Open task</button><button class="text-action" data-a="scrollTo" data-target="resource-finder">Find local help</button></div></div></section>`
     :progress.total?`<section class="next-up next-up-done"><p class="next-up-label">All done</p><h2>You have finished every task on your journey.</h2><p class="next-up-copy">Your notes stay here. You can add a personal task below, or change a task's status at any time.</p></section>`:'';
   return `<div class="journey-overview">
-<header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="lead">Six stages of settling in. Open a task to see what to do and where to find help. If a task does not apply to you, set it to Skipped.</p><p class="journey-personalize"><button class="text-action" data-a="nav" data-v="timeline">Personalize your journey</button></p></div><div class="journey-progress-summary"><p class="journey-progress-caption"><strong>${progress.completed} of ${progress.total}</strong> tasks completed</p><div class="journey-progress-bar" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${progress.completed} of ${progress.total} tasks completed"><i style="width:${progress.percent}%"></i></div></div></header>
+<header class="journey-title"><div class="journey-title-copy"><h1>My Journey</h1><p class="lead">Six stages of settling in. Open a task to see what to do and where to find help. If a task does not apply to you, set it to Skipped.</p><p class="journey-personalize"><button class="text-action" data-a="nav" data-v="timeline">Personalize your journey</button></p></div><div class="journey-progress-summary"><p class="journey-progress-caption"><strong>${progress.completed} of ${progress.total}</strong> tasks completed</p><div class="journey-progress-bar" data-progress-bar="journey" role="progressbar" aria-label="Journey progress" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${progress.completed} of ${progress.total} tasks completed"><i style="width:${progress.percent}%"></i></div></div></header>
 ${nextUp}
 </div>
 <p class="storage-notice">${saveStatus()} <button class="text-action" data-a="nav" data-v="acc">${S.demoProfile?'Profile details':'Create a demo profile'}</button></p>
@@ -337,7 +337,7 @@ function setTaskStatus(id,status){
   const state=S.journey[id]||{status:'not-started',notes:'',date:''};
   state.status=status;
   if(status==='completed')state.completedAt=new Date().toISOString();
-  S.journey[id]=state;S.statusMenu='';
+  S.journey[id]=state;S.statusMenu='';S.motionStatus=id;
   if(!findTask(id)?.custom)S.openStage=stageForTask(id).id;
   save();
   S.toast='';
@@ -348,7 +348,7 @@ function openTask(taskId){
   const task=findTask(taskId);
   if(!task)return;
   if(!task.custom)S.openStage=stageForTask(taskId).id;
-  S.openTask=taskId;
+  S.openTask=taskId;S.motionOpen=taskId;
   if(S.page!=='journey'){go('journey',null,`task-${taskId}`);return}
   replaceJourneyHash(`task-${taskId}`);
   render();
@@ -388,20 +388,20 @@ function supportIcon(name){
 }
 function home(){
  const progress=journeyProgress(),next=nextJourneyTask(),started=Object.values(S.journey).some(st=>st&&st.status&&st.status!=='not-started');
- const current=next&&!next.custom?stageForTask(next.id):JOURNEY[JOURNEY.length-1];
- const currentIndex=JOURNEY.findIndex(item=>item.id===current.id);
- const currentStats=stageProgress(current),currentFraction=currentStats.total?currentStats.completed/currentStats.total:0;
+ const current=next?JOURNEY.find(item=>item.tasks.some(task=>task.id===next.id)):JOURNEY[JOURNEY.length-1];
+ const currentStage=current||JOURNEY[0],currentIndex=JOURNEY.findIndex(item=>item.id===currentStage.id);
+ const currentStats=stageProgress(currentStage),currentFraction=currentStats.total?currentStats.completed/currentStats.total:0;
  const routeProgress=JOURNEY.length>1?Math.max(0,Math.min(1,(currentIndex+currentFraction)/(JOURNEY.length-1))):0;
  const firstResources=RES.filter(resource=>resource.s==='legal').slice(0,4);
  const hardTasks=JOURNEY.flatMap(item=>item.tasks).filter(task=>task.obstacle&&task.resources?.some(id=>JOURNEY_RESOURCES[id])).slice(0,5);
- const cta=started&&next?`<button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Continue: ${e(next.title)}</button>`:`<button class="btn" data-a="nav" data-v="journey">Start your journey</button>`;
- return `<section class="home-hero" aria-labelledby="home-title"><div class="container hero-layout"><div class="hero-heading"><h1 id="home-title" class="home-display">${started?'Welcome back.':'Know your next step in the United States.'}</h1></div><div class="hero-intro"><div class="hero-copy"><p class="lead">Settling in, broken into small tasks. Each task links to trusted resources, English practice for that situation, and communities near you.</p></div><div class="hero-actions">${cta}<button class="text-action" data-a="nav" data-v="imm">Find legal help</button></div></div><div class="hero-route" aria-label="Journey stages" style="--stage-count:${JOURNEY.length};--route-progress:${routeProgress}"><div class="route-track" aria-hidden="true"><span class="route-track-fill"></span></div>${JOURNEY.map(stage=>{const stats=stageProgress(stage),isCurrent=started&&stage.id===current.id,isComplete=stats.total>0&&stats.completed===stats.total;return `<button class="route-stop ${isCurrent?'current':''} ${isComplete?'complete':''}" data-a="stageNav" data-stageid="${e(stage.id)}" aria-label="${e(stage.title)}: ${stats.completed} of ${stats.total} tasks completed"><span class="route-node-slot"><span class="route-node" aria-hidden="true"><span class="route-node-core"></span></span></span><span class="route-label"><strong>${e(stage.title)}</strong><small>${stats.total?`${stats.completed} of ${stats.total} done`:'All skipped'}</small></span></button>`}).join('')}<div class="route-preview" role="tooltip" aria-hidden="true"><div class="route-preview-content"></div></div></div></div></section>
- <section class="stage-index" id="stage-index"><div class="container"><div class="stage-index-head"><h2>What the six stages cover</h2></div><ul class="stage-list">${JOURNEY.map(stage=>{const stats=stageProgress(stage);return `<li><button class="stage-list-row" data-a="stageNav" data-stageid="${e(stage.id)}"><span class="stage-list-name">${e(stage.title)}</span><span class="stage-list-summary">${e(stage.summary)}</span><span class="stage-list-count">${stats.completed} of ${stats.total} done</span></button></li>`}).join('')}</ul></div></section>
- ${hardTasks.length?`<section class="hard-band"><div class="container"><h2>When a task gets hard</h2><div class="hard-layout"><div class="hard-task-list" role="group" aria-label="Choose a task">${hardTasks.map((task,index)=>`<button class="hard-task ${index===0?'selected':''}" data-hard-task="${index}" aria-pressed="${index===0}">${e(task.title)}</button>`).join('')}</div><div class="hard-links">${hardTasks.map((task,index)=>`<div class="hard-resource-panel ${index===0?'selected':''}" data-hard-panel="${index}" ${index?'hidden':''}><p>${e(task.obstacle.title)}</p>${task.resources.filter(id=>JOURNEY_RESOURCES[id]).slice(0,5).map(id=>`<a class="hard-row" href="${e(JOURNEY_RESOURCES[id].url)}" target="_blank" rel="noopener noreferrer"><span>${e(JOURNEY_RESOURCES[id].name)} <span aria-hidden="true">↗</span></span><span class="visually-hidden"> (opens external site)</span></a>`).join('')}</div>`).join('')}</div></div></div></section>`:''}
- <section class="support-bands"><div class="container"><article class="support-band immigration-band"><div><h2>Immigration Support</h2><button class="text-action" data-a="nav" data-v="imm">Go to Immigration Support</button></div><div>${firstResources.map(resource=>`<a class="support-resource" href="${e(resource.u)}" target="_blank" rel="noopener noreferrer"><span>${e(resource.t)} <span aria-hidden="true">↗</span></span><small>${e(resource.org)}</small></a>`).join('')}</div></article>
- <article class="support-band language-band"><div><h2>Language Learning</h2><p>Short English lessons for everyday situations, from beginner (A1) to advanced (C2).</p></div><div><p class="level-pick-label" id="home-level-label">Start at your level</p><div class="level-pick" role="group" aria-labelledby="home-level-label">${LV.map(level=>`<button data-a="homeLevel" data-v="${level}" class="${S.lv===level&&S.done.level?'selected':''}">${level}</button>`).join('')}</div><button class="text-action" data-a="nav" data-v="lang">Go to Language Learning</button></div></article>
- <article class="support-band communities-band"><div><h2>Communities</h2><p>Cultural groups, places of worship, markets, and events near you.</p></div><div><form class="home-location" data-f="cloc"><label for="home-location">City, county, or ZIP code</label><div class="home-location-row"><input class="inp" id="home-location" name="county" maxlength="80" value="${e(S.county)}"><input type="hidden" name="cult" value="${e(S.cult)}"><input type="hidden" name="language" value="${e(S.communityLanguage)}"><input type="hidden" name="category" value="${e(S.communityCategory)}"><button class="btn" type="submit">Find communities</button></div></form></div></article></div></section>
- <section class="ice-band"><div class="container"><div><h2>If immigration agents contact you</h2><p>Official ICE information and independent know-your-rights resources, in one place.</p></div><button class="ice-button" data-a="nav" data-v="ice">Go to ICE information</button></div></section>`;
+ const languageLessonCount=Object.keys(LS).length;
+ return `<section class="home-hero" aria-labelledby="home-title"><div class="hero-glow" aria-hidden="true"></div><svg class="hero-contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="white" stroke-width="1"><path d="M-80 120C180 20 340 240 580 120S980 15 1190 120s310 180 520 45"/><path d="M-80 175C180 75 340 295 580 175s400-105 610 0 310 180 520 45"/><path d="M-80 230C180 130 340 350 580 230s400-105 610 0 310 180 520 45"/><path d="M-80 285C180 185 340 405 580 285s400-105 610 0 310 180 520 45"/><path d="M-80 340C180 240 340 460 580 340s400-105 610 0 310 180 520 45"/><path d="M-80 395C180 295 340 515 580 395s400-105 610 0 310 180 520 45"/><path d="M-80 450C180 350 340 570 580 450s400-105 610 0 310 180 520 45"/></g></svg><div class="container hero-layout"><div class="hero-heading"><h1 id="home-title" class="home-display"><span class="line-mask"><span>${started?'Welcome back. Pick up where you left off.':'Know your next step in the United States.'}</span></span></h1></div><div class="hero-intro"><div class="hero-copy"><p class="lead">Imminent breaks settling in into clear tasks. Each task links to trusted resources, English practice for that situation, and communities near you.</p></div><div class="hero-actions">${started&&next?`<button class="btn" data-a="openTask" data-taskid="${e(next.id)}">Continue your journey <span aria-hidden="true">→</span></button>`:'<button class="btn" data-a="nav" data-v="journey">Start your journey <span aria-hidden="true">→</span></button>'}<button class="text-action" data-a="nav" data-v="imm">Find legal help <span aria-hidden="true">→</span></button></div></div><div class="hero-route" aria-label="Journey route" style="--stage-count:${JOURNEY.length};--route-progress:${routeProgress}"><div class="route-track" aria-hidden="true"><span class="route-track-fill"></span></div>${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),isCurrent=stage.id===currentStage.id,isComplete=stats.total>0&&stats.completed===stats.total,stageNext=stage.tasks.find(task=>taskState(task).status!=='completed'&&taskState(task).status!=='skipped');return `<button class="route-stop ${isCurrent?'current':''} ${isComplete?'complete':''} home-reveal" data-a="stageNav" data-stageid="${e(stage.id)}" style="--route-index:${index}" aria-label="${e(stage.title)} — ${stats.completed} of ${stats.total} tasks"><span class="route-flag-slot">${isCurrent?`<span class="route-here">${started?'You are here':'Start here'}</span>`:''}</span><span class="route-numeral">${String(index+1).padStart(2,'0')}</span><span class="route-node-slot"><span class="route-node" aria-hidden="true"><span class="route-node-core"></span></span></span><span class="route-label"><strong>${e(stage.title)}</strong><small>${stats.completed} of ${stats.total} tasks</small>${isCurrent&&stageNext?`<span class="route-next">Next: ${e(stageNext.title)}</span><span class="route-continue">Continue <i aria-hidden="true">→</i></span>`:''}</span></button>`}).join('')}<div class="route-preview" role="tooltip" aria-hidden="true"><div class="route-preview-content"></div></div></div><a class="hero-chevron" href="#stage-index" aria-label="Scroll to all journey stages"><span></span></a></div></section>
+ <section class="stage-index" id="stage-index"><div class="container"><div class="stage-index-head home-reveal"><h2>Every task has a way forward</h2></div><div class="stage-rows">${JOURNEY.map((stage,index)=>{const stats=stageProgress(stage),tasks=stage.tasks.slice(0,3);return `<article class="stage-index-item home-reveal" style="--reveal-index:${index}"><div class="stage-index-row" data-a="stageNav" data-stageid="${e(stage.id)}" data-stage-row aria-expanded="false"><span class="stage-index-num">${String(index+1).padStart(2,'0')}</span><span class="stage-index-name">${e(stage.title)}</span><span class="stage-index-count">${stats.completed}/${stats.total} tasks</span><button class="stage-index-arrow" data-a="stageNav" data-stageid="${e(stage.id)}" aria-label="Go to ${e(stage.title)}">→</button></div><div class="stage-index-details"><div class="stage-index-details-inner"><p>${e(stage.summary)}</p><div class="stage-index-tasks">${tasks.map(task=>`<button class="stage-task-link" data-a="openTask" data-taskid="${e(task.id)}"><i class="${taskState(task).status==='completed'?'done':''}"></i><span>${e(task.title)}</span><small>${e(task.time)}</small></button>`).join('')}</div><div class="stage-progress-dots" aria-label="${stats.completed} of ${stats.total} tasks complete">${stage.tasks.map(task=>`<i class="${taskState(task).status==='completed'?'done':''}"></i>`).join('')}</div></div></div></article>`}).join('')}</div></div></section>
+ ${hardTasks.length?`<section class="hard-band"><div class="container"><h2 class="home-reveal">When a task gets hard</h2><div class="hard-layout home-reveal" style="--reveal-index:1"><div class="hard-task-list">${hardTasks.map((task,index)=>`<button class="hard-task ${index===0?'selected':''}" data-hard-task="${index}" aria-pressed="${index===0}">${e(task.title)}</button>`).join('')}</div><div class="hard-links">${hardTasks.map((task,index)=>`<div class="hard-resource-panel ${index===0?'selected':''}" data-hard-panel="${index}" aria-hidden="${index!==0}" ${index?'inert':''}><p>${e(task.obstacle.title)}</p>${task.resources.filter(id=>JOURNEY_RESOURCES[id]).slice(0,5).map(id=>`<a class="hard-row" href="${e(JOURNEY_RESOURCES[id].url)}" target="_blank" rel="noopener noreferrer"><small>${e(JOURNEY_RESOURCES[id].kind||'Resource')}</small><span>${e(JOURNEY_RESOURCES[id].name)} <span class="ext-mark" aria-hidden="true">↗</span></span><span class="visually-hidden"> (opens external site)</span></a>`).join('')}</div>`).join('')}</div></div></div></section>`:''}
+ <section class="support-bands"><div class="container"><article class="support-band immigration-band home-reveal"><div><h2>Immigration Support</h2><button class="text-action" data-a="nav" data-v="imm">Go to Immigration Support <span aria-hidden="true">→</span></button></div><div>${firstResources.map(resource=>`<a class="support-resource" href="${e(resource.u)}" target="_blank" rel="noopener noreferrer"><span>${e(resource.t)}</span><small>${e(resource.org)}</small><i aria-hidden="true">→</i></a>`).join('')}</div></article>
+ <article class="support-band language-band"><div><h2>Language Learning</h2><button class="text-action" data-a="nav" data-v="lang">Go to Language Learning <span aria-hidden="true">→</span></button></div><div><div class="level-staircase" role="group" aria-label="English level">${LV.map((level,index)=>`<button data-a="homeLevel" data-v="${level}" data-level="${level}" class="${S.demoProfile&&S.lv===level?'selected':''}" style="--level-height:${72+index*32}px;--level-index:${index}" aria-label="Open ${level} lessons${S.demoProfile&&S.lv===level?', your level':''}" aria-pressed="${S.demoProfile&&S.lv===level}"><span>${level}</span><small>${languageLessonCount} lessons</small>${S.demoProfile&&S.lv===level?'<i class="level-you">You</i>':''}</button>`).join('')}</div><button class="plain-link" data-a="nav" data-v="lang">Choose a lesson <span aria-hidden="true">→</span></button></div></article>
+ <article class="support-band communities-band home-reveal"><div><h2>Communities</h2><button class="text-action" data-a="nav" data-v="com">Go to Communities <span aria-hidden="true">→</span></button></div><div><form class="home-location" data-f="cloc"><label class="home-location-label" for="home-location">Find communities near you</label><div class="giant-search"><input id="home-location" name="county" value="${e(S.county)}" placeholder="City, county, or ZIP"><input type="hidden" name="cult" value="${e(S.cult)}"><input type="hidden" name="language" value="${e(S.communityLanguage)}"><input type="hidden" name="category" value="${e(S.communityCategory)}"><button class="round-arrow" type="submit" aria-label="Search communities">→</button></div></form></div></article></div></section>
+ <section class="ice-band"><div class="container"><div><h2>If immigration agents contact you</h2><p>Official ICE information and independent know-your-rights resources, in one place.</p></div><button class="ice-button" data-a="nav" data-v="ice">Go to ICE information <span aria-hidden="true">→</span></button></div></section>`;
 }
 function setupRoutePreview(hero){
  const route=hero.querySelector('.hero-route');
@@ -517,18 +517,173 @@ let homeTeardown=null;
 function setupHomeEnhancements(){
  homeTeardown?.abort();
  homeTeardown=new AbortController();
- const signal=homeTeardown.signal,hero=document.querySelector('.home-hero');
+ const signal=homeTeardown.signal,observers=[],track=o=>(observers.push(o),o);
+ signal.addEventListener('abort',()=>observers.forEach(o=>o.disconnect()));
+ const hero=document.querySelector('.home-hero');
  if(!hero)return;
- setupRoutePreview(hero);
- // "When a task gets hard": choosing a task shows its resources. Nothing changes on its own.
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const stageItems=[...document.querySelectorAll('.stage-index-item')];
+ const revealItems=[...document.querySelectorAll('.home-reveal,.language-band,.ice-band')];
  const hardButtons=[...document.querySelectorAll('[data-hard-task]')];
- hardButtons.forEach(button=>button.addEventListener('click',()=>{
-  hardButtons.forEach((other,i)=>{
-   const selected=other===button,panel=document.querySelector(`[data-hard-panel="${i}"]`);
-   other.classList.toggle('selected',selected);other.setAttribute('aria-pressed',String(selected));
-   if(panel){panel.hidden=!selected;panel.classList.toggle('selected',selected)}
+ let activeHard=0,hardTimer=0,scrollFrame=0,pointerFrame=0;
+ signal.addEventListener('abort',()=>{clearInterval(hardTimer);cancelAnimationFrame(scrollFrame);cancelAnimationFrame(pointerFrame)});
+ setupRoutePreview(hero);
+ if(reduced||typeof IntersectionObserver!=='function')return;
+ const headline=hero.querySelector('h1');
+ const prepareHeadline=()=>{
+  if(headline){
+   const lines=[];
+   const textNode=headline.querySelector('.line-mask > span')?.firstChild;
+   const text=textNode?.textContent||'';
+   const wordPattern=/\S+/g;
+   let match;
+   while((match=wordPattern.exec(text))){
+    const range=document.createRange();
+    range.setStart(textNode,match.index);
+    range.setEnd(textNode,match.index+match[0].length);
+    const top=Math.round(range.getBoundingClientRect().top);
+    let line=lines[lines.length-1];
+    if(!line||line.top!==top)lines.push(line={top,words:[]});
+    line.words.push(match[0]);
+   }
+   headline.replaceChildren(...lines.map((line,index)=>{
+    const mask=document.createElement('span'),content=document.createElement('span');
+    mask.className='line-mask';
+    mask.style.setProperty('--line-index',index);
+    content.textContent=line.words.join(' ');
+    mask.append(content);
+    return mask;
+   }));
+  }
+  document.documentElement.classList.add('js-home');
+ };
+ const fontReady=headline&&document.fonts?.load
+  ?document.fonts.load(getComputedStyle(headline).font,headline.textContent)
+  :document.fonts?.ready;
+ if(fontReady)fontReady.then(prepareHeadline);
+ else prepareHeadline();
+ const revealObserver=track(new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}
+ }),{threshold:.1}));
+ revealItems.forEach(item=>revealObserver.observe(item));
+ const heroObserver=track(new IntersectionObserver(entries=>entries.forEach(entry=>hero.classList.toggle('is-visible',entry.isIntersecting)),{threshold:0}));
+ heroObserver.observe(hero);
+ const glowTarget={x:hero.clientWidth*.7,y:hero.clientHeight*.3},glowCurrent={...glowTarget};
+ let heroRect={left:0,top:0};
+ const cacheHeroRect=()=>{heroRect=hero.getBoundingClientRect()};
+ cacheHeroRect();
+ if(typeof ResizeObserver==='function')track(new ResizeObserver(cacheHeroRect)).observe(hero);
+ window.addEventListener('resize',cacheHeroRect,{passive:true,signal});
+ const updateGlow=()=>{
+  pointerFrame=0;
+  if(document.hidden||!hero.classList.contains('is-visible'))return;
+  glowCurrent.x+=(glowTarget.x-glowCurrent.x)*.08;
+  glowCurrent.y+=(glowTarget.y-glowCurrent.y)*.08;
+  hero.style.setProperty('--glow-x',`${glowCurrent.x}px`);
+  hero.style.setProperty('--glow-y',`${glowCurrent.y}px`);
+  if(Math.abs(glowTarget.x-glowCurrent.x)>.1||Math.abs(glowTarget.y-glowCurrent.y)>.1)pointerFrame=requestAnimationFrame(updateGlow);
+ };
+ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  hero.addEventListener('pointermove',event=>{
+   glowTarget.x=event.clientX-heroRect.left;
+   glowTarget.y=event.clientY-heroRect.top;
+   if(!pointerFrame)pointerFrame=requestAnimationFrame(updateGlow);
+  },{passive:true});
+ }
+ const index=document.querySelector('.stage-index'),rows=document.querySelector('.stage-rows');
+ let indexRect=null,rowsRect=null;
+ const cacheScrollRects=()=>{
+  indexRect=index?.getBoundingClientRect()||null;
+  rowsRect=rows?.getBoundingClientRect()||null;
+  stageItems.forEach(item=>item.style.setProperty('--item-top',`${item.offsetTop}px`));
+ };
+ cacheScrollRects();
+ if(typeof ResizeObserver==='function'&&rows)track(new ResizeObserver(cacheScrollRects)).observe(rows);
+ window.addEventListener('resize',cacheScrollRects,{passive:true,signal});
+ const onScroll=()=>{
+  if(scrollFrame)return;
+  scrollFrame=requestAnimationFrame(()=>{
+   scrollFrame=0;
+   const heroTop=hero.offsetTop-window.scrollY;
+   const heroBottom=heroTop+hero.offsetHeight;
+   hero.classList.toggle('scrolled',heroTop<-40);
+   if(heroBottom>0&&heroTop<innerHeight)hero.style.setProperty('--parallax-y',`${Math.max(-120,Math.min(120,-heroTop*.25))}px`);
+   if(rows&&index){
+    const rowsTop=rows.offsetTop-window.scrollY;
+    const travel=Math.max(1,rows.offsetHeight);
+    index.style.setProperty('--index-progress',`${Math.max(0,Math.min(1,(innerHeight*.55-rowsTop)/travel))}`);
+    const marker=innerHeight*.5;
+    stageItems.forEach(item=>{
+     const top=item.offsetTop+rows.offsetTop-window.scrollY;
+     const bottom=top+item.offsetHeight;
+     item.classList.toggle('is-current',top<=marker&&bottom>=marker);
+    });
+   }
   });
- },{signal}));
+ };
+ window.addEventListener('scroll',onScroll,{passive:true,signal});
+ onScroll();
+ document.addEventListener('click',event=>{
+  if(event.target.closest('.stage-index-item'))return;
+  document.querySelectorAll('.stage-index-item.is-expanded').forEach(item=>{
+   item.classList.remove('is-expanded');
+   item.querySelector('[data-stage-row]')?.setAttribute('aria-expanded','false');
+  });
+ },{signal});
+ stageItems.forEach(item=>item.addEventListener('focusout',event=>{
+  if(!item.contains(event.relatedTarget)){
+   item.classList.remove('is-expanded');
+   item.querySelector('[data-stage-row]')?.setAttribute('aria-expanded','false');
+  }
+ }));
+ if(hardButtons.length){
+  let hardInteracted=false,hardVisible=false,hardIntent=0;
+  const panels=[...document.querySelectorAll('[data-hard-panel]')];
+  panels.forEach(panel=>panel.style.gridArea='1 / 1');
+  const hardLinks=document.querySelector('.hard-links');
+  if(hardLinks){
+   const height=Math.max(...panels.map(panel=>panel.scrollHeight));
+   hardLinks.style.setProperty('--hard-height',`${height}px`);
+  }
+  const selectHard=index=>{
+   activeHard=index;
+   hardButtons.forEach((button,i)=>{
+    const selected=i===index,panel=document.querySelector(`[data-hard-panel="${i}"]`);
+    button.classList.toggle('selected',selected);
+    button.setAttribute('aria-pressed',String(selected));
+    if(panel){panel.classList.toggle('selected',selected);panel.inert=!selected;panel.setAttribute('aria-hidden',String(!selected))}
+   });
+  };
+  const stopHardAdvance=()=>{hardInteracted=true;if(hardTimer){clearInterval(hardTimer);hardTimer=0}};
+  const startHardAdvance=()=>{
+   // No auto-rotation: the panel changes only when the person points at or chooses a task.
+   return;
+  };
+  const hardSection=document.querySelector('.hard-band');
+  if(typeof IntersectionObserver==='function'){
+   const hardObserver=track(new IntersectionObserver(entries=>{
+    hardVisible=entries[0]?.isIntersecting||false;
+    if(hardVisible)startHardAdvance();else stopHardAdvanceTimer();
+   },{threshold:.1}));
+   hardObserver.observe(hardSection);
+  }
+  const stopHardAdvanceTimer=()=>{if(hardTimer){clearInterval(hardTimer);hardTimer=0}};
+  hardButtons.forEach(button=>{
+   button.addEventListener('pointerenter',()=>{
+    if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+    hardInteracted=true;
+    stopHardAdvanceTimer();
+    clearTimeout(hardIntent);
+    hardIntent=window.setTimeout(()=>{
+     selectHard(+button.dataset.hardTask);
+    },70);
+   },{passive:true});
+   button.addEventListener('pointerleave',()=>clearTimeout(hardIntent),{passive:true});
+   button.addEventListener('focus',()=>{stopHardAdvance();selectHard(+button.dataset.hardTask)});
+   button.addEventListener('click',()=>{stopHardAdvance();selectHard(+button.dataset.hardTask)});
+   button.addEventListener('pointerdown',()=>stopHardAdvance(),{passive:true});
+  });
+ }
 }
 function imm(){
  const group=category=>RES.filter(resource=>resource.s===category).map(resCard).join('');
@@ -631,7 +786,7 @@ function render(){
  <nav class="nav ${S.menuOpen?'is-open':''}" id="main-nav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="${!S.menuOpen}" ${S.menuOpen?'':'inert'}>
  <svg class="nav-contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="white" stroke-width="1"><path d="M-80 120C180 20 340 240 580 120S980 15 1190 120s310 180 520 45"/><path d="M-80 175C180 75 340 295 580 175s400-105 610 0 310 180 520 45"/><path d="M-80 230C180 130 340 350 580 230s400-105 610 0 310 180 520 45"/><path d="M-80 285C180 185 340 405 580 285s400-105 610 0 310 180 520 45"/><path d="M-80 340C180 240 340 460 580 340s400-105 610 0 310 180 520 45"/><path d="M-80 395C180 295 340 515 580 395s400-105 610 0 310 180 520 45"/></g></svg>
  <div class="nav-inner">
- <div class="nav-primary">${chrome('explore','h2')}${primaryNav.map(k=>`<button data-a="nav" data-v="${k}" class="nav-link ${page===k?'on':''}" ${page===k?'aria-current="page"':''} lang="${uiLang()}"><span class="nav-label">${e(navText(k))}</span></button>`).join('')}</div>
+ <div class="nav-primary">${chrome('explore','h2')}${primaryNav.map((k,index)=>`<button data-a="nav" data-v="${k}" class="nav-link ${page===k?'on':''}" style="--nav-index:${index}" ${page===k?'aria-current="page"':''} lang="${uiLang()}"><span class="nav-label">${e(navText(k))}</span></button>`).join('')}</div>
  <div class="nav-tools">${nextTask?`<div class="nav-continue"><span class="nav-continue-label">Next up</span><h2 class="nav-continue-title">${e(nextTask.title)}</h2><div class="nav-progress-copy">${progress.completed} of ${progress.total} tasks completed</div><div class="nav-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}" style="--progress:${progress.percent}%"><i></i></div><button class="nav-continue-button" data-a="openTask" data-taskid="${e(nextTask.id)}">Open task</button></div>`:''}<div class="nav-group">${chrome('quick','p',' class="nav-group-label"')}${navBtn('ice','nav-link'+(page==='ice'?' on':''))}</div><div class="nav-group">${chrome('more','p',' class="nav-group-label"')}${navBtn('timeline','nav-link'+(page==='timeline'?' on':''))}${navBtn('circle','nav-link'+(page==='circle'?' on':''))}</div><div class="nav-group">${chrome('account','p',' class="nav-group-label"')}${navBtn('acc','nav-link'+(page==='acc'?' on':''))}</div></div>
  <div class="nav-language">${chrome('language','h2')}${Object.keys(T).map(k=>`<button data-a="footerLang" data-v="${k}" class="nav-language-option ${S.lang===k?'on':''}" lang="${k==='zh'?'zh-Hans':k}" ${S.lang===k?'aria-current="true"':''}>${T[k].n}</button>`).join('')}${chrome('proto','span',' class="nav-language-note"')}</div></div></nav>
  </header>
@@ -655,6 +810,19 @@ function render(){
 }
  if(initialHashScroll&&location.hash&&S.page!=='journey')requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));
  initialHashScroll=false;
+ playMotion();
+}
+// One-off motion after a re-render: only the element that just changed animates.
+let lastToast='';
+const progressMemory={};
+function playMotion(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.motionStatus=S.motionOpen=S.motionStage='';lastToast=S.toast;return}
+ const flag=(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})};
+ if(S.motionStatus){const task=document.getElementById(`task-${S.motionStatus}`);flag(document.getElementById(`status-dot-${S.motionStatus}`),task?.dataset.status==='completed'?'status-celebrate':'status-pop');flag(task?.querySelector('.task-meta'),'meta-swap');const stage=stageForTask(S.motionStatus),stats=JOURNEY.includes(stage)?stageProgress(stage):null;if(stats&&stats.total&&stats.completed===stats.total&&task?.dataset.status==='completed')flag(document.querySelector(`.roadmap-card[data-stageid="${stage.id}"]`),'stage-done-pop');S.motionStatus=''}
+ if(S.motionStage){flag(document.getElementById(`stage-${S.motionStage}`),'stage-enter');S.motionStage=''}
+ if(S.motionOpen){flag(document.getElementById(`task-panel-${S.motionOpen}`),'panel-enter');S.motionOpen=''}
+ document.querySelectorAll('[data-progress-bar]').forEach(bar=>{const fill=bar.querySelector('i'),to=fill.style.width,key=bar.dataset.progressBar,from=progressMemory[key];progressMemory[key]=to;if(from===undefined||from===to)return;fill.style.transition='none';fill.style.width=from;void fill.offsetWidth;fill.style.transition='';fill.style.width=to});
+ const toastEl=document.querySelector('.toast');if(toastEl&&S.toast!==lastToast)flag(toastEl,'toast-enter');lastToast=S.toast;
 }
 
 const $ = s => document.querySelector(s);
@@ -738,7 +906,7 @@ else if (a === 'communityReset') {
 else if (a === 'toggleStage') {
 
     S.openStage = el.dataset.stageid || v;
-    S.openTask = '';
+    S.openTask = '';S.motionStage = S.openStage;
 
     if (location.hash) {
         history.replaceState(
@@ -788,7 +956,7 @@ document.addEventListener('click',ev=>{
  const a=el.dataset.a,id=el.dataset.taskid;
  if(a==='statusMenu'&&id){S.statusMenu=S.statusMenu===id?'':id;render();if(S.statusMenu)document.querySelector(`#status-menu-${CSS.escape(id)} [aria-checked="true"]`)?.focus({preventScroll:true});else document.getElementById(`status-dot-${id}`)?.focus({preventScroll:true})}
  else if(a==='setStatus'&&id){setTaskStatus(id,el.dataset.v)}
- else if(a==='toggleTask'&&id){S.openTask=S.openTask===id?'':id;render()}
+ else if(a==='toggleTask'&&id){S.openTask=S.openTask===id?'':id;S.motionOpen=S.openTask;render()}
 
  else if(a==='stageNav'){
   const preview=document.querySelector('.route-preview');

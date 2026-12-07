@@ -1328,43 +1328,6 @@ body[data-page="journey"] .personal-form .btn { margin-top:12px; }
 body[data-page="journey"] .task[data-status="completed"] .task-title { text-decoration:none; }
 body[data-page="journey"] .resource-finder > h2 { margin-top:0; }
 
-/* Home, plain version: no reveal animation, no numbers, no carousels */
-.stage-list { margin:24px 0 0; padding:0; list-style:none; border-top:1px solid var(--imminent-slate); }
-.stage-list li { border-bottom:1px solid var(--imminent-slate); }
-.stage-list-row { display:grid; grid-template-columns:minmax(180px,1fr) 2fr auto; gap:8px 24px; align-items:baseline; width:100%; padding:18px 0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
-.stage-list-row:hover .stage-list-name { text-decoration:underline; text-underline-offset:3px; }
-.stage-list-name { font-size:20px; font-weight:700; }
-.stage-list-summary { color:var(--text-2); font-size:16px; line-height:1.5; }
-.stage-list-count { color:var(--text-2); font-size:15px; white-space:nowrap; }
-@media (max-width:720px){ .stage-list-row { grid-template-columns:1fr auto; } .stage-list-summary { grid-column:1 / -1; grid-row:2; } }
-.level-pick-label { margin:0 0 8px; font-weight:600; }
-.level-pick { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
-.level-pick button { min-width:56px; min-height:44px; padding:0 14px; border:1px solid var(--imminent-ink); border-radius:var(--radius); background:var(--imminent-paper); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
-.level-pick button:hover,.level-pick button.selected { background:var(--imminent-ink); color:#fff; }
-.home-location label { display:block; margin-bottom:8px; font-weight:600; }
-.home-location-row { display:flex; flex-wrap:wrap; gap:8px; }
-.home-location-row .inp { flex:1 1 220px; min-height:48px; }
-.support-band p { color:var(--text-2); max-width:36ch; }
-.ice-band h2,.ice-band p { color:var(--ink); }
-.hard-row span[aria-hidden] { color:var(--text-2); }
-.route-stop { grid-template-rows:40px auto; }
-.route-track { top:19px; }
-.route-label { min-height:0; }
-.home-hero .hero-route { margin-top:48px; }
-.hard-row { display:block; min-height:0; padding:16px 0; }
-.hard-row span { font-size:18px; }
-.support-resource { display:grid; grid-template-columns:1fr; min-height:0; padding:16px 0; gap:4px; }
-.support-resource span { font-size:19px; }
-.support-resource:hover span,.support-resource:focus-visible span { transform:none; text-decoration:underline; }
-.support-resource:before { display:none; }
-.ice-button { white-space:nowrap; }
-@media (max-width:1023px){
-  .route-stop { grid-template-rows:auto; min-height:0; padding-bottom:12px; }
-  .route-node-slot,.route-label { grid-row:1; }
-  .route-label { padding-top:8px; }
-}
-@media (max-width:720px){ .home-hero .hero-route { display:none; } }
-.home-hero .container.hero-layout { padding-bottom:64px; }
 .imm-layout .imm-results { grid-column:1 / -1; }
 .imm-layout { padding:56px 0; }
 /* Language Learning: compact level row instead of the staircase */
@@ -1391,7 +1354,7 @@ body[data-page="journey"] .resource-finder > h2 { margin-top:0; }
 .mile-actions .text-action { white-space:nowrap; }
 .personalize-grid .btn { justify-self:start; align-self:end; width:auto; min-height:48px; }
 /* Menu: plain rows, no numbers or route markers */
-.nav-primary .nav-link { grid-template-columns:minmax(0,1fr) !important; padding-left:16px; opacity:1; transform:none; animation:none !important; }
+.nav-primary .nav-link { grid-template-columns:minmax(0,1fr) !important; padding-left:16px; }
 .nav-primary .nav-link .nav-label { grid-column:1; }
 .circle-note { margin:0 0 16px; color:var(--text-2); font-size:15px; }
 @media (max-width:767px){
@@ -1400,3 +1363,69 @@ body[data-page="journey"] .resource-finder > h2 { margin-top:0; }
   .nav-language { position:static !important; height:auto !important; flex-wrap:wrap; padding:16px 0; background:transparent !important; }
   .nav-language-note { flex-basis:100%; }
 }
+
+/* ===== MOTION (Dec 7) =====
+   Strong ease-out for things entering, short durations for frequent UI,
+   a little more delight only for rare moments such as finishing a task.
+   Everything is switched off for prefers-reduced-motion. */
+:root { --ease-strong:cubic-bezier(.23,1,.32,1); --ease-move:cubic-bezier(.77,0,.175,1); }
+.btn,.status-dot,.roadmap-card,.route-stop,.level-staircase button,.nav-continue-button,.ice-button { transition:transform 160ms var(--ease-strong),background-color 200ms ease,color 200ms ease,border-color 200ms ease,box-shadow 200ms ease; }
+.btn:active,.status-dot:active,.roadmap-card:active,.nav-continue-button:active,.ice-button:active,.level-staircase button:active { transform:scale(.97); }
+.status-dot:hover .status-icon { transform:scale(1.08); }
+.status-icon { transition:transform 160ms var(--ease-strong); }
+.status-menu { transform-origin:top left; animation:menuIn 160ms var(--ease-strong); }
+@keyframes menuIn { from { opacity:0; transform:scale(.96) translateY(-4px); } }
+.status-option { transition:background-color 120ms ease; }
+.status-pop .status-icon { animation:statusPop 320ms var(--ease-strong); }
+@keyframes statusPop { 0% { transform:scale(.8); } 60% { transform:scale(1.12); } 100% { transform:scale(1); } }
+.status-celebrate { position:relative; }
+.status-celebrate .status-icon { animation:statusPop 420ms var(--ease-strong); }
+.status-celebrate .status-icon path { stroke-dasharray:16; stroke-dashoffset:16; animation:checkDraw 320ms 120ms var(--ease-strong) forwards; }
+.status-celebrate:after { content:""; position:absolute; inset:-4px; border-radius:50%; border:2px solid var(--status-done); opacity:0; animation:ring 520ms var(--ease-strong); pointer-events:none; }
+@keyframes checkDraw { to { stroke-dashoffset:0; } }
+@keyframes ring { 0% { opacity:.6; transform:scale(.7); } 100% { opacity:0; transform:scale(1.5); } }
+.meta-swap { animation:metaSwap 260ms var(--ease-strong); }
+@keyframes metaSwap { from { opacity:0; transform:translateY(4px); } }
+.panel-enter { animation:panelIn 280ms var(--ease-strong); }
+@keyframes panelIn { from { opacity:0; transform:translateY(-6px); } }
+.panel-enter > * { animation:panelChild 360ms var(--ease-strong) both; }
+.panel-enter > *:nth-child(2) { animation-delay:30ms; } .panel-enter > *:nth-child(3) { animation-delay:60ms; } .panel-enter > *:nth-child(4) { animation-delay:90ms; } .panel-enter > *:nth-child(n+5) { animation-delay:120ms; }
+@keyframes panelChild { from { opacity:0; transform:translateY(8px); } }
+.disclosure-chevron { transition:transform 220ms var(--ease-strong); }
+.task-disclosure[aria-expanded="true"] .disclosure-chevron { transform:rotate(180deg); }
+body[data-page="journey"] .journey-progress-bar > i { transition:width 700ms var(--ease-strong); }
+.stage-enter { animation:panelIn 260ms var(--ease-strong); }
+.roadmap-card .roadmap-number { transition:background-color 300ms ease,border-color 300ms ease,color 300ms ease,transform 300ms var(--ease-strong); }
+.stage-done-pop .roadmap-number { animation:statusPop 420ms var(--ease-strong); }
+.toast-enter { animation:toastIn 400ms var(--ease-strong); }
+@keyframes toastIn { from { opacity:0; transform:translate(-50%,16px); } to { opacity:1; transform:translate(-50%,0); } }
+.hard-row .ext-mark { display:inline-block; transition:transform 200ms var(--ease-strong); }
+.hard-row:hover .ext-mark,.hard-row:focus-visible .ext-mark { transform:translate(2px,-2px); }
+.hard-row { grid-template-columns:200px 1fr; }
+.hard-row small { font-size:13px; }
+.home-location-label { display:block; margin-bottom:12px; font-size:15px; font-weight:600; color:var(--text-2); }
+@media (max-width:720px){ .hard-row { grid-template-columns:1fr; gap:4px; padding:12px 0; } }
+@media (prefers-reduced-motion: reduce){
+  .status-menu,.status-pop .status-icon,.status-celebrate .status-icon,.status-celebrate:after,.meta-swap,.panel-enter,.panel-enter > *,.stage-enter,.stage-done-pop .roadmap-number,.toast-enter { animation:none !important; }
+  .status-celebrate .status-icon path { stroke-dashoffset:0; }
+  .btn:active,.status-dot:active,.roadmap-card:active { transform:none; }
+  body[data-page="journey"] .journey-progress-bar > i { transition:none; }
+}
+/* Home motion, warm version */
+.hero-glow { display:block; background:radial-gradient(circle,rgba(242,180,65,.28) 0,rgba(242,180,65,.10) 34%,rgba(242,180,65,0) 66%); }
+.hero-contours { opacity:.14; }
+.hero-contours g { stroke:var(--imminent-green); }
+.route-here { animation:flagIn 520ms 900ms var(--ease-strong) both; }
+@keyframes flagIn { from { opacity:0; transform:translateY(8px) scale(.94); } }
+.support-resource i,.hard-row .ext-mark { color:var(--imminent-green); }
+.stage-index-item .stage-index-arrow { transition:transform 220ms var(--ease-strong),background-color 200ms ease,color 200ms ease; }
+.stage-index-item:hover .stage-index-arrow,.stage-index-item.is-current .stage-index-arrow { transform:translateX(4px); background:var(--imminent-green); color:#fff; border-color:var(--imminent-green); }
+.hard-resource-panel.selected .hard-row { animation:panelChild 380ms var(--ease-strong) both; }
+.hard-resource-panel.selected .hard-row:nth-of-type(2) { animation-delay:50ms; } .hard-resource-panel.selected .hard-row:nth-of-type(3) { animation-delay:100ms; } .hard-resource-panel.selected .hard-row:nth-of-type(n+4) { animation-delay:150ms; }
+.hard-task { transition:color 200ms ease,padding-left 260ms var(--ease-strong); }
+.hard-task.selected { padding-left:20px; }
+.giant-search { transition:border-color 200ms ease,box-shadow 260ms var(--ease-strong); }
+.giant-search:focus-within { box-shadow:0 8px 0 -6px var(--status-progress-fill); }
+.giant-search .round-arrow { transition:transform 220ms var(--ease-strong),background-color 200ms ease; }
+.giant-search:focus-within .round-arrow,.giant-search .round-arrow:hover { transform:translateX(4px) rotate(-8deg); }
+@media (prefers-reduced-motion: reduce){ .route-here,.hard-resource-panel.selected .hard-row { animation:none !important; } .hard-task.selected { padding-left:0; } }
