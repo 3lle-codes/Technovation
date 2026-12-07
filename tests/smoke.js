@@ -64,10 +64,13 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
     // 4. Guest progress survives page changes in the same tab.
     const guest = await (await browser.newContext()).newPage();
     await guest.goto(base + 'journey.html#task-understand-area');
-    await guest.selectOption('#status-understand-area', 'completed');
+    await guest.waitForTimeout(150);
+    await guest.click('#status-dot-understand-area');
+    await guest.click('#status-menu-understand-area [data-v="completed"]');
     await guest.goto(base + 'immigration.html');
     await guest.goto(base + 'journey.html#task-understand-area');
-    check(await guest.$eval('#status-understand-area', el => el.value) === 'completed', 'guest: progress kept across pages in one tab');
+    await guest.waitForTimeout(150);
+    check(await guest.$eval('#task-understand-area', el => el.dataset.status) === 'completed', 'guest: progress kept across pages in one tab');
 
     // 5. User text is escaped.
     await guest.goto(base + 'journey.html');
@@ -85,11 +88,14 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
     await demo.press('[data-f="acct"] [name="name"]', 'Enter');
     await demo.waitForTimeout(150);
     await demo.goto(base + 'journey.html#task-banking');
-    await demo.selectOption('#status-banking', 'in-progress');
+    await demo.waitForTimeout(150);
+    await demo.click('#status-dot-banking');
+    await demo.click('#status-menu-banking [data-v="in-progress"]');
     const tab2 = await demoCtx.newPage();
     tab2.on('dialog', d => d.accept());
     await tab2.goto(base + 'journey.html#task-banking');
-    check(await tab2.$eval('#status-banking', el => el.value) === 'in-progress', 'demo profile: progress kept in a new tab');
+    await tab2.waitForTimeout(150);
+    check(await tab2.$eval('#task-banking', el => el.dataset.status) === 'in-progress', 'demo profile: progress kept in a new tab');
     await tab2.goto(base + 'profile.html');
     check(await tab2.$eval('#nm', el => el.value) === 'Mina', 'demo profile: name kept in a new tab');
     const del = await tab2.$('[data-a="out"]');
@@ -116,13 +122,21 @@ const check = (ok, label) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); 
     check(await guest.$eval('#task-transportation', el => el.dataset.status) === 'completed' && await guest.$('#status-menu-transportation') === null, 'status circle menu sets a task to completed');
     check(await guest.evaluate(() => document.activeElement && document.activeElement.id) === 'status-dot-transportation', 'focus returns to the status circle');
 
-    // 9. Changing a task status keeps keyboard focus on that control.
-    await guest.goto(base + 'journey.html#task-banking');
+    // 9. A personal task can be deleted, and is not counted in progress.
+    guest.on('dialog', d => d.accept());
+    await guest.goto(base + 'journey.html');
+    await guest.fill('[data-f="personalTask"] [name="title"]', 'Call the library');
+    await guest.click('[data-f="personalTask"] button[type="submit"]');
     await guest.waitForTimeout(200);
-    await guest.focus('#status-banking');
-    await guest.selectOption('#status-banking', 'in-progress');
+    const caption = await guest.$eval('.journey-progress-caption', el => el.textContent);
+    check(/of 27 tasks/.test(caption), `personal tasks are not counted in progress (${caption.trim()})`);
+    const before = await guest.$$eval('.task-personal', els => els.length);
+    await guest.locator('.task-personal [data-a="deleteTask"]').last().click();
     await guest.waitForTimeout(150);
-    check(await guest.evaluate(() => document.activeElement && document.activeElement.id) === 'status-banking', 'journey: focus stays on the status control after a change');
+    check(await guest.$$eval('.task-personal', els => els.length) === before - 1, 'personal task can be deleted');
+
+    // 10. Task cards have no status dropdown or target date.
+    check(await guest.$$eval('select[id^="status-"], input[type="date"]', els => els.length) === 0, 'journey: no status dropdown or date field');
   } finally {
     await browser.close();
     server.close();
