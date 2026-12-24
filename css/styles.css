@@ -20,10 +20,11 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font:400 var(--t-body)/1.6 var(--font);color:var(--ink);background:var(--white);overflow-wrap:break-word}
-:lang(ko){font-family:Figtree,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+:lang(ko){word-break:keep-all;overflow-wrap:anywhere;font-family:Figtree,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 :lang(zh-Hans){font-family:Figtree,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
 h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend{margin:0;padding:0;border:0;min-width:0}
 h1,h2{font-weight:800;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+:lang(ko) :is(h1,h2,.step-now),:lang(zh-Hans) :is(h1,h2,.step-now){letter-spacing:0;line-height:1.24}:lang(en){word-break:normal}
 h1{font-size:var(--t-title)}h2{font-size:var(--t-mid)}
 ul,ol{list-style:none}
 svg{display:block;overflow:visible}
@@ -176,7 +177,7 @@ section.do{margin-top:var(--gap-half)}.step-count{color:var(--blue);font-weight:
 .bubble{padding:26px 26px 30px}.bubble>svg{left:34px}.bubble::after{left:44px}.speaker{width:150px}
 .place .in{gap:0}.place .in>div:first-child{padding-block:36px 0}.building{padding-top:28px}.building>svg{height:230px}.building .you{width:120px;left:4px}
 .more summary{min-height:72px;font-size:1.15rem}
-.book h1{width:100%}.book p{display:grid;gap:4px;flex:1 1 0;min-width:0}.book select{width:100%;min-width:0}.lesson .in{padding-top:32px}.big{padding:28px 26px 34px}
+.book h1{width:100%}.book p{display:grid;gap:4px;flex:1 1 0;min-width:0}.book select{width:100%;min-width:0;padding-left:12px;text-overflow:ellipsis}.lesson .in{padding-top:32px}.big{padding:28px 26px 34px}
 .cast{margin-inline:-8px}.cast .you{width:44%;margin-left:0}.cast .clerk{width:50%}.cast .clerk svg{max-height:180px}
 .ask .in{padding-top:32px}.ask h1{margin-bottom:24px}.ask-row{grid-template-columns:1fr 130px}.ask .bubble{grid-area:1/1/2/3;margin-bottom:172px}.ask .speaker{grid-area:1/2;width:130px}.ask .bubble>svg{right:44px}.ask .bubble::after{right:54px}
 .plan li{padding-left:52px}.plan li::before{font-size:2rem;top:20px}.floors .side{white-space:normal;text-align:right}

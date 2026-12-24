@@ -1,16 +1,16 @@
 /* Communities: real groups around Sacramento, nearest first. The map loads only when someone asks for it. */
-(() => {
+Imminent.run(() => {
 'use strict';
-const { esc, S } = U, GROUPS = DATA.groups, KINDS = DATA.kinds;
+const { esc, S, t, rich } = U, GROUPS = DATA.groups, KINDS = DATA.kinds;
 const asked = new URLSearchParams(location.search).get('county');
 let near = (asked ?? S.county ?? '').trim().slice(0, 80), kind = KINDS[location.hash.slice(1)] ? location.hash.slice(1) : '', all = false, map = null;
 /* Turns "95814", "Davis, CA" or "Placer County" into a point, using only the list in js/areas.js. */
 const find = text => {
-  const t = text.toLowerCase().replace(/[.,]/g, ' ').replace(/\b(california|ca)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!t) return null;
-  const zip = t.match(/\b\d{5}\b/)?.[0]; if (zip) return DATA.zips[zip] || null;
-  const c = t.replace(/ county$/, ''), hit = o => Object.keys(o).find(k => k.toLowerCase() === c);
-  if (/ county$/.test(t) && hit(DATA.counties)) return DATA.counties[hit(DATA.counties)];
+  const typed = text.toLowerCase().replace(/[.,]/g, ' ').replace(/\b(california|ca)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!typed) return null;
+  const zip = typed.match(/\b\d{5}\b/)?.[0]; if (zip) return DATA.zips[zip] || null;
+  const c = typed.replace(/ county$/, ''), hit = o => Object.keys(o).find(k => k.toLowerCase() === c);
+  if (/ county$/.test(typed) && hit(DATA.counties)) return DATA.counties[hit(DATA.counties)];
   return DATA.cities[hit(DATA.cities)] || DATA.counties[hit(DATA.counties)] || null;
 };
 const miles = ([a, b], [c, d]) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 7918 * Math.asin(Math.sqrt(h)); };
@@ -18,17 +18,17 @@ const results = () => {
   const from = find(near), list = GROUPS.filter(g => !kind || g.kinds.includes(kind)).map(g => ({ g, far: from && g.at ? miles(from, g.at) : null }));
   return from ? list.sort((a, b) => (a.far ?? 999) - (b.far ?? 999)) : list;
 };
-const day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-const row = ({ g, far }) => `<li id="group-${g.id}"><div><h3>${U.out(g.site, g.name)}</h3><p>${esc(g.about)}</p>${g.languages ? `<p>Languages on their website: ${esc(g.languages.join(', '))}</p>` : ''}</div><div class="where">${g.address ? `<p>${esc(g.address)}</p>` : `<p>${g.id === 'yolo-library' ? 'Davis and West Sacramento' : 'No address on their website'}</p>`}${g.phone ? `<p><a href="tel:+1${g.phone.replace(/\D/g, '')}">${g.phone}</a></p>` : ''}${far !== null ? `<p>About ${Math.max(1, Math.round(far))} ${far < 1.5 ? 'mile' : 'miles'} away</p>` : ''}<p class="help">${U.out(g.source, 'Where we read this')}, ${day(g.checked)}</p></div></li>`;
+const day = d => new Date(d + 'T12:00').toLocaleDateString(Imminent.locale, { month: 'long', day: 'numeric', year: 'numeric' });
+const row = ({ g, far }) => `<li id="group-${g.id}"><div><h3>${U.out(g.site, g.name)}</h3><p>${esc(g.about)}</p>${g.languages ? `<p>${t('Languages on their website: {list}', { list: esc(g.languages.map(x => t(x)).join(', ')) })}</p>` : ''}</div><div class="where">${g.address ? `<p>${esc(g.address)}</p>` : `<p>${g.id === 'yolo-library' ? 'Davis, West Sacramento' : t('No address on their website')}</p>`}${g.phone ? `<p><a href="tel:+1${g.phone.replace(/\D/g, '')}">${g.phone}</a></p>` : ''}${far !== null ? `<p>${far < 1.5 ? t('About 1 mile away') : t('About {n} miles away', { n: Math.round(far) })}</p>` : ''}<p class="help">${U.out(g.source, t('Where we read this'))}, ${day(g.checked)}</p></div></li>`;
 U.start(() => {
   const list = results(), shown = all ? list : list.slice(0, 6), lost = near && !find(near), mapped = list.filter(x => x.g.at).length;
-  return `${U.scene('Communities', 'Real groups around Sacramento. We read each one’s own website before adding it.', ART.place(5))}
-<section class="in finder"><form data-form="near" class="near-form"><div><label for="near">Your city, county or ZIP code</label><input class="field" id="near" name="near" maxlength="80" autocomplete="off" value="${esc(near)}"></div><div><label for="kind">What you need</label><select id="kind" name="kind" data-do="kind"><option value="">Anything</option>${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === kind ? 'selected' : ''}>${v}</option>`).join('')}</select></div><button type="submit" class="btn">Show groups near me</button></form>
-${lost ? `<div class="limit" role="alert"><p><b>We don’t know that place yet.</b> Our list covers Sacramento, Yolo, Placer, El Dorado, Sutter and Yuba counties. In other places, use ${U.out('https://211.org/', '211')} or ${U.out('https://www.findhelp.org/', 'Findhelp')}. They cover the whole country.</p></div>` : ''}</section>
-<section class="in results"><h2 id="count" tabindex="-1">${list.length} ${list.length === 1 ? 'group' : 'groups'}${kind ? ` for ${esc(KINDS[kind].toLowerCase().replace('english', 'English'))}` : ''}</h2><p class="help">${find(near) ? `Closest to ${esc(near)} first. ` : ''}Call before you go. Hours and services change.</p>${kind === 'legal' ? U.LIMIT : ''}
-<ul class="groups">${shown.map(row).join('')}</ul>${list.length > shown.length ? `<button type="button" class="btn quiet" id="all" data-do="all">Show all ${list.length} groups</button>` : ''}</section>
-<section class="pale" id="map-part"><div class="in"><h2>See them on a map</h2><p class="map-note">The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP). ${mapped < list.length ? `${list.length - mapped} of these groups have no address on the map, so they are only in the list.` : ''}</p>${map ? '' : '<button type="button" class="btn" id="map-open" data-do="map">Open the map</button>'}<div id="map" ${map ? '' : 'hidden'} role="region" aria-label="Map of the groups in the list"></div></div></section>
-<section class="in read last"><h2>Events</h2><p>Dates change often, so we don’t copy them. These groups keep their own calendars.</p><p class="inside"><a href="community-circle.html#calendars">See the event calendars →</a></p></section>`;
+  return `${U.scene(t('Communities'), t('Real groups around Sacramento. We read each one’s own website before adding it.'), ART.place(5))}
+<section class="in finder"><form data-form="near" class="near-form"><div><label for="near">${t('Your city, county or ZIP code')}</label><input class="field" id="near" name="near" maxlength="80" autocomplete="off" value="${esc(near)}"></div><div><label for="kind">${t('What you need')}</label><select id="kind" name="kind" data-do="kind"><option value="">${t('Anything')}</option>${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === kind ? 'selected' : ''}>${v}</option>`).join('')}</select></div><button type="submit" class="btn">${t('Show groups near me')}</button></form>
+${lost ? `<div class="limit" role="alert"><p>${rich('**We don’t know that place yet.** Our list covers Sacramento, Yolo, Placer, El Dorado, Sutter and Yuba counties. In other places, use [211](https://211.org/) or [Findhelp](https://www.findhelp.org/). They cover the whole country.')}</p></div>` : ''}</section>
+<section class="in results"><h2 id="count" tabindex="-1">${list.length === 1 ? t('1 group') : t('{n} groups', { n: list.length })}${kind ? `: ${esc(KINDS[kind])}` : ''}</h2><p class="help">${find(near) ? t('Closest to {place} first.', { place: esc(near) }) + ' ' : ''}${t('Call before you go. Hours and services change.')}</p>${kind === 'legal' ? U.LIMIT : ''}
+<ul class="groups">${shown.map(row).join('')}</ul>${list.length > shown.length ? `<button type="button" class="btn quiet" id="all" data-do="all">${t('Show all {n} groups', { n: list.length })}</button>` : ''}</section>
+<section class="pale" id="map-part"><div class="in"><h2>${t('See them on a map')}</h2><p class="map-note">${t('The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP).')} ${mapped < list.length ? t('Groups with no public address are only in the list ({n}).', { n: list.length - mapped }) : ''}</p>${map ? '' : `<button type="button" class="btn" id="map-open" data-do="map">${t('Open the map')}</button>`}<div id="map" ${map ? '' : 'hidden'} role="region" aria-label="${t('Map of the groups in the list')}"></div></div></section>
+<section class="in read last"><h2>${t('Events')}</h2><p>${t('Dates change often, so we don’t copy them. These groups keep their own calendars.')}</p><p class="inside"><a href="community-circle.html#calendars">${t('See the event calendars →')}</a></p></section>`;
 });
 
 /* ---------- Map ---------- */
@@ -37,7 +37,7 @@ const pins = () => {
   map.pins.clearLayers();
   const spots = new Map(); results().forEach(({ g }) => { if (g.at) spots.set(g.at.join(), [...(spots.get(g.at.join()) || []), g]); });
   spots.forEach(list => {
-    const names = list.map(g => g.name).join(' and ');
+    const names = list.map(g => g.name).join(', ');
     L.marker(list[0].at, { title: names, alt: names, icon: L.divIcon({ className: 'pin', iconSize: [36, 46], iconAnchor: [18, 45], popupAnchor: [0, -40], html: '<svg viewBox="0 0 32 42" width="36" height="46" aria-hidden="true"><path d="M16 40s13-13 13-24A13 13 0 0 0 3 16c0 11 13 24 13 24z" fill="#1857a4" stroke="#1d1d22" stroke-width="2.5"/><circle cx="16" cy="16" r="5" fill="#fff"/></svg>' }) })
       .bindPopup(list.map(g => `<p><b>${U.out(g.site, g.name)}</b><br>${esc(g.address)}</p>`).join('')).addTo(map.pins);
   });
@@ -45,13 +45,13 @@ const pins = () => {
 };
 const openMap = async () => {
   const box = document.getElementById('map');
-  try { if (!window.L) await Promise.all([load('assets/leaflet/leaflet.css'), load('assets/leaflet/leaflet.js')]); } catch { return U.toast('The map did not load. The list above has the same groups.'); }
+  try { if (!window.L) await Promise.all([load('assets/leaflet/leaflet.css'), load('assets/leaflet/leaflet.js')]); } catch { return U.toast(t('The map did not load. The list above has the same groups.')); }
   box.hidden = false; document.getElementById('map-open')?.remove();
   const leaflet = L.map(box, { scrollWheelZoom: false }).setView([38.6, -121.4], 10);
   map = { leaflet, pins: L.layerGroup().addTo(leaflet) };
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(leaflet);
   /* If the map pictures are blocked, draw the county lines instead. */
-  tiles.once('tileerror', async () => { await load('data/region-outline.js').catch(() => {}); if (!window.ImminentRegionOutline || !map) return; map.leaflet.removeLayer(tiles); L.geoJSON(window.ImminentRegionOutline, { interactive: false, style: { color: '#1857a4', weight: 1.5, fillColor: '#fff', fillOpacity: .6 } }).addTo(map.leaflet).bringToBack(); U.toast('The street pictures did not load. You can still see the county lines.'); });
+  tiles.once('tileerror', async () => { await load('data/region-outline.js').catch(() => {}); if (!window.ImminentRegionOutline || !map) return; map.leaflet.removeLayer(tiles); L.geoJSON(window.ImminentRegionOutline, { interactive: false, style: { color: '#1857a4', weight: 1.5, fillColor: '#fff', fillOpacity: .6 } }).addTo(map.leaflet).bringToBack(); U.toast(t('The street pictures did not load. You can still see the county lines.')); });
   pins();
 };
 /* Drawing the page again would erase an open map, so put the same map element back. */
@@ -59,7 +59,7 @@ const redraw = focus => { const box = map && document.getElementById('map'); U.d
 U.act.map = async () => { await openMap(); if (map) { const box = document.getElementById('map'); box.tabIndex = -1; box.focus({ preventScroll: true }); } };
 U.act.kind = b => { kind = b.value; all = false; redraw('kind'); };
 U.act.all = () => { all = true; const n = results()[6]?.g.id; redraw(); document.querySelector(`#group-${n} a`)?.focus({ preventScroll: true }); };
-U.forms.near = d => { near = d.near.trim(); kind = d.kind; all = false; if (U.PRIVATE.test(near)) { near = ''; U.toast('Type only a city, county or ZIP code.'); } else if (find(near) || !near) { S.county = near; U.save(); } redraw(); if (!near || find(near)) U.go('#count'); };
+U.forms.near = d => { near = d.near.trim(); kind = d.kind; all = false; if (U.PRIVATE.test(near)) { near = ''; U.toast(t('Type only a city, county or ZIP code.')); } else if (find(near) || !near) { S.county = near; U.save(); } redraw(); if (!near || find(near)) U.go('#count'); };
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (KINDS[k]) { kind = k; all = false; redraw(); U.go('#count'); } });
 if (kind) requestAnimationFrame(() => U.go('#count'));
-})();
+});

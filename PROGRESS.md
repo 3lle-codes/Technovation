@@ -4,7 +4,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Where we are
 
-**Alessandra chose design D, "Your street", on December 24, 2026, and asked for it on every page and pushed to GitHub. That is done on the branch `finish-imminent`. It is not merged, so the public website has not changed. Phase 6 is done too. Next: Alessandra reads the English, then Phase 7.**
+**Alessandra chose design D, "Your street", on December 24, 2026, and asked for it on every page and pushed to GitHub. That is done on the branch `finish-imminent`. It is not merged, so the public website has not changed. Phases 6 and 7 are done too. Alessandra approved opening the pull request (into `main` of 3lle-codes/Technovation), but not merging it. Next: Phase 8.**
 
 | Phase | State |
 |---|---|
@@ -14,7 +14,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 | 4. Other pages | Done |
 | 5. Communities, map, search | Done, except more groups (see "Left out") |
 | 6. Privacy, terms, disclaimer, accessibility, about, credits, `LEGAL-REVIEW.md` | Done, except the name and email |
-| 7. Languages (Spanish, Korean, Chinese page text) | Next, after Alessandra reads the English. Only the menu is translated |
+| 7. Languages (Spanish, Korean, Chinese page text) | Done. Every page is translated by computer and says so. Native speakers still need to check `translations/*.csv` |
 | 8. Testing and launch kit, then STOP | Not started |
 
 ## Needs Alessandra
@@ -31,7 +31,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 ## How the site is built now
 
 - `css/styles.css`: the only stylesheet. Colors, sizes and spaces are at the top.
-- `js/tasks.js` (27 tasks and their links), `js/lessons.js` (33 lessons), `js/places.js` (25 groups, and the links on Immigration and ICE), `js/areas.js` (cities, ZIP codes and counties with positions, from the US Census), `js/languages.js` (menu words). **To change text, edit these.**
+- `js/tasks.js` (27 tasks and their links), `js/lessons.js` (33 lessons), `js/places.js` (25 groups, and the links on Immigration and ICE), `js/areas.js` (cities, ZIP codes and counties with positions, from the US Census), `js/languages.js` (chooses the language, and the menu words), `js/lang/es.js`, `ko.js`, `zh.js` (all page text in that language). **To change text, edit these.**
 - `js/art.js`: the drawings, as code.
 - `js/core.js`: saved progress, header, menu, footer and shared parts.
 - `js/pages/`: one file for each page. `language.js` makes two pages (lessons, pronunciation) and `help.js` makes two (immigration, ICE).
@@ -79,7 +79,7 @@ Left out, because their own website did not confirm enough:
 - The footer still says "educational prototype". Remove it only when it is no longer true (contact email live and the site published).
 - When the site is published, change `DATE` in `js/pages/info.js` to that day.
 - If the site ever loads or saves something new, change the Privacy page.
-- Phase 7: Spanish, Korean and Chinese menu words need a check by native speakers.
+- Native speakers need to check the Spanish, Korean and Chinese text. Send them `translations/es.csv`, `ko.csv` or `zh.csv`. Put their fixes into `js/lang/`. When a whole language is checked, change the note at the top of the pages (`lang-note` in `js/core.js`) and the Accessibility page.
 - Phase 8: share picture, `sitemap.xml`, 404 page.
 
 ## Rules from the brief
@@ -95,3 +95,12 @@ Left out, because their own website did not confirm enough:
 - No analytics, ads or trackers. Saved progress must survive the update.
 - After the Phase 1 answers, work through Phases 2 to 8 without asking. Stop after Phase 8.
 - The full brief is the first message of the "Finish Imminent" project thread. Ask Alessandra for it if you can't see it.
+
+## Languages: how they work (Phase 7)
+- We treated the English of December 24, 2026 as final, because the brief says to keep going without asking. Small English fixes are still easy.
+- English stays in the page code: `t('Search')`. The translation is in `js/lang/es.js` as `'Search': 'Buscar'`. If you change an English sentence, change the left side in all three files too. Until then people see the English.
+- After a text change, run `node translations/check.js`. It finds missing or old sentences and writes the three CSV files again. Reviewer notes typed into a CSV are lost when it runs, so copy them out first.
+- Only the chosen language file is loaded. `?lang=es` at the end of an address opens a page in Spanish, which is useful for flyers.
+- English on purpose: phrases to practice and their answers, names of groups, addresses, signs in the drawings, and browser voice names.
+- Privacy, Terms and Disclaimer say that the English page is the official one.
+- Search works in all four languages, and English words also work in the other three.

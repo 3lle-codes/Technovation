@@ -59,4 +59,10 @@ AI also helped with earlier versions of the site. The git history shows some of 
 - The six pages and `LEGAL-REVIEW.md`, after reading the site's own code and the California law on the state's website. AI is not a lawyer, and no lawyer has checked them yet.
 
 **Waiting for Alessandra**
-- The public name and email, and who drew the logo.
+- The public name and email. The pages show a placeholder for now. She confirmed that a team member drew the logo.
+
+## Phase 7: languages (December 24, 2026)
+
+**AI built**
+- All the Spanish, Korean and Simplified Chinese page text (931 sentences in each language), and the code that shows it. No native speaker has checked it. Every page says so.
+- One CSV file per language for reviewers, in `translations/`.
