@@ -4,7 +4,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Where we are
 
-**Alessandra chose design D, "Your street", on December 24, 2026, and asked for it on every page and pushed to GitHub. That is done on the branch `finish-imminent`. It is not merged, so the public website has not changed. Next: Phase 6.**
+**Alessandra chose design D, "Your street", on December 24, 2026, and asked for it on every page and pushed to GitHub. That is done on the branch `finish-imminent`. It is not merged, so the public website has not changed. Phase 6 is done too. Next: Alessandra reads the English, then Phase 7.**
 
 | Phase | State |
 |---|---|
@@ -13,17 +13,20 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 | 3. My Journey and Home | Done |
 | 4. Other pages | Done |
 | 5. Communities, map, search | Done, except more groups (see "Left out") |
-| 6. Privacy, terms, disclaimer, accessibility, about, credits, `LEGAL-REVIEW.md` | Next |
-| 7. Languages (Spanish, Korean, Chinese page text) | Not started. Only the menu is translated |
+| 6. Privacy, terms, disclaimer, accessibility, about, credits, `LEGAL-REVIEW.md` | Done, except the name and email |
+| 7. Languages (Spanish, Korean, Chinese page text) | Next, after Alessandra reads the English. Only the menu is translated |
 | 8. Testing and launch kit, then STOP | Not started |
 
 ## Needs Alessandra
 
-1. What name and email go on the contact, privacy and terms pages? (Recommended: a team name and a new email made for Imminent.) Nothing is written until she says.
+1. What name and email go on the contact, privacy and terms pages? (Recommended: a team name and a new email made for Imminent.) Put them in `CONTACT` at the top of `js/pages/info.js`. Until then the pages say an email address is being set up.
 2. She has not answered these two, so the recommended choice is live on the branch. She can change it:
    - Profile stays, saved only on the person's device.
    - Community Circle is now a page of real groups. The practice forum is gone, because nobody else could see the posts.
-3. Look at the new pages, then say if a pull request can be opened.
+3. Read the English on every page. Translating starts after that.
+4. Who drew the logo? We need to be sure Imminent may use it.
+5. Ask a real attorney the questions in `LEGAL-REVIEW.md`. The pages lower the risk but can't guarantee that nobody will sue.
+6. Say if a pull request can be opened.
 
 ## How the site is built now
 
@@ -32,6 +35,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 - `js/art.js`: the drawings, as code.
 - `js/core.js`: saved progress, header, menu, footer and shared parts.
 - `js/pages/`: one file for each page. `language.js` makes two pages (lessons, pronunciation) and `help.js` makes two (immigration, ICE).
+- `js/pages/info.js`: the six trust pages (privacy, terms, disclaimer, accessibility, about, credits), the contact details and the start date.
 - `assets/leaflet/`: the map code, version 1.9.4, stored here with its license. `data/region-outline.js`: county lines, used if the map pictures don't load.
 - `tests/checks.js`: the checks. `tests/smoke.js`: runs them with `npm test`.
 
@@ -43,6 +47,8 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 - "Find local help" no longer sends typed words to Google. It links to our groups, 211 and Findhelp.
 - The search and filter on Immigration Support is gone. The new search page covers the whole site and runs in the browser.
 - The map loads only after a button, with a note that OpenStreetMap can see the person's IP address.
+- "Listen" uses a voice stored on the device when there is one, so the phrase is not sent anywhere.
+- The short disclaimer shows on Immigration Support, ICE information, the legal tasks and the legal list in Communities.
 - No event dates are copied. The page links to each group's own calendar.
 - Outside the six counties around Sacramento, people see 211 and Findhelp.
 - Old posts from the practice forum still show at the bottom of Community Circle on the device that has them. They can be read and deleted.
@@ -70,8 +76,9 @@ Left out, because their own website did not confirm enough:
 
 ## For later phases
 
-- Phase 6: the footer still says "educational prototype". Remove it only when it is no longer true. The footer needs links to the new pages.
-- Phase 6: the privacy page must mention OpenStreetMap, GitHub Pages, and that some browsers send text or voice to their maker for reading out loud.
+- The footer still says "educational prototype". Remove it only when it is no longer true (contact email live and the site published).
+- When the site is published, change `DATE` in `js/pages/info.js` to that day.
+- If the site ever loads or saves something new, change the Privacy page.
 - Phase 7: Spanish, Korean and Chinese menu words need a check by native speakers.
 - Phase 8: share picture, `sitemap.xml`, 404 page.
 

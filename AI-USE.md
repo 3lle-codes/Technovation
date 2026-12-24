@@ -52,3 +52,11 @@ AI also helped with earlier versions of the site. The git history shows some of 
 
 **Not made by AI**
 - Lesson phrases and menu translations mostly come from the earlier site. The map code is Leaflet and the map pictures are OpenStreetMap.
+
+## Phase 6: privacy, terms and trust pages (December 24, 2026)
+
+**AI built**
+- The six pages and `LEGAL-REVIEW.md`, after reading the site's own code and the California law on the state's website. AI is not a lawyer, and no lawyer has checked them yet.
+
+**Waiting for Alessandra**
+- The public name and email, and who drew the logo.

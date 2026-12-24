@@ -1,6 +1,6 @@
 /* What must keep working. Each check runs inside the page, in a real browser.
    url: the page to open. local / session: what is saved in the browser before it opens. run: returns [passed, label] rows. */
-const PAGES = ['index', 'journey', 'timeline', 'language', 'pronunciation', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search'];
+const PAGES = ['index', 'journey', 'timeline', 'language', 'pronunciation', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
 /* Progress exactly as the first version of Imminent saved it, with some damaged parts. */
 const OLD = { v: 1, p: { name: 'Mina', pref: 'Korean', lang: 'en', goal: 'work', lv: 'B1', done: { level: true, english: true }, ld: { 'Everyday lifeA1': 1 }, saved: { rights: true, eng: true }, county: 'Sacramento County, CA', plan: { arrival: 'new', needs: ['work', 'wrong'], children: 'no', builtAt: '2026-12-01' }, journey: { banking: { status: 'completed', notes: 'Bring ID', date: '' }, 'find-services': { status: 'odd', notes: 5 }, transportation: null }, customTasks: [{ id: 'personal-abc', title: 'Call my cousin', what: 'Ask about the bus' }, { id: 'bad', title: 'x' }], cx: 'Workplace', voice: '' } };
 const kept = { 'imminent-demo-profile': '1', imminent: JSON.stringify(OLD) };
@@ -95,6 +95,10 @@ const CHECKS = [
     const rows = [], ask = async w => { location.hash = encodeURIComponent(w); await new Promise(r => setTimeout(r, 60)); return document.querySelector('main').innerText; };
     for (const [w, want] of [['lawyer', /legal help/i], ['rent', /how renting works/], ['bus', /how to get around/], ['lawer', /legal help/i], ['transportaton', /how to get around/], ['doctor', /health/i], ['english class', /English/], ['notario', /scams/i], ['library', /Library/], ['spanish', /Latino/]]) rows.push([want.test(await ask(w)), `“${w}” finds something useful`]);
     rows.push([/Nothing found/.test(await ask('zzzzqq')), 'an empty result offers another way']); rows.push([/<img/.test(await ask('<img src=x onerror=alert(1)>')) && !document.querySelector('main img'), 'typed code stays text']); return rows; } },
+  { name: 'legal pages', url: 'immigration.html', run: async () => {
+    const names = ['about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'], foot = [...document.querySelectorAll('.foot a')].map(a => a.getAttribute('href')), short = () => /not legal advice/.test(document.querySelector('main').innerText), see = async u => { const f = document.createElement('iframe'); f.src = u; document.body.append(f); await new Promise(r => setTimeout(r, 900)); return /not legal advice/.test(f.contentDocument.querySelector('main').innerText); };
+    const [ice, task, com] = await Promise.all(['ice.html', 'journey.html#task-find-legal-help', 'communities.html#legal'].map(see));
+    return [[names.every(n => foot.includes(n + '.html')), 'all six are in the footer'], [short() && ice && task && com, 'every immigration page has the short disclaimer']]; } },
   { name: 'languages', url: 'index.html', run: () => { document.querySelector('#lang-ko').click(); const ko = document.querySelector('#menu-button').innerText.trim() === '메뉴' && !document.querySelector('#lang-note').hidden && localStorage.getItem('imminent-lang') === 'ko'; document.querySelector('#lang-en').click(); return [[ko, 'the menu changes to Korean and says the pages are in English'], [document.querySelector('#lang-note').hidden, 'and back']]; } }
 ];
 module.exports = { PAGES, CHECKS };

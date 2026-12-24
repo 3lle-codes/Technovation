@@ -4,7 +4,7 @@
 'use strict';
 const page = document.body.dataset.page;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'timeline.html', lang: 'language.html', pron: 'pronunciation.html', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', circle: 'community-circle.html', acc: 'profile.html', search: 'search.html' };
+const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'timeline.html', lang: 'language.html', pron: 'pronunciation.html', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', circle: 'community-circle.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html' };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Saved progress ----------
@@ -113,7 +113,8 @@ const lessonAt = (topic, level) => { const l = DATA.lessons[topic], i = LEVELS.i
 const lessonKey = (topic, level) => topic + (DATA.lessons[topic].length === 6 ? level : LEVELS[(LEVELS.indexOf(level) >> 1) * 2]);
 const lessonTotal = Object.values(DATA.lessons).reduce((n, l) => n + l.length, 0);
 const lessonsDone = () => Object.values(S.ld).filter(Boolean).length;
-const voices = () => 'speechSynthesis' in window ? speechSynthesis.getVoices().filter(v => /^en[-_]US$/i.test(v.lang)) : [];
+/* Voices stored on the device come first. Other voices send the phrase to the company that makes them. */
+const voices = () => { const all = 'speechSynthesis' in window ? speechSynthesis.getVoices().filter(v => /^en[-_]US$/i.test(v.lang)) : [], own = all.filter(v => v.localService); return own.length ? own : all; };
 const voice = () => { const list = voices(); return list.find(v => v.voiceURI === S.voice) || list.find(v => v.default) || list[0]; };
 const say = (text, slow) => {
   if (!('speechSynthesis' in window)) return toast('This browser can’t read out loud. You can still read the words.');
@@ -141,6 +142,8 @@ const more = (id, title, html) => `<details class="more" id="${id}"><summary>${t
 const bubble = (text, cls = '') => `<div class="bubble ${cls}"><p lang="en">${esc(text)}</p><svg viewBox="0 0 50 40" aria-hidden="true"><path d="M4 3Q12 22 4 37 28 30 42 3" fill="#fff" stroke="#1d1d22" stroke-width="4.5" stroke-linejoin="round"/></svg></div>`;
 const listen = text => `<button type="button" class="btn listen" id="say" data-do="say" data-value="${esc(text)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Listen</button><button type="button" class="link" id="say-slow" data-do="say" data-slow="1" data-value="${esc(text)}">Listen slowly</button>`;
 const words = list => `<dl class="words">${list.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
+/* The short disclaimer. It goes on every page about immigration. */
+const LIMIT = '<p class="limit">This is general information, not legal advice. We can’t tell you which form to file, if you qualify, or what to do in your case. A licensed attorney or a DOJ-accredited representative can. <a href="disclaimer.html">Read the disclaimer</a></p>';
 /* The blue sky at the top of a page, with a drawing. */
 const scene = (title, lead, art, extra = '') => `<section class="scene place"><div class="in"><div><h1>${title}</h1><p class="lead">${lead}</p>${extra}</div><div class="building">${art}</div></div></section>`;
 /* The street with the six stages. here = the stage where the person stands. */
@@ -155,9 +158,10 @@ const keepBar = () => kept
 /* ---------- Header, menu and footer ---------- */
 const uiLang = () => S.lang === 'zh' ? 'zh-Hans' : S.lang;
 const w = k => DATA.words[S.lang][k] || DATA.words.en[k] || '';
-const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { search: 'Search', pron: 'Pronunciation Studio' }[k];
+const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { search: 'Search', pron: 'Pronunciation Studio', privacy: 'Privacy', terms: 'Terms of use', disclaimer: 'Disclaimer', accessibility: 'Accessibility', about: 'About and contact', credits: 'Credits' }[k];
 const MENU = ['home', 'journey', 'lang', 'imm', 'ice', 'com', 'circle', 'timeline'];
 const FOOT = ['journey', 'timeline', 'lang', 'pron', 'imm', 'ice', 'com', 'circle', 'acc', 'search'];
+const RULES = ['about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
 const link = k => `<a href="${URLS[k]}" ${k === page ? 'aria-current="page"' : ''} ${DATA.pageNames[k] ? `lang="${uiLang()}"` : ''}>${esc(pageName(k))}</a>`;
 const frame = () => {
   const L = `lang="${uiLang()}"`;
@@ -167,7 +171,7 @@ const frame = () => {
 <form class="find" data-form="find" role="search"><label for="menu-q">Search Imminent</label><div><input id="menu-q" name="q" type="search" autocomplete="off" maxlength="80"><button type="submit" class="btn">Search</button></div></form>
 <nav aria-label="Pages"><ul>${MENU.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>
 <div class="menu-lang"><p id="lang-label" ${L}>${esc(w('language'))}</p><ul aria-labelledby="lang-label">${Object.entries(DATA.words).map(([k, v]) => `<li><button type="button" id="lang-${k}" lang="${k === 'zh' ? 'zh-Hans' : k}" data-do="lang" data-value="${k}" ${k === S.lang ? 'aria-current="true"' : ''}>${v.n}</button></li>`).join('')}</ul></div></div>`;
-  document.getElementById('foot').innerHTML = `<p ${L}>${esc(w('proto'))}</p><nav aria-label="All pages"><ul>${FOOT.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>`;
+  document.getElementById('foot').innerHTML = `<p ${L}>${esc(w('proto'))}</p><nav aria-label="All pages"><ul>${FOOT.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav><nav aria-label="About Imminent"><ul>${RULES.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>`;
   const note = document.getElementById('lang-note'); note.hidden = S.lang === 'en'; note.lang = uiLang(); note.textContent = w('untr');
 };
 document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to content</a><header class="top" id="top"></header><dialog class="menu" id="menu" aria-label="Menu"></dialog><p class="note-bar" id="lang-note" hidden></p><p class="note-bar" id="trouble" role="status"></p>`);
@@ -220,7 +224,7 @@ document.addEventListener('keydown', ev => {
 window.U = {
   page, S, esc, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, CHILDREN, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
-  lessonAt, lessonKey, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, scene, street, keepBar,
+  lessonAt, lessonKey, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, scene, street, keepBar,
   start(v) { view = v; draw(); const id = decodeURIComponent(location.hash.slice(1)); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
 };
 })();
