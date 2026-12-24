@@ -3,10 +3,10 @@
 (() => {
 'use strict';
 const { esc, out } = U;
-/* Alessandra: put the public name and email here. Every page below will show them. */
+/* Put the public name and email here before the site is published. Until then the pages show a placeholder. */
 const CONTACT = { name: '', email: '' };
 const DATE = 'December 24, 2026';
-const contact = () => CONTACT.email ? `<p>Write to ${CONTACT.name ? esc(CONTACT.name) + ' at ' : ''}<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>.</p><p>Do not send your immigration status, case number or documents.</p>` : '<p>We are setting up an email address. It will be on this page.</p>';
+const contact = () => CONTACT.email ? `<p>Write to ${CONTACT.name ? esc(CONTACT.name) + ' at ' : ''}<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>.</p><p>Do not send your immigration status, case number or documents.</p>` : '<p>Name: [to be added]<br>Email: [to be added]</p>';
 const list = l => `<ul class="dots">${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const LEGAL_HELP = '<p>For your own case, talk to a licensed attorney or a DOJ-accredited representative. <a href="immigration.html#legal">Find legal help</a>.</p>';
 /* Each page: title, first sentence, then [heading, text] rows. */

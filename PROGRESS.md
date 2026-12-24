@@ -19,12 +19,12 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Needs Alessandra
 
-1. What name and email go on the contact, privacy and terms pages? (Recommended: a team name and a new email made for Imminent.) Put them in `CONTACT` at the top of `js/pages/info.js`. Until then the pages say an email address is being set up.
+1. Before publishing: the public name and email. On December 24 she said to leave them blank with a placeholder, because the site is not officially published yet. Put them in `CONTACT` at the top of `js/pages/info.js`.
 2. She has not answered these two, so the recommended choice is live on the branch. She can change it:
    - Profile stays, saved only on the person's device.
    - Community Circle is now a page of real groups. The practice forum is gone, because nobody else could see the posts.
 3. Read the English on every page. Translating starts after that.
-4. Who drew the logo? We need to be sure Imminent may use it.
+4. The logo was drawn by a team member (she said so on December 24). Ask that person to agree in writing that Imminent may use it.
 5. Ask a real attorney the questions in `LEGAL-REVIEW.md`. The pages lower the risk but can't guarantee that nobody will sue.
 6. Say if a pull request can be opened.
 

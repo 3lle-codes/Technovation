@@ -47,7 +47,7 @@ Read: Business and Professions Code [22575 to 22579](https://leginfo.legislature
 | City and ZIP positions | U.S. Census Bureau public data |
 | Drawings | Made for this site with AI, as code |
 | Task and group text | Written for this site, partly with AI. Not copied from the groups |
-| Logo | **Not confirmed.** Alessandra must say who drew it |
+| Logo | Drawn by a team member. A short written permission would help |
 
 9. Can we protect or register the logo and name, and is anyone else already using "Imminent"?
 10. Does work made with AI need a notice?
