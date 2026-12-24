@@ -57,3 +57,16 @@ textarea,select{display:block;width:100%;background:#fff;border:1px solid var(--
 .listen{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px 10px 14px;background:var(--blue);color:#fff;font-weight:700;border-radius:var(--radius)}
 .listen:hover{background:var(--blue-dark)}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* Roomier shared parts for D, E and F */
+.roomy{font-size:19px;line-height:1.6;--gap:clamp(80px,11vw,168px);--side:clamp(20px,6vw,96px)}
+.roomy .top,.roomy .foot{padding-left:max(var(--side),calc((100% - var(--wide))/2));padding-right:max(var(--side),calc((100% - var(--wide))/2))}
+.roomy .top{height:92px}.roomy .foot{padding-top:56px;padding-bottom:72px;gap:24px 48px}.roomy .foot ul{gap:8px 32px}
+.roomy .btn,.roomy .listen{min-height:60px;padding:14px 30px;font-size:1.1rem}.roomy .listen{padding-left:22px}
+.actions{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center}.actions:empty{display:none}
+.more{border-top:1px solid var(--rule)}.more:last-of-type{border-bottom:1px solid var(--rule)}
+.more summary{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:84px;font-size:1.3rem;font-weight:700;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}.more summary::after{content:"";flex:none;width:12px;height:12px;margin-right:6px;border:solid currentColor;border-width:0 3px 3px 0;rotate:45deg;translate:0 -3px}.more[open] summary::after{rotate:225deg;translate:0 3px}
+.more summary:hover{text-decoration:underline;text-underline-offset:.2em}.more>div{padding:0 0 40px;max-width:60ch}
+.more dt{font-weight:700;margin-top:16px}.more .help{margin-top:10px}.more label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:860px){:is(.book,.pickbar) p{display:grid!important;gap:4px!important;flex:2 1 0!important}:is(.book,.pickbar) p+p{flex:1 1 0!important}.roomy{font-size:18px}.roomy .top{height:72px}.brand img{width:36px;height:34px}.more summary{min-height:72px;font-size:1.15rem}}

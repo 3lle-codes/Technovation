@@ -88,11 +88,22 @@ const quiz = l => {
 };
 const nextLessonButton = () => { const n = nextLesson(); return state.pick === lesson().answer && n ? `<button type="button" class="btn" id="next-lesson" data-do="lesson" data-topic="${esc(n.topic)}" data-level="${state.level}">Next lesson: ${esc(n.title)}</button>` : ''; };
 
+/* One step at a time. Used by D and E. */
+let at = { task: '', step: 0 };
+const stepper = t => {
+  const done = steps(t), n = t.how.length, isDone = status(t) === 'completed', next = after(t);
+  if (at.task !== t.id) { const k = t.how.findIndex((_, i) => !done[i]); at = { task: t.id, step: isDone || k < 0 ? n : k }; }
+  const k = at.step;
+  if (k >= n) return `<div class="stepper" aria-live="polite"><p class="step-count">${n} of ${n} steps</p><p class="step-now">${isDone ? 'You finished this task.' : 'That was the last step.'}</p><div class="actions">${isDone && next ? `<a class="btn" href="#${next.id}">Next task: ${esc(next.title)}</a>` : ''}${doneButton(t, 'Mark this task done')}<button type="button" class="link" id="step-back" data-do="step-go" data-value="0">See the steps again</button></div></div>`;
+  return `<div class="stepper" aria-live="polite"><p class="step-count">Step ${k + 1} of ${n}</p><p class="step-now">${esc(t.how[k])}</p><div class="actions"><button type="button" class="btn" id="step-next" data-do="step-done" data-task="${t.id}" data-value="${k}">${done[k] ? 'Next step' : 'Done, next step'}</button>${k ? `<button type="button" class="link" id="step-back" data-do="step-go" data-value="${k - 1}">Back</button>` : ''}</div></div>`;
+};
+const more = (id, title, html) => `<details class="more" id="${id}"><summary>${title}</summary><div>${html}</div></details>`;
+
 /* ---------- Header, menu, footer: same structure in every design ---------- */
 const MENU = [['Home', 'home.html', 'home'], ['My Journey', 'journey.html', 'journey'], ['Language Learning', 'language.html', 'language'], ['Immigration Support', ROOT + 'immigration.html'], ['ICE information', ROOT + 'ice.html'], ['Communities', ROOT + 'communities.html'], ['Build your journey', ROOT + 'timeline.html']];
 document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to content</a>
 <header class="top"><button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
-<a class="brand" href="home.html" aria-label="Imminent, home"><img src="${ROOT}assets/imminent-heart-logo.png" alt="" width="36" height="34"><span>Imminent</span></a>
+<a class="brand" href="home.html" aria-label="Imminent, home"><img src="${ROOT}assets/imminent-heart-logo.png" alt="" width="44" height="42"><span>Imminent</span></a>
 <a class="account" href="${ROOT}profile.html">Profile</a></header>
 <dialog class="menu" id="menu" aria-label="Menu"><div class="menu-in"><button type="button" class="menu-close" id="menu-close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Close</button>
 <nav aria-label="Pages"><ul>${MENU.map(([n, u, p]) => `<li><a href="${u}" ${p === page ? 'aria-current="page"' : ''}>${n}</a></li>`).join('')}</ul></nav>
@@ -130,6 +141,8 @@ const act = {
     const v = speechSynthesis.getVoices().find(x => /^en[-_]US$/i.test(x.lang)); if (v) u.voice = v;
     speechSynthesis.speak(u);
   },
+  'step-go': b => { at.step = +b.dataset.value; draw('step-next'); },
+  'step-done': b => { const t = taskById(b.dataset.task), i = +b.dataset.value, s = [...steps(t)]; s[i] = true; state.steps[t.id] = s; if (status(t) === 'not-started') state.status[t.id] = 'in-progress'; at.step = i + 1; draw(at.step < t.how.length ? 'step-next' : 'done-' + t.id); },
   lang: () => { document.getElementById('lang-note').textContent = 'Languages come in Phase 7. This mock-up is in English.'; }
 };
 document.addEventListener('click', ev => {
@@ -146,7 +159,7 @@ window.addEventListener('hashchange', () => { if (page === 'journey' && taskById
 window.UI = {
   STAGES, TASKS, LEVELS, LESSONS, ROOT, NAMES, esc, state, status, finished, nextTask, openTask, count, stageTasks, steps, after, time, words, phrases, links,
   topicLessons, lesson, lessonDone, lessonWords, icon, statusMenu, stepList, doneButton, skipButton, out, notes, listen, quiz, nextLessonButton,
-  act, draw, go,
+  act, draw, go, stepper, more,
   start(v) { views = v; draw(); if (page === 'journey' && location.hash) requestAnimationFrame(() => go('#task-title')); }
 };
 })();

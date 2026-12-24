@@ -4,7 +4,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Where we are
 
-**Phase 1 has a second round. After seeing A, B and C, Alessandra asked for a redesign based on real sites found online, with choices, and nothing that looks AI-made. D, E and F are the answer. STOPPED: waiting for her choice (see "Needs Alessandra"). Do not start Phase 2 before she picks.**
+**Phase 1 has a second round. After seeing A, B and C, Alessandra asked for a redesign based on real sites found online, with choices, and nothing that looks AI-made. D, E and F are the answer. She then said A, B and C are cramped and below website level: they are out, and D, E and F were rebuilt with much more space. STOPPED: waiting for her choice (see "Needs Alessandra"). Do not start Phase 2 before she picks.**
 Branch: `finish-imminent`, on this computer only. Nothing is pushed, merged or deployed.
 
 | Phase | State |
@@ -20,7 +20,7 @@ Branch: `finish-imminent`, on this computer only. Nothing is pushed, merged or d
 
 ## Needs Alessandra
 
-1. Which design: D, E or F? Parts can be mixed. (Recommended: D, with E's one step at a time inside a task.) A, B and C are still there.
+1. Which design: D, E or F? Parts can be mixed. (Recommended: D, with E's one step at a time inside a task.) A, B and C are out.
 2. Keep "Profile", saved only on the person's device? (Recommended: yes.)
 3. Replace the fake Community Circle forum with a page of real groups? (Recommended: yes.)
 4. What name and email go on the contact, privacy and terms pages? (Recommended: a team name and a new email made for Imminent.)
@@ -35,6 +35,8 @@ Looked at real sites online first, then took one idea from each. No artwork, tex
 | E. Cut paper | Solid blue blocks that fit together. A task shows one step at a time. | Seattle Public Library (spl.org), "Not just another guide to Cologne" (kisd.de/?p=3720), Center for Urban Pedagogy (welcometocup.org) |
 | F. Say it | You get around by finishing a sentence. Very large words, one ink. | Settle In (settleinus.org), SF.gov |
 
+- Space rules, from Alessandra's "too cramped" feedback. Keep these in every later phase: one main thing per screen, about 100 words or fewer on the first screen of a computer (six real sites mostly showed 37 to 99; our old task pages had 134 to 154; now most have 17 to 53, and F Home about 100), body text 18 to 20 px, 80 to 168 px between sections, wide page edges. Extra details stay closed until opened.
+- In D and E a task shows one step at a time. F shows the full checklist.
 - All drawings are code (SVG) in `d/art.js` and `e/art.js`. No stock pictures, no picture generator.
 - Fonts: D uses Figtree (already on the site), E uses Source Sans 3, F uses Source Serif 4.
 - Checked in Chrome at 360, 768 and 1280 px: same tests as the first round, plus text contrast (4.5 to 1 or better). One contrast warning in D's stage names was a false alarm: the text sits on white, not on the blue.
