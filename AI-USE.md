@@ -35,5 +35,20 @@ AI also helped with earlier versions of the site. The git history shows some of 
 - Searched for and looked at real sites, and listed which idea came from which site (see `PROGRESS.md`).
 - Designs D, E and F: layout, styles, code, and all the drawings. The street in D is based on the style of Imminent's own logo.
 
-**Waiting for Alessandra**
-- Which design to use, and answers to three other questions in `PROGRESS.md`.
+## Phases 2 to 5: the whole site in design D (December 24, 2026)
+
+**Alessandra decided**
+- Design D, "Your street", for the whole site, with updated content on every page, pushed to GitHub.
+
+**AI built**
+- All the page code, styles and drawings, and the tests.
+- Rewrote the 27 tasks in shorter, plainer words. A person should still read them.
+- Found 25 local groups, read each group's own website, and wrote the short descriptions.
+- The search page and the city and ZIP code list (from US Census data).
+
+**AI chose, and Alessandra can change**
+- Profile saved only on the device, and real groups in place of the practice forum. She had not answered these two questions yet.
+- Which features to simplify. The list is in `PROGRESS.md`.
+
+**Not made by AI**
+- Lesson phrases and menu translations mostly come from the earlier site. The map code is Leaflet and the map pictures are OpenStreetMap.

@@ -1,0 +1,100 @@
+/* What must keep working. Each check runs inside the page, in a real browser.
+   url: the page to open. local / session: what is saved in the browser before it opens. run: returns [passed, label] rows. */
+const PAGES = ['index', 'journey', 'timeline', 'language', 'pronunciation', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search'];
+/* Progress exactly as the first version of Imminent saved it, with some damaged parts. */
+const OLD = { v: 1, p: { name: 'Mina', pref: 'Korean', lang: 'en', goal: 'work', lv: 'B1', done: { level: true, english: true }, ld: { 'Everyday lifeA1': 1 }, saved: { rights: true, eng: true }, county: 'Sacramento County, CA', plan: { arrival: 'new', needs: ['work', 'wrong'], children: 'no', builtAt: '2026-12-01' }, journey: { banking: { status: 'completed', notes: 'Bring ID', date: '' }, 'find-services': { status: 'odd', notes: 5 }, transportation: null }, customTasks: [{ id: 'personal-abc', title: 'Call my cousin', what: 'Ask about the bus' }, { id: 'bad', title: 'x' }], cx: 'Workplace', voice: '' } };
+const kept = { 'imminent-demo-profile': '1', imminent: JSON.stringify(OLD) };
+
+const everyPage = async () => {
+  const rows = [], ok = (v, label) => rows.push([!!v, label]), $$ = s => [...document.querySelectorAll(s)];
+  const ids = $$('[id]').map(e => e.id), twice = ids.filter((x, i) => ids.indexOf(x) !== i);
+  ok(!twice.length, 'no id is used twice ' + twice);
+  ok($$('h1').length === 1, 'one main title');
+  ok(document.documentElement.scrollWidth <= innerWidth, 'nothing is wider than the screen');
+  ok(!/undefined|\bnull\b|NaN|\[object/.test(document.body.innerText), 'no broken words in the text');
+  ok($$('a,button,input,select,textarea,summary').every(e => (e.innerText || e.getAttribute('aria-label') || e.labels?.[0]?.textContent || e.textContent).trim()), 'every control has a name');
+  ok($$('a[target=_blank]').every(a => a.rel.includes('noopener') && a.href.startsWith('https://')), 'outside links are safe');
+  const small = $$('button,select,.btn,summary,.foot a').filter(e => e.offsetParent && e.getBoundingClientRect().height < 44);
+  ok(!small.length, 'buttons are at least 44 pixels tall ' + small.map(e => e.id || e.textContent.trim()).slice(0, 3));
+  const inner = [...new Set($$('a[href]').map(a => a.getAttribute('href')).filter(h => !/^(https?|tel|#)/.test(h)).map(h => h.split('#')[0]))];
+  const bad = []; for (const h of inner) if (!(await fetch(h)).ok) bad.push(h);
+  ok(!bad.length, 'links between pages work ' + bad);
+  ok($$('.top > *').map(e => e.innerText.trim()).join() === 'Menu,Imminent,Profile', 'header is Menu, Imminent, Profile');
+  document.querySelector('#menu-button').click();
+  ok(document.querySelector('#menu').open && $$('.menu nav a').length === 8, 'the menu opens with 8 pages');
+  document.querySelector('#menu-close').click(); await new Promise(r => setTimeout(r, 60));
+  ok(document.activeElement.id === 'menu-button', 'closing the menu goes back to the Menu button');
+  return rows;
+};
+
+const CHECKS = [
+  ...PAGES.map(p => ({ name: p, url: p + '.html', run: everyPage })),
+  { name: 'every task opens from its link', url: 'journey.html', run: async () => {
+    const rows = [], wait = () => new Promise(r => setTimeout(r, 25));
+    let good = 0; for (const t of U.TASKS) { location.hash = 'task-' + t.id; await wait(); const h = document.querySelector('#task-title'); if (h.textContent === t.title && document.activeElement === h && Math.abs(document.querySelector('.place').getBoundingClientRect().top) < 5) good++; }
+    rows.push([good === 27, `27 tasks open at the top (${good})`]);
+    const links = U.TASKS.every(t => t.links.length && t.links.every(l => DATA.links[l]) && t.related.every(U.taskById)); rows.push([links, 'every task has real links']);
+    location.hash = 'stage-education'; await wait(); rows.push([/school|educat/i.test(document.querySelector('.stage').textContent), 'stage links work']);
+    location.hash = 'stage-3'; await wait(); rows.push([document.querySelector('.stage').textContent === DATA.stages[2].title, 'numbered stage links work']);
+    location.hash = 'task-nothing'; await wait(); rows.push([!!document.querySelector('#task-title').textContent, 'a wrong link still shows a task']);
+    return rows; } },
+  { name: 'doing a task', url: 'journey.html#task-banking', run: async () => {
+    const rows = [], q = s => document.querySelector(s), saved = () => JSON.parse(sessionStorage.getItem('imminent-guest')).p, n = U.taskById('banking').how.length;
+    q('#step-next').click(); rows.push([saved().journey.banking.status === 'in-progress' && saved().steps.banking[0], 'doing a step saves it and starts the task']);
+    for (let i = 1; i < n; i++) q('#step-next').click();
+    rows.push([document.activeElement.id === 'finish', 'the keyboard moves to the finish button']);
+    q('#finish').click(); rows.push([saved().journey.banking.status === 'completed' && q('#next-task'), 'finishing offers the next task']);
+    q('#st-banking').click(); rows.push([!q('#st-banking-menu').hidden, 'the circle opens the status list']);
+    q('#st-banking-menu [data-value=skipped]').click(); rows.push([saved().journey.banking.status === 'skipped' && document.activeElement.id === 'st-banking', 'the circle changes the status']);
+    const a = q('#notes-banking'); a.value = 'Ask about fees'; a.dispatchEvent(new Event('input', { bubbles: true })); rows.push([saved().journey.banking.notes === 'Ask about fees', 'notes are saved']);
+    q('#own-new').value = '<b>My task</b>'; q('[data-form=own] button').click(); rows.push([saved().customTasks.length === 1 && !q('.own b') && /<b>My task/.test(q('.own').innerText), 'own tasks are added as plain text']);
+    rows.push([localStorage.getItem('imminent') === null, 'nothing is kept on the device before the person agrees']);
+    q('#keep').click(); rows.push([JSON.parse(localStorage.getItem('imminent')).p.customTasks.length === 1 && !sessionStorage.getItem('imminent-guest'), 'Keep it on this device works']);
+    return rows; } },
+  { name: 'old progress', url: 'profile.html', local: kept, run: () => {
+    const t = document.body.innerText;
+    return [[/Hello, Mina/.test(t), 'name'], [U.status({ id: 'banking' }) === 'completed' && U.S.journey.banking.notes === 'Bring ID', 'finished task and notes'], [/1 of 27 tasks and 1 of 33/.test(t), 'counts'], [/Know your rights guides/.test(t) && /USAHello/.test(t), 'saved links'], [U.S.customTasks.length === 1, 'own task kept, damaged one dropped'], [U.S.plan.needs.join() === 'work', 'plan repaired'], [document.querySelector('#where').value === 'Sacramento County, CA', 'county']]; } },
+  { name: 'old progress in My Journey', url: 'journey.html#task-personal-abc', local: kept, run: () => [[document.querySelector('details#task-personal-abc').open, 'link to an own task opens it'], [/Call my cousin/.test(document.body.innerText), 'own task shown'], [/follows/.test(document.querySelector('.order').textContent), 'the plan is still used']] },
+  { name: 'broken saved data', url: 'index.html', local: { 'imminent-demo-profile': '1', imminent: '{broken' }, run: () => [[!!document.querySelector('.hero .btn'), 'Home still opens']] },
+  { name: 'delete everything', url: 'profile.html', local: kept, run: async () => { window.confirm = () => true; document.querySelector('#forget').click(); await new Promise(r => setTimeout(r, 200)); return [[localStorage.length === 0 && sessionStorage.length === 0, 'nothing is left'], [/0 of 27/.test(document.body.innerText), 'the page shows it']]; } },
+  { name: 'profile form', url: 'profile.html', run: () => { const q = s => document.querySelector(s); q('#name').value = 'me@example.com'; q('[data-form=about] .btn').click(); const refused = !!q('.problem') && !U.S.name; q('#name').value = 'Mina'; q('[data-form=about] .btn').click(); return [[refused, 'emails are refused'], [U.S.name === 'Mina', 'a nickname is saved']]; } },
+  { name: 'home', url: 'index.html', run: () => [[[...document.querySelectorAll('main a')].filter(a => /Go to My Journey/.test(a.textContent)).length === 2, 'two links to My Journey'], [document.querySelectorAll('.street li').length === 6, 'six places']] },
+  { name: 'lessons', url: 'language.html', run: () => {
+    const q = s => document.querySelector(s), l = U.lessonAt(U.S.cx, U.S.lv), rows = [];
+    q('#pick-' + (l.answer + 1) % 3).click(); rows.push([/Not quite/.test(q('.answer').textContent), 'a wrong answer can be tried again']);
+    q('#pick-' + l.answer).click(); rows.push([/Correct/.test(q('.answer').textContent) && U.lessonsDone() === 1, 'the right answer is saved']);
+    const before = q('#lesson-title').textContent; q('#next-lesson').click(); rows.push([q('#lesson-title').textContent !== before, 'the next lesson opens']);
+    let good = 0; for (const c of U.TOPICS) for (const v of U.LEVELS) { q('#topic').value = c; q('#topic').dispatchEvent(new Event('change', { bubbles: true })); q('#level').value = v; q('#level').dispatchEvent(new Event('change', { bubbles: true })); if (q('.big p').textContent === U.lessonAt(c, v).phrase) good++; }
+    rows.push([good === 54, `every topic and level works (${good} of 54)`]); return rows; } },
+  { name: 'recording', url: 'pronunciation.html', run: async () => { const q = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms)); q('#rec').click(); for (let i = 0; i < 40 && !/Stop/.test(q('#rec').textContent) && !q('.problem'); i++) await wait(100); await wait(300); const on = /Stop/.test(q('#rec').textContent); if (on) { q('#rec').click(); await wait(500); } return [[on ? !!q('#clip') : !!q('.problem'), on ? 'records and plays back' : 'explains why the microphone did not start']]; } },
+  { name: 'build your journey', url: 'timeline.html', run: async () => {
+    const q = s => document.querySelector(s), next = () => q('[data-form=plan] .btn').click(), rows = [];
+    next(); rows.push([!!q('.problem'), 'an empty answer is explained']);
+    q('#arrival-new').click(); next(); ['housing', 'work', 'english'].forEach(n => q('#needs-' + n).click()); rows.push([q('#needs-legal').disabled, 'three needs at most']); next();
+    q('#children-no').click(); next(); q('#lv-A2').click(); next(); q('#county').value = '916-555-0100'; next(); rows.push([!!q('.problem'), 'phone numbers are refused']);
+    q('#county').value = 'Yolo County, CA'; next();
+    const order = U.order().map(r => r.task.id);
+    rows.push([order.slice(0, 3).join() === 'understand-area,find-services,find-housing-help', 'the order follows the answers']); rows.push([order.at(-1) === 'school-enrollment', 'school moves to the end']); rows.push([document.querySelectorAll('.plan li').length === 6 && U.S.county === 'Yolo County, CA', 'the plan is shown and saved']);
+    return rows; } },
+  { name: 'communities', url: 'communities.html', run: async () => {
+    const q = s => document.querySelector(s), first = () => q('.groups h3').innerText, near = v => { q('#near').value = v; q('.near-form .btn').click(); }, rows = [];
+    rows.push([DATA.groups.every(g => g.site.startsWith('https://') && g.source.startsWith('https://') && g.checked), 'every group has a website, a source and a date']);
+    near('Davis'); rows.push([/miles? away/.test(q('.groups').innerText), 'distance is shown for Davis: ' + first()]);
+    near('95678'); rows.push([/Closest to 95678/.test(q('.results').innerText), 'ZIP codes work: ' + first()]);
+    near('Chicago'); rows.push([/don’t know that place/.test(q('.finder').innerText), 'other places get 211 and Findhelp']);
+    near(''); q('#kind').value = 'legal'; q('#kind').dispatchEvent(new Event('change', { bubbles: true })); q('#all')?.click(); const n = DATA.groups.filter(g => g.kinds.includes('legal')); rows.push([document.querySelectorAll('.groups li').length === n.length, 'legal help list']);
+    rows.push([!performance.getEntriesByType('resource').some(e => /openstreetmap|leaflet/.test(e.name)), 'no map files before asking']);
+    q('#map-open').click(); await new Promise(r => setTimeout(r, 1200)); const spots = new Set(n.filter(g => g.at).map(g => g.at.join())).size; rows.push([document.querySelectorAll('.pin').length === spots, 'the map has the same groups as the list']);
+    q('#kind').value = 'faith'; q('#kind').dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 300)); rows.push([document.querySelectorAll('.pin').length === new Set(DATA.groups.filter(g => g.kinds.includes('faith') && g.at).map(g => g.at.join())).size, 'the map follows the filter']);
+    return rows; } },
+  { name: 'old forum posts', url: 'community-circle.html', run: async () => {
+    const db = await new Promise(ok => { const r = indexedDB.open('imminent-community', 1); r.onupgradeneeded = () => r.result.createObjectStore('posts', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); }); await new Promise(ok => { const tx = db.transaction('posts', 'readwrite'); tx.objectStore('posts').put({ id: 'p1', h: 'Hello', b: 'My old post' }); tx.oncomplete = ok; }); db.close();
+    const f = document.createElement('iframe'); f.src = 'community-circle.html?again'; document.body.append(f); await new Promise(r => setTimeout(r, 1200)); const d = f.contentDocument, shown = /Your old posts/.test(d.body.textContent) && /My old post/.test(d.body.textContent); f.contentWindow.confirm = () => true; d.querySelector('[data-do=old-delete]')?.click(); await new Promise(r => setTimeout(r, 400));
+    return [[shown, 'old posts can still be read'], [!/My old post/.test(d.body.textContent), 'and deleted']]; } },
+  { name: 'search', url: 'search.html', run: async () => {
+    const rows = [], ask = async w => { location.hash = encodeURIComponent(w); await new Promise(r => setTimeout(r, 60)); return document.querySelector('main').innerText; };
+    for (const [w, want] of [['lawyer', /legal help/i], ['rent', /how renting works/], ['bus', /how to get around/], ['lawer', /legal help/i], ['transportaton', /how to get around/], ['doctor', /health/i], ['english class', /English/], ['notario', /scams/i], ['library', /Library/], ['spanish', /Latino/]]) rows.push([want.test(await ask(w)), `“${w}” finds something useful`]);
+    rows.push([/Nothing found/.test(await ask('zzzzqq')), 'an empty result offers another way']); rows.push([/<img/.test(await ask('<img src=x onerror=alert(1)>')) && !document.querySelector('main img'), 'typed code stays text']); return rows; } },
+  { name: 'languages', url: 'index.html', run: () => { document.querySelector('#lang-ko').click(); const ko = document.querySelector('#menu-button').innerText.trim() === '메뉴' && !document.querySelector('#lang-note').hidden && localStorage.getItem('imminent-lang') === 'ko'; document.querySelector('#lang-en').click(); return [[ko, 'the menu changes to Korean and says the pages are in English'], [document.querySelector('#lang-note').hidden, 'and back']]; } }
+];
+module.exports = { PAGES, CHECKS };
