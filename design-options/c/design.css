@@ -1,0 +1,118 @@
+/* Design C: Route map. Uses fonts already on every device, like a sign: Helvetica, Arial or Roboto. */
+:root{--font:"Helvetica Neue",Helvetica,Arial,Roboto,sans-serif;--ground:#f3f6fa;--bar:#fff;--ink:#0e1a2b;--soft:#475569;--dim:#8796ab;--rule:#d3dbe6;--field:#7587a0;
+--blue:#0a56c2;--blue-dark:#083f90;--pale:#a9c5ee;--tint:#e3edfb;--focus:#0a56c2;--radius:3px;--wide:1160px}
+body{line-height:1.5}
+h1,h2,h3{line-height:1.12;font-weight:700;letter-spacing:-.015em}
+.in{max-width:1200px;margin:0 auto;padding-inline:20px}
+.dot{display:block;flex:none;width:20px;height:20px;border-radius:50%;background:var(--ground);border:4px solid var(--pale);position:relative;z-index:1}
+.dot-done{background:var(--blue);border-color:var(--blue)}
+.dot-here{width:32px;height:32px;border:8px solid var(--blue);background:#fff}
+.dot-station{width:28px;height:28px;border-color:var(--pale);border-width:6px}
+.dot-skip{border-style:dotted}
+/* The blue sign */
+.sign{background:var(--blue);color:#fff;--focus:#fff}
+.strip{padding-top:22px}
+.strip ol{display:grid;grid-template-columns:repeat(var(--n),1fr)}
+.strip li{position:relative}
+.strip li:not(:last-child)::before{content:"";position:absolute;left:10px;right:-10px;top:15px;height:6px;background:#6f9fe2}
+.strip li.done:not(:last-child)::before{background:#fff}
+.strip :is(a,button){display:grid;grid-template-rows:36px auto;justify-items:start;align-items:center;align-content:start;width:100%;min-height:48px;color:#fff;text-decoration:none;padding-right:14px;font-size:.95rem;line-height:1.25}
+.strip :is(a,button):hover .strip-name{text-decoration:underline}
+.strip .dot{background:var(--blue);border-color:#6f9fe2}.strip .dot-done{background:#fff;border-color:#fff}.strip .dot-here{border-color:#fff;background:var(--blue);margin-left:-6px}
+.strip .here .strip-name{font-weight:700}
+.strip-count{color:#d5e3f8;font-size:.88rem}
+.sign-main{padding:40px 0 44px}
+.sign h1{font-size:1rem;letter-spacing:0;display:inline}.where{display:inline;color:#d5e3f8}.sign h1::after{content:"·";font-weight:400;margin:0 .35em}
+.sign h2{font-size:clamp(2rem,5vw,3.6rem);margin:8px 0 12px;max-width:20ch}
+.sign-what{font-size:1.15rem;max-width:56ch}
+/* The line down the page */
+.ride{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px;padding-block:0 88px}
+.line{position:relative;align-self:start;padding:36px 0 0 60px}
+.line::before{content:"";position:absolute;left:12px;top:0;bottom:36px;width:8px;background:linear-gradient(var(--blue),var(--blue)) no-repeat 0 0/8px 60px,var(--pale)}
+.line .dot{position:absolute;left:-54px}.line .dot-here{left:-60px}.line .dot-station{left:-58px}
+.behind,.here-block,.stop,.part{position:relative}
+.behind{margin-bottom:28px}.behind summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--blue);text-decoration:underline;text-underline-offset:.2em;list-style:none}
+.behind .dot,.stop .dot{top:12px}
+.here-block>.dot{top:-4px}
+.here-block h3{font-size:1.35rem;margin-bottom:12px}
+.steps li{border-bottom:1px solid var(--rule)}
+.steps label{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:14px 0;font-size:1.08rem}
+.steps input{width:22px;height:22px;margin:2px 0;accent-color:var(--blue)}.step-n{display:none}.steps :checked~.step-text{color:var(--soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:22px}.actions:empty{display:none}
+.ahead{margin-top:44px}
+.stop{display:grid;gap:0;padding:8px 0;min-height:44px}
+.stop a{color:var(--ink);font-weight:700;text-decoration:none;font-size:1.05rem;padding-top:3px}.stop a:hover{color:var(--blue);text-decoration:underline}
+.stop>span:not(.dot){color:var(--soft);font-size:.94rem}
+.next-stop,.station{padding:6px 0 16px}.next-stop a{font-size:1.45rem;line-height:1.2;color:var(--blue);text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:2px}
+.station{padding-top:18px}.station .dot{top:22px}.station a{font-size:1.2rem}
+.platform{padding-top:36px;display:grid;gap:28px;align-content:start}
+.platform section+section{border-top:1px solid var(--rule);padding-top:22px}
+.platform h3{font-size:1.05rem;margin-bottom:6px}
+.more-help summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--blue);text-decoration:underline;text-underline-offset:.2em}
+.more-help dt{font-weight:700;margin-top:8px}
+.links li{padding:7px 0}.links a{font-weight:700}.links span:not(.vh){display:block;color:var(--soft);font-size:.92rem}
+.notes{display:grid;gap:8px}.notes label{font-weight:700}
+/* Home */
+.home{padding-block:44px 88px}
+.home>section{margin-top:64px}
+.home-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px 64px;align-items:end}
+.home h1{font-size:clamp(2.1rem,4.8vw,3.4rem);letter-spacing:-.03em;max-width:15ch}.home-head p{font-size:1.12rem;color:var(--soft)}
+.home>.here-sign{margin-top:36px;background:var(--blue);color:#fff;padding:22px 28px;display:grid;grid-template-columns:1fr auto;gap:2px 32px;align-items:center;--focus:#fff}
+.here-sign h2{font-size:clamp(1.5rem,3.2vw,2.2rem);grid-row:2}.here-sign p{color:#d5e3f8}.here-sign .btn{grid-row:1/3;grid-column:2;background:#fff;color:var(--blue)}.here-sign .btn:hover{background:var(--tint)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 32px;margin-bottom:22px}
+.head h2{font-size:1.55rem}.head a{font-weight:700}
+.map{display:grid;grid-template-columns:repeat(6,1fr)}
+.map>li{position:relative}
+.map>li:not(:last-child)::before{content:"";position:absolute;left:12px;right:-12px;top:12px;height:8px;background:var(--pale)}
+.map>li.done::before{background:var(--blue)!important}
+.branch summary{list-style:none;display:grid;grid-template-rows:32px 2.5em auto;gap:6px 0;align-items:start;padding-right:14px;cursor:default;pointer-events:none}
+.branch summary::-webkit-details-marker{display:none}
+.branch summary .dot{align-self:center;margin-left:6px;width:22px;height:22px}.branch summary .dot-here{width:32px;height:32px;margin-left:0}
+.branch h3{font-size:1.05rem;line-height:1.2}.map-count{color:var(--soft);font-size:.9rem}
+.branch>ol{position:relative;margin-top:14px;padding-right:12px}
+.branch li{position:relative;display:grid;grid-template-columns:34px 1fr;align-items:start;padding:7px 0;line-height:1.3;font-size:.95rem}
+.branch li::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:3px;background:var(--pale)}
+.branch li.is-done::before{background:var(--blue)}
+.branch li:last-child::before{bottom:calc(100% - 18px)}
+.branch li .dot{width:15px;height:15px;border-width:3px;margin:3px 0 0 9px}.branch li .dot-here{width:19px;height:19px;border-width:5px;margin-left:7px}
+.branch a{color:var(--ink);text-decoration:none}.branch a:hover{color:var(--blue);text-decoration:underline}.branch .is-here a{font-weight:700;color:var(--blue)}
+.hard{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;border-top:1px solid var(--rule)}
+.hard li{padding:18px 0;border-bottom:1px solid var(--rule)}.hard a{font-weight:700;font-size:1.08rem}.hard p{margin-top:4px;color:var(--soft)}
+/* Lesson */
+.phrase{font-size:clamp(1.9rem,5vw,3.6rem);font-weight:700;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;max-width:22ch}
+.sign:has(.phrase) h2{font-size:1.25rem;letter-spacing:0;margin:20px 0 6px;color:#d5e3f8}
+.parts{padding-bottom:12px}.parts::before{bottom:44px}
+.part{padding:0 0 14px}.part>.dot{top:12px}.part.is-open>.dot{top:6px}
+.part h3 button{min-height:44px;font-weight:700;font-size:1.25rem;color:var(--blue);text-decoration:underline;text-underline-offset:.2em}
+.part.is-open h3 button{color:var(--ink);text-decoration:none;font-size:1.5rem}
+.part-body{padding:4px 0 26px}.tip{margin-top:18px}.go{margin-top:22px}
+.words div{display:grid;grid-template-columns:minmax(110px,200px) 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:1.12rem}.words dt{font-weight:700}
+.quiz legend{padding:0;margin-bottom:8px;font-size:1.1rem}
+.choice{display:flex;gap:14px;align-items:center;width:100%;min-height:54px;padding:10px 14px;background:#fff;border:1px solid var(--rule);margin-top:8px}.choice:hover{border-color:var(--blue)}
+.letter{font-weight:700;color:var(--blue)}.is-right{background:var(--tint);border-color:var(--blue);font-weight:700}.is-wrong{color:var(--soft);text-decoration:line-through}
+.answer{margin-top:14px;min-height:1.5em}
+.topics button{display:flex;justify-content:space-between;gap:16px;align-items:center;width:100%;min-height:46px;border-bottom:1px solid var(--rule)}
+.topics button span+span{color:var(--soft);font-size:.92rem}.topics button:hover{color:var(--blue)}.topics [aria-current]{font-weight:700;color:var(--blue)}
+@media (max-width:999px){
+/* The map turns and runs down the page. Tap a station to see its stops. */
+.map{display:block}
+.map>li:not(:last-child)::before{left:12px;right:auto;top:20px;bottom:-20px;width:8px;height:auto}
+.branch summary{grid-template-columns:52px 1fr auto;grid-template-rows:auto;align-items:center;min-height:58px;gap:0 12px 0 0;padding:0;cursor:pointer;pointer-events:auto}
+.branch summary::after{content:"";width:9px;height:9px;border:solid var(--blue);border-width:0 2px 2px 0;rotate:45deg;margin-right:4px;grid-column:3;grid-row:1/3}
+.branch[open] summary::after{rotate:-135deg}
+.branch summary .dot{grid-row:1/3;margin-left:5px}.branch summary .dot-here{margin-left:0}.branch h3{align-self:end}.map-count{grid-column:2;align-self:start}
+.branch>ol{margin:0 0 12px 0;padding:0 0 0 50px}
+.branch li{padding:0;min-height:44px;align-items:center;font-size:1rem}.branch li .dot{margin-top:0}.branch li:last-child::before{bottom:50%}.branch li::before{left:15px}
+.branch li a{min-height:44px;display:flex;align-items:center}
+}
+@media (max-width:860px){
+.ride{display:block;padding-bottom:56px}.line{padding-left:48px}.line::before{left:8px}.line .dot{left:-46px}.line .dot-here{left:-52px}.line .dot-station{left:-50px}
+.platform{padding-top:36px}
+.home-head,.hard{grid-template-columns:1fr}.home{padding-block:28px 56px}.home>section{margin-top:48px}
+.home>.here-sign{margin:24px -20px 0;padding:20px;grid-template-columns:1fr}.here-sign .btn{grid-row:auto;grid-column:auto;margin-top:14px}
+.strip{padding:12px 0 0 6px}.strip-name,.strip-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.strip :is(a,button){grid-template-rows:44px;padding:0}.strip li:not(:last-child)::before{top:19px}
+.strip li:last-child{width:32px}.strip ol{display:flex;justify-content:space-between}.strip li{flex:1}.strip li:last-child{flex:none}
+.sign-main{padding:14px 0 28px}
+.where-stage{display:inline}
+}
