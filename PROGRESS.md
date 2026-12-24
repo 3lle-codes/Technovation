@@ -4,12 +4,12 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Where we are
 
-**Phase 1 is finished. STOPPED: waiting for Alessandra's answers (see "Needs Alessandra").**
+**Phase 1 has a second round. After seeing A, B and C, Alessandra asked for a redesign based on real sites found online, with choices, and nothing that looks AI-made. D, E and F are the answer. STOPPED: waiting for her choice (see "Needs Alessandra"). Do not start Phase 2 before she picks.**
 Branch: `finish-imminent`, on this computer only. Nothing is pushed, merged or deployed.
 
 | Phase | State |
 |---|---|
-| 1. Three designs | Done, waiting for a choice |
+| 1. Designs | Two rounds done (A to F), waiting for a choice |
 | 2. Design system and shared parts | Next |
 | 3. My Journey and Home | Not started |
 | 4. Other pages | Not started |
@@ -20,10 +20,25 @@ Branch: `finish-imminent`, on this computer only. Nothing is pushed, merged or d
 
 ## Needs Alessandra
 
-1. Which design: A, B or C? Parts can be mixed. (Recommended: A, with C's one-step-at-a-time lesson.)
+1. Which design: D, E or F? Parts can be mixed. (Recommended: D, with E's one step at a time inside a task.) A, B and C are still there.
 2. Keep "Profile", saved only on the person's device? (Recommended: yes.)
 3. Replace the fake Community Circle forum with a page of real groups? (Recommended: yes.)
 4. What name and email go on the contact, privacy and terms pages? (Recommended: a team name and a new email made for Imminent.)
+
+## Second round: D, E and F
+
+Looked at real sites online first, then took one idea from each. No artwork, text or code was copied.
+
+| Design | Idea | Learned from |
+|---|---|---|
+| D. Your street | Six stages are six places on one street, drawn like the logo. The person from the logo stands where you are. | The Pudding (pudding.cool), New York Public Library (nypl.org) |
+| E. Cut paper | Solid blue blocks that fit together. A task shows one step at a time. | Seattle Public Library (spl.org), "Not just another guide to Cologne" (kisd.de/?p=3720), Center for Urban Pedagogy (welcometocup.org) |
+| F. Say it | You get around by finishing a sentence. Very large words, one ink. | Settle In (settleinus.org), SF.gov |
+
+- All drawings are code (SVG) in `d/art.js` and `e/art.js`. No stock pictures, no picture generator.
+- Fonts: D uses Figtree (already on the site), E uses Source Sans 3, F uses Source Serif 4.
+- Checked in Chrome at 360, 768 and 1280 px: same tests as the first round, plus text contrast (4.5 to 1 or better). One contrast warning in D's stage names was a false alarm: the text sits on white, not on the blue.
+- Known limits: D needs a new drawing for any new stage. D uses dark outlines, which Alessandra disliked on beige; here they are on blue and match the logo. F's sentences need a different word order in Korean and Chinese.
 
 ## Done in Phase 1
 
@@ -38,8 +53,8 @@ Branch: `finish-imminent`, on this computer only. Nothing is pushed, merged or d
 - `index.html`: links and pictures to compare.
 - `content.js`: real task and lesson text copied from `app.js`.
 - `shared.js`, `shared.css`: header, menu, buttons, demo progress. Demo progress uses its own key, `imminent-design-demo`, in session storage.
-- `a/`, `b/`, `c/`: each has `home.html`, `journey.html`, `language.html`, `design.js`, `design.css`.
-- `fonts/`: Source Sans 3 and Source Serif 4 with licenses, taken from our own git history. Only B uses them.
+- `a/` to `f/`: each has `home.html`, `journey.html`, `language.html`, `design.js`, `design.css`.
+- `fonts/`: Source Sans 3 and Source Serif 4 with licenses, taken from our own git history. B, E and F use them.
 - Delete the whole folder when the chosen design is live.
 
 ### Tested in Chrome

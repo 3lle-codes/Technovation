@@ -23,5 +23,14 @@ AI also helped with earlier versions of the site. The git history shows some of 
 **Not made in this phase**
 - The task and lesson text came from the existing app.
 
+## Phase 1, second round (December 24, 2026)
+
+**Alessandra decided**
+- The first three designs were not right. She asked for new choices based on real sites found online, with nothing that looks AI-made.
+
+**AI built**
+- Searched for and looked at real sites, and listed which idea came from which site (see `PROGRESS.md`).
+- Designs D, E and F: layout, styles, code, and all the drawings. The street in D is based on the style of Imminent's own logo.
+
 **Waiting for Alessandra**
 - Which design to use, and answers to three other questions in `PROGRESS.md`.

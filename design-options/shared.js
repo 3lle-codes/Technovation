@@ -1,4 +1,4 @@
-/* Parts all three designs share: saved demo state, the header, the menu, and the button actions.
+/* Parts the designs share: saved demo state, the header, the menu, and the button actions.
    Each design has its own design.js, which decides what the pages look like.
    This is a mock-up. It keeps its own demo progress and never touches real saved progress. */
 (() => {
@@ -88,7 +88,7 @@ const quiz = l => {
 };
 const nextLessonButton = () => { const n = nextLesson(); return state.pick === lesson().answer && n ? `<button type="button" class="btn" id="next-lesson" data-do="lesson" data-topic="${esc(n.topic)}" data-level="${state.level}">Next lesson: ${esc(n.title)}</button>` : ''; };
 
-/* ---------- Header, menu, footer: same structure in all three ---------- */
+/* ---------- Header, menu, footer: same structure in every design ---------- */
 const MENU = [['Home', 'home.html', 'home'], ['My Journey', 'journey.html', 'journey'], ['Language Learning', 'language.html', 'language'], ['Immigration Support', ROOT + 'immigration.html'], ['ICE information', ROOT + 'ice.html'], ['Communities', ROOT + 'communities.html'], ['Build your journey', ROOT + 'timeline.html']];
 document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Skip to content</a>
 <header class="top"><button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
@@ -97,7 +97,7 @@ document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ski
 <dialog class="menu" id="menu" aria-label="Menu"><div class="menu-in"><button type="button" class="menu-close" id="menu-close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Close</button>
 <nav aria-label="Pages"><ul>${MENU.map(([n, u, p]) => `<li><a href="${u}" ${p === page ? 'aria-current="page"' : ''}>${n}</a></li>`).join('')}</ul></nav>
 <div class="menu-lang"><p id="lang-label">Language</p><ul aria-labelledby="lang-label"><li><button type="button" aria-current="true">English</button></li><li><button type="button" lang="es" data-do="lang">Español</button></li><li><button type="button" lang="ko" data-do="lang">한국어</button></li><li><button type="button" lang="zh-Hans" data-do="lang">中文</button></li></ul><p class="help" role="status" id="lang-note"></p></div></div></dialog>`);
-document.body.insertAdjacentHTML('beforeend', `<footer class="foot"><p>Imminent is an educational prototype, not immigration or legal advice.</p><ul><li><a href="journey.html">My Journey</a></li><li><a href="${ROOT}immigration.html">Immigration Support</a></li><li><a href="${ROOT}ice.html">ICE information</a></li><li><a href="../index.html">Compare the three designs</a></li></ul></footer>`);
+document.body.insertAdjacentHTML('beforeend', `<footer class="foot"><p>Imminent is an educational prototype, not immigration or legal advice.</p><ul><li><a href="journey.html">My Journey</a></li><li><a href="${ROOT}immigration.html">Immigration Support</a></li><li><a href="${ROOT}ice.html">ICE information</a></li><li><a href="../index.html">Compare the designs</a></li></ul></footer>`);
 const main = document.getElementById('main'), menu = document.getElementById('menu'), menuButton = document.getElementById('menu-button');
 menuButton.addEventListener('click', () => { menu.showModal(); menuButton.setAttribute('aria-expanded', 'true'); });
 menu.addEventListener('close', () => { menuButton.setAttribute('aria-expanded', 'false'); menuButton.focus(); });
@@ -146,6 +146,7 @@ window.addEventListener('hashchange', () => { if (page === 'journey' && taskById
 window.UI = {
   STAGES, TASKS, LEVELS, LESSONS, ROOT, NAMES, esc, state, status, finished, nextTask, openTask, count, stageTasks, steps, after, time, words, phrases, links,
   topicLessons, lesson, lessonDone, lessonWords, icon, statusMenu, stepList, doneButton, skipButton, out, notes, listen, quiz, nextLessonButton,
+  act, draw, go,
   start(v) { views = v; draw(); if (page === 'journey' && location.hash) requestAnimationFrame(() => go('#task-title')); }
 };
 })();

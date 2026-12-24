@@ -1,4 +1,4 @@
-/* Only what all three designs need: the header layout, the menu, and hidden helper text.
+/* Only what all the designs need: the header layout, the menu, and hidden helper text.
    Colour, type, spacing and page layout live in each design's own design.css. */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
