@@ -1,6 +1,6 @@
 /* What must keep working. Each check runs inside the page, in a real browser.
    url: the page to open. local / session: what is saved in the browser before it opens. run: returns [passed, label] rows. */
-const PAGES = ['index', 'journey', 'timeline', 'language', 'pronunciation', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
+const PAGES = ['index', 'journey', 'timeline', 'language', 'pronunciation', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits', '404'];
 /* Progress exactly as the first version of Imminent saved it, with some damaged parts. */
 const OLD = { v: 1, p: { name: 'Mina', pref: 'Korean', lang: 'en', goal: 'work', lv: 'B1', done: { level: true, english: true }, ld: { 'Everyday lifeA1': 1 }, saved: { rights: true, eng: true }, county: 'Sacramento County, CA', plan: { arrival: 'new', needs: ['work', 'wrong'], children: 'no', builtAt: '2026-12-01' }, journey: { banking: { status: 'completed', notes: 'Bring ID', date: '' }, 'find-services': { status: 'odd', notes: 5 }, transportation: null }, customTasks: [{ id: 'personal-abc', title: 'Call my cousin', what: 'Ask about the bus' }, { id: 'bad', title: 'x' }], cx: 'Workplace', voice: '' } };
 const kept = { 'imminent-demo-profile': '1', imminent: JSON.stringify(OLD) };
@@ -27,6 +27,24 @@ const everyPage = async () => {
   return rows;
 };
 
+/* The same page in another language: everything translated, nothing broken or too wide. */
+const translated = async () => {
+  const rows = [], ok = (v, label) => rows.push([!!v, label]), $$ = s => [...document.querySelectorAll(s)], lang = Imminent.lang;
+  const see = async () => { $$('details').forEach(d => { d.open = true; }); await new Promise(r => setTimeout(r, 60)); };
+  await see();
+  ok(document.documentElement.lang === { es: 'es', ko: 'ko', zh: 'zh-Hans' }[lang], 'the page says which language it is in');
+  ok($$('h1').length === 1 && !document.querySelector('#lang-note').hidden, 'the page opens, with a note about the translation');
+  ok(document.documentElement.scrollWidth <= innerWidth, 'nothing is wider than the screen ' + document.documentElement.scrollWidth);
+  ok(!Imminent.missing.size, 'every sentence is translated ' + [...Imminent.missing].slice(0, 4).join(' / '));
+  ok(!/undefined|\bnull\b|NaN|\[object|\{\w+\}|\]\(/.test(document.body.innerText), 'no broken words in the text');
+  const cut = $$('main *, .top *, .foot *').filter(e => e.offsetParent && !e.matches('.vh, .vh *, svg *, .st-menu *') && (e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1) && e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && !e.closest('.street, .leaflet-container'));
+  ok(!cut.length, 'no text leaves the screen ' + cut.map(e => e.textContent.trim().slice(0, 30)).slice(0, 3));
+  const small = $$('button,select,.btn,summary,.foot a').filter(e => e.offsetParent && e.getBoundingClientRect().height < 44);
+  ok(!small.length, 'buttons are at least 44 pixels tall ' + small.map(e => e.textContent.trim()).slice(0, 3));
+  return rows;
+};
+const LANGS = ['es', 'ko', 'zh'];
+
 const CHECKS = [
   ...PAGES.map(p => ({ name: p, url: p + '.html', run: everyPage })),
   { name: 'every task opens from its link', url: 'journey.html', run: async () => {
@@ -51,9 +69,13 @@ const CHECKS = [
     rows.push([localStorage.getItem('imminent') === null, 'nothing is kept on the device before the person agrees']);
     q('#keep').click(); rows.push([JSON.parse(localStorage.getItem('imminent')).p.customTasks.length === 1 && !sessionStorage.getItem('imminent-guest'), 'Keep it on this device works']);
     return rows; } },
+  { name: 'finishing a task without a link', url: 'journey.html', run: async () => {
+    const q = s => document.querySelector(s), title = q('#task-title').textContent; while (q('#step-next')) q('#step-next').click(); q('#finish').click(); const stays = q('#task-title').textContent === title && document.activeElement.id === 'next-task';
+    q('#next-task').click(); await new Promise(r => setTimeout(r, 200)); return [[stays, 'the finished task stays open and offers the next one'], [document.activeElement.id === 'task-title' && q('#task-title').textContent !== title, 'the next task opens and gets the focus']]; } },
+  { name: 'very long words', url: 'journey.html', run: () => { const q = s => document.querySelector(s); q('#own-new').value = 'x'.repeat(100); q('[data-form=own] button').click(); return [[document.documentElement.scrollWidth <= innerWidth, 'a long word does not make the page wider']]; } },
   { name: 'old progress', url: 'profile.html', local: kept, run: () => {
     const t = document.body.innerText;
-    return [[/Hello, Mina/.test(t), 'name'], [U.status({ id: 'banking' }) === 'completed' && U.S.journey.banking.notes === 'Bring ID', 'finished task and notes'], [/1 of 27 tasks and 1 of 33/.test(t), 'counts'], [/Know your rights guides/.test(t) && /USAHello/.test(t), 'saved links'], [U.S.customTasks.length === 1, 'own task kept, damaged one dropped'], [U.S.plan.needs.join() === 'work', 'plan repaired'], [document.querySelector('#where').value === 'Sacramento County, CA', 'county']]; } },
+    return [[/Hello, Mina/.test(t), 'name'], [U.status({ id: 'banking' }) === 'completed' && U.S.journey.banking.notes === 'Bring ID', 'finished task and notes'], [/Tasks: 1 of 27. English lessons: 1 of 33/.test(t), 'counts'], [/Know your rights guides/.test(t) && /USAHello/.test(t), 'saved links'], [U.S.customTasks.length === 1, 'own task kept, damaged one dropped'], [U.S.plan.needs.join() === 'work', 'plan repaired'], [document.querySelector('#where').value === 'Sacramento County, CA', 'county']]; } },
   { name: 'old progress in My Journey', url: 'journey.html#task-personal-abc', local: kept, run: () => [[document.querySelector('details#task-personal-abc').open, 'link to an own task opens it'], [/Call my cousin/.test(document.body.innerText), 'own task shown'], [/follows/.test(document.querySelector('.order').textContent), 'the plan is still used']] },
   { name: 'broken saved data', url: 'index.html', local: { 'imminent-demo-profile': '1', imminent: '{broken' }, run: () => [[!!document.querySelector('.hero .btn'), 'Home still opens']] },
   { name: 'delete everything', url: 'profile.html', local: kept, run: async () => { window.confirm = () => true; document.querySelector('#forget').click(); await new Promise(r => setTimeout(r, 200)); return [[localStorage.length === 0 && sessionStorage.length === 0, 'nothing is left'], [/0 of 27/.test(document.body.innerText), 'the page shows it']]; } },
@@ -99,6 +121,22 @@ const CHECKS = [
     const names = ['about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'], foot = [...document.querySelectorAll('.foot a')].map(a => a.getAttribute('href')), short = () => /not legal advice/.test(document.querySelector('main').innerText), see = async u => { const f = document.createElement('iframe'); f.src = u; document.body.append(f); await new Promise(r => setTimeout(r, 900)); return /not legal advice/.test(f.contentDocument.querySelector('main').innerText); };
     const [ice, task, com] = await Promise.all(['ice.html', 'journey.html#task-find-legal-help', 'communities.html#legal'].map(see));
     return [[names.every(n => foot.includes(n + '.html')), 'all six are in the footer'], [short() && ice && task && com, 'every immigration page has the short disclaimer']]; } },
-  { name: 'languages', url: 'index.html', run: () => { document.querySelector('#lang-ko').click(); const ko = document.querySelector('#menu-button').innerText.trim() === '메뉴' && !document.querySelector('#lang-note').hidden && localStorage.getItem('imminent-lang') === 'ko'; document.querySelector('#lang-en').click(); return [[ko, 'the menu changes to Korean and says the pages are in English'], [document.querySelector('#lang-note').hidden, 'and back']]; } }
+  { name: 'languages', url: 'index.html', run: async () => {
+    const f = document.createElement('iframe'), wait = ms => new Promise(r => setTimeout(r, ms)), q = s => f.contentDocument.querySelector(s); f.src = 'index.html?frame'; document.body.append(f); await wait(700);
+    q('#lang-ko').click(); await wait(900); const rows = [[q('#menu-button').innerText.trim() === '메뉴' && /[가-힣]/.test(q('h1').innerText) && !q('#lang-note').hidden && localStorage.getItem('imminent-lang') === 'ko', 'the whole page changes to Korean']];
+    q('#lang-note button').click(); await wait(900); rows.push([/next step/.test(q('h1').innerText) && q('#lang-note').hidden, 'and back to English']); return rows; } },
+  { name: 'first visit in another language', url: 'index.html', run: async () => {
+    const f = document.createElement('iframe'), wait = ms => new Promise(r => setTimeout(r, ms)); document.body.append(f); await wait(50);
+    const html = (await (await fetch('index.html')).text()).replace('<head>', `<head><base href="${location.href}"><script>Object.defineProperty(navigator, 'languages', { value: ['fr-FR', 'es-MX', 'en-US'] })<\/script>`);
+    f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close(); await wait(900);
+    const b = f.contentDocument.querySelector('#lang-note button'); return [[document.querySelector('#lang-note').hidden, 'English browsers see no offer'], [b && b.textContent === 'Leer en español' && b.lang === 'es', 'a Spanish browser gets a link to Spanish']]; } },
+  ...LANGS.flatMap(l => PAGES.map(p => ({ name: `${p} (${l})`, url: `${p}.html?lang=${l}`, run: translated }))),
+  ...LANGS.map(l => ({ name: `every task and lesson (${l})`, url: `journey.html?lang=${l}`, run: async () => {
+    const wide = []; for (const x of U.TASKS) { location.hash = 'task-' + x.id; await new Promise(r => setTimeout(r, 25)); document.querySelectorAll('details').forEach(d => { d.open = true; }); if (document.documentElement.scrollWidth > innerWidth) wide.push(x.id); }
+    return [[!wide.length, 'no task is wider than the screen ' + wide], [!Imminent.missing.size, 'every sentence is translated ' + [...Imminent.missing].slice(0, 4).join(' / ')]]; } })),
+  ...LANGS.map(l => ({ name: `search (${l})`, url: `search.html?lang=${l}`, run: async () => {
+    const rows = [], WORDS = { es: [['abogado', 'find-legal-help'], ['renta', 'understand-renting'], ['autobús', 'transportation'], ['escuela', 'school-enrollment'], ['trabajo', 'job']], ko: [['변호사', 'find-legal-help'], ['월세', 'understand-renting'], ['버스', 'transportation'], ['학교', 'school-enrollment'], ['영어 수업', 'english']], zh: [['律师', 'find-legal-help'], ['房租', 'understand-renting'], ['公交', 'transportation'], ['学校', 'school-enrollment'], ['找律师', 'find-legal-help']] };
+    for (const [w, want] of WORDS[Imminent.lang]) { location.hash = encodeURIComponent(w); await new Promise(r => setTimeout(r, 60)); const got = [...document.querySelectorAll('main .links a')].map(a => a.getAttribute('href')).join(' '); rows.push([got.includes(want), `“${w}” finds ${want}: ${got.slice(0, 160)}`]); }
+    return rows; } }))
 ];
 module.exports = { PAGES, CHECKS };
