@@ -4,7 +4,10 @@ Imminent.run(() => {
 const { esc, S } = U, tr = U.t, rich = U.rich;
 const hash = () => decodeURIComponent(location.hash.slice(1));
 /* Also understands older links: #stage-housing-daily-life and #stage-3. */
-const openTask = () => {
+/* The open task stays open until the address changes, also after it is finished. */
+let shown = {};
+const openTask = () => { const h = hash(); if (shown.h !== h) shown = { h, task: pickTask() }; return shown.task; };
+const pickTask = () => {
   const h = hash();
   if (h.startsWith('task-')) { const t = U.taskById(h.slice(5)); if (t) return t; }
   if (h.startsWith('stage-')) { const id = h.slice(6), i = /^\d+$/.test(id) ? id - 1 : DATA.stages.findIndex(s => s.id === id), l = U.stageTasks(i); if (l.length) return l.find(t => !U.finished(t)) || l[0]; }

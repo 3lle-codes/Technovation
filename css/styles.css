@@ -138,7 +138,7 @@ section.read>*{grid-column:2}section.read>h2{grid-column:1;grid-row:1/span 30}
 /* My Journey */
 section.do{margin-top:var(--gap-half)}.step-count{color:var(--blue);font-weight:700;font-size:1.15rem}.step-now{font-size:clamp(2rem,4vw,3.3rem);font-weight:800;letter-spacing:-.025em;line-height:1.14;margin:14px 0 40px;max-width:24ch;text-wrap:balance}
 .read+.read:has(>.more){margin-top:var(--gap-half)}.near{margin-top:28px;color:var(--soft)}
-.floors .own{display:block}.floor{display:flex;gap:14px;align-items:flex-start}.floor .st{margin-top:16px}.floor .more{flex:1;border:0}
+.floors .own{display:block}.floor{display:flex;gap:14px;align-items:flex-start}.floor .st{margin-top:16px}.floor .more{flex:1;border:0;min-width:0;overflow-wrap:anywhere}
 .one-line{margin-top:32px;max-width:640px}
 .end{margin-top:var(--gap);padding-top:72px}.order{margin-top:16px}.end .order a{color:var(--blue-dark)}
 /* Lessons */
@@ -166,6 +166,8 @@ section.do{margin-top:var(--gap-half)}.step-count{color:var(--blue);font-weight:
 /* Search and Circle */
 .big-find{max-width:720px;margin-top:32px}.type{font-size:1.2rem;margin:48px 0 16px}.links+.more{border-top:0}.post-text{white-space:pre-wrap}
 
+[data-page=missing] .plain .btn{margin-top:28px}[data-page=missing] .links{margin-top:40px}
+
 /* ---------- 8 Small screens and motion ---------- */
 @media (max-width:860px){
 :root{--t-body:1.125rem}
@@ -177,7 +179,7 @@ section.do{margin-top:var(--gap-half)}.step-count{color:var(--blue);font-weight:
 .bubble{padding:26px 26px 30px}.bubble>svg{left:34px}.bubble::after{left:44px}.speaker{width:150px}
 .place .in{gap:0}.place .in>div:first-child{padding-block:36px 0}.building{padding-top:28px}.building>svg{height:230px}.building .you{width:120px;left:4px}
 .more summary{min-height:72px;font-size:1.15rem}
-.book h1{width:100%}.book p{display:grid;gap:4px;flex:1 1 0;min-width:0}.book select{width:100%;min-width:0;padding-left:12px;text-overflow:ellipsis}.lesson .in{padding-top:32px}.big{padding:28px 26px 34px}
+.book h1{width:100%}.book p{display:grid;gap:4px;flex:1 1 0;min-width:0}.book p:last-child{flex-grow:1.3}.book select{width:100%;min-width:0;padding-left:12px;text-overflow:ellipsis}.lesson .in{padding-top:32px}.big{padding:28px 26px 34px}
 .cast{margin-inline:-8px}.cast .you{width:44%;margin-left:0}.cast .clerk{width:50%}.cast .clerk svg{max-height:180px}
 .ask .in{padding-top:32px}.ask h1{margin-bottom:24px}.ask-row{grid-template-columns:1fr 130px}.ask .bubble{grid-area:1/1/2/3;margin-bottom:172px}.ask .speaker{grid-area:1/2;width:130px}.ask .bubble>svg{right:44px}.ask .bubble::after{right:54px}
 .plan li{padding-left:52px}.plan li::before{font-size:2rem;top:20px}.floors .side{white-space:normal;text-align:right}

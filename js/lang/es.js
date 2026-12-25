@@ -985,5 +985,15 @@ Imminent.add({
 'needs action soon': 'que hay que atender pronto',
 
 /* Page title */
-'Imminent: your next step in the United States': 'Imminent: su próximo paso en Estados Unidos'
+'Imminent: your next step in the United States': 'Imminent: su próximo paso en Estados Unidos',
+
+/* Page not found */
+'We can’t find that page': 'No encontramos esa página',
+'The link may be old, or the address may have a typing mistake. Your saved progress is safe.': 'El enlace puede ser viejo o la dirección puede tener un error. Su progreso guardado está a salvo.',
+'Go to Home': 'Ir a Inicio',
+'Look for it here': 'Búsquela aquí',
+'Page not found': 'Página no encontrada',
+
+/* Every page */
+'Notes about this page': 'Avisos sobre esta página'
 });

@@ -4,7 +4,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Where we are
 
-**Alessandra chose design D, "Your street", on December 24, 2026, and asked for it on every page and pushed to GitHub. That is done on the branch `finish-imminent`. It is not merged, so the public website has not changed. Phases 6 and 7 are done too. Alessandra approved opening the pull request (into `main` of 3lle-codes/Technovation), but not merging it. Next: Phase 8.**
+**Alessandra chose design D, "Your street", on December 24, 2026, and asked for it on every page and pushed to GitHub. That is done on the branch `finish-imminent`. Phases 6 and 7 are done too. Pull request 26, with phases 1 to 6, was merged on December 24, 2026, so that part is on the public website: https://3lle-codes.github.io/Technovation/. Phases 7 and 8 are on the branch `finish-imminent` and need a new pull request. All 8 phases are done. STOP here: do not merge or deploy until Alessandra says so.**
 
 | Phase | State |
 |---|---|
@@ -15,18 +15,18 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 | 5. Communities, map, search | Done, except more groups (see "Left out") |
 | 6. Privacy, terms, disclaimer, accessibility, about, credits, `LEGAL-REVIEW.md` | Done, except the name and email |
 | 7. Languages (Spanish, Korean, Chinese page text) | Done. Every page is translated by computer and says so. Native speakers still need to check `translations/*.csv` |
-| 8. Testing and launch kit, then STOP | Not started |
+| 8. Testing and launch kit, then STOP | Done. The launch kit is in `launch/`. Nothing was sent or posted |
 
 ## Needs Alessandra
 
-1. Before publishing: the public name and email. On December 24 she said to leave them blank with a placeholder, because the site is not officially published yet. Put them in `CONTACT` at the top of `js/pages/info.js`.
+1. The public name and email. On December 24 she said to leave them blank with a placeholder, because the site is not "officially" published yet. The merge of pull request 26 did put it on the public address, with the placeholder. Put them in `CONTACT` at the top of `js/pages/info.js`.
 2. She has not answered these two, so the recommended choice is live on the branch. She can change it:
    - Profile stays, saved only on the person's device.
    - Community Circle is now a page of real groups. The practice forum is gone, because nobody else could see the posts.
-3. Read the English on every page. Translating starts after that.
+3. Read the English on every page. Find native speakers for the other three languages.
 4. The logo was drawn by a team member (she said so on December 24). Ask that person to agree in writing that Imminent may use it.
 5. Ask a real attorney the questions in `LEGAL-REVIEW.md`. The pages lower the risk but can't guarantee that nobody will sue.
-6. Say if a pull request can be opened.
+6. Open and merge a pull request for phases 7 and 8 when she is ready. The flyer codes for Spanish, Korean and Chinese need it.
 
 ## How the site is built now
 
@@ -37,6 +37,8 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 - `js/pages/`: one file for each page. `language.js` makes two pages (lessons, pronunciation) and `help.js` makes two (immigration, ICE).
 - `js/pages/info.js`: the six trust pages (privacy, terms, disclaimer, accessibility, about, credits), the contact details and the start date.
 - `assets/leaflet/`: the map code, version 1.9.4, stored here with its license. `data/region-outline.js`: county lines, used if the map pictures don't load.
+- `404.html`, `sitemap.xml`, `assets/share.png`: page not found, list of pages for search engines, picture for shared links.
+- `launch/`: plan, contacts, emails, posts and flyers.
 - `tests/checks.js`: the checks. `tests/smoke.js`: runs them with `npm test`.
 
 ## Decisions made
@@ -69,10 +71,14 @@ Left out, because their own website did not confirm enough:
 
 ## Tested on December 24, 2026
 
-- In Chrome at 360, 768 and 1280 px: every page, all 27 task links, steps, notes, own tasks, saving, progress saved by the older version, damaged saved data, deleting data, lessons, recording, the planner, group search, map, site search and the menu language. All passed.
-- Also: text contrast, blocked storage, no sideways scrolling at 640 px (like 200% zoom), and every outside link. Some official sites block scripts, so those were opened in a browser.
-- "Getting Started" on the street gives a contrast warning. It is a false alarm: the words sit on white.
-- Not tested: Safari, Firefox, real phones, screen readers. `npm test` itself has not run, because Playwright is not installed here. The same checks ran through another Chrome tool.
+All in Chrome, on a Mac.
+- `npm test`: all 291 check runs pass (97 checks, each at 360, 768 and 1280 px). They cover every page in four languages, all 27 tasks, saving, progress from the older version, damaged data, deleting, lessons, recording, the planner, groups, map and search. If Playwright can't find its browser, run `CHROME=/path/to/chrome npm test`.
+- Every button, menu and choice was clicked (106), every link between pages was opened (77), and every form got good, empty and strange answers.
+- Every page was used with only the keyboard. An automated accessibility check (axe) found no problems on any page.
+- 320 px wide, 200% zoom, blocked storage, full storage, no microphone, no voices. On slow 3G with a slow phone, a page opens in about 5 seconds (about 180 KB).
+- Outside links: some official sites refuse scripts. Those were opened in a browser earlier the same day.
+- Not tested: Safari, Firefox, real phones and screen readers.
+- Phase 8 fixed: finishing a task opened from Home jumped away before you could see "Next"; very long words made My Journey too wide; the translation note was not inside a landmark; browsers with no speech tool are handled more safely.
 
 ## For later phases
 
@@ -80,7 +86,9 @@ Left out, because their own website did not confirm enough:
 - When the site is published, change `DATE` in `js/pages/info.js` to that day.
 - If the site ever loads or saves something new, change the Privacy page.
 - Native speakers need to check the Spanish, Korean and Chinese text. Send them `translations/es.csv`, `ko.csv` or `zh.csv`. Put their fixes into `js/lang/`. When a whole language is checked, change the note at the top of the pages (`lang-note` in `js/core.js`) and the Accessibility page.
-- Phase 8: share picture, `sitemap.xml`, 404 page.
+- The address of the public website is written in the share tags of each page, `sitemap.xml`, `404.html`, `launch/` and the flyer codes. If the address changes, change it there.
+- A browser in Spanish, Korean or Chinese gets a link to that language on the first visit. The picker stays inside the Menu.
+- `launch/` is public too, because GitHub publishes the whole folder. Don't put private answers from groups in `CONTACTS.csv` there. Keep your own copy.
 
 ## Rules from the brief
 

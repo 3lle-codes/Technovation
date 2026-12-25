@@ -126,10 +126,10 @@ const lessonKey = (topic, level) => topic + (DATA.lessons[topic].length === 6 ? 
 const lessonTotal = Object.values(DATA.lessons).reduce((n, l) => n + l.length, 0);
 const lessonsDone = () => Object.values(S.ld).filter(Boolean).length;
 /* Voices stored on the device come first. Other voices send the phrase to the company that makes them. */
-const voices = () => { const all = 'speechSynthesis' in window ? speechSynthesis.getVoices().filter(v => /^en[-_]US$/i.test(v.lang)) : [], own = all.filter(v => v.localService); return own.length ? own : all; };
+const voices = () => { const all = window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^en[-_]US$/i.test(v.lang)) : [], own = all.filter(v => v.localService); return own.length ? own : all; };
 const voice = () => { const list = voices(); return list.find(v => v.voiceURI === S.voice) || list.find(v => v.default) || list[0]; };
 const say = (text, slow) => {
-  if (!('speechSynthesis' in window)) return toast(t('This browser can’t read out loud. You can still read the words.'));
+  if (!window.speechSynthesis) return toast(t('This browser can’t read out loud. You can still read the words.'));
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = slow ? .6 : .9;
   const v = voice(); if (v) u.voice = v;
@@ -183,9 +183,12 @@ const frame = () => {
 <div class="menu-lang"><p id="lang-label">${esc(w('language'))}</p><ul aria-labelledby="lang-label">${Object.entries(DATA.words).map(([k, v]) => `<li><button type="button" id="lang-${k}" lang="${k === 'zh' ? 'zh-Hans' : k}" data-do="lang" data-value="${k}" ${k === S.lang ? 'aria-current="true"' : ''}>${v.n}</button></li>`).join('')}</ul></div></div>`;
   document.getElementById('foot').innerHTML = `<p>${esc(w('proto'))}</p><nav aria-label="${t('All pages')}"><ul>${FOOT.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav><nav aria-label="${t('About Imminent')}"><ul>${RULES.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>`;
   const legal = ['privacy', 'terms', 'disclaimer'].includes(page), note = document.getElementById('lang-note'); note.hidden = S.lang === 'en';
+  /* First visit, and the browser is in one of our languages: offer it. */
+  const offer = Imminent.chosen ? '' : (navigator.languages || []).map(x => x.slice(0, 2)).find(x => x === 'en' || DATA.words[x]);
+  if (offer && offer !== 'en') { note.hidden = false; note.innerHTML = `<button type="button" class="link" lang="${offer === 'zh' ? 'zh-Hans' : offer}" data-do="lang" data-value="${offer}">${{ es: 'Leer en español', ko: '한국어로 보기', zh: '查看简体中文' }[offer]}</button>`; }
   if (S.lang !== 'en') note.innerHTML = `${t('A computer translated this page. A person has not checked it yet.')} ${legal ? t('The English page is the official one.') + ' ' : ''}<button type="button" class="link" lang="en" data-do="lang" data-value="en">Read it in English</button>`;
 };
-document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">${t('Skip to content')}</a><header class="top" id="top"></header><dialog class="menu" id="menu" aria-label="${t('Menu')}"></dialog><p class="note-bar" id="lang-note" hidden></p><p class="note-bar" id="trouble" role="status"></p>`);
+document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">${t('Skip to content')}</a><header class="top" id="top"></header><dialog class="menu" id="menu" aria-label="${t('Menu')}"></dialog><aside aria-label="${t('Notes about this page')}"><p class="note-bar" id="lang-note" hidden></p><p class="note-bar" id="trouble" role="status"></p></aside>`);
 document.body.insertAdjacentHTML('beforeend', '<footer class="foot" id="foot"></footer><p class="toast" id="toast" role="status"></p>');
 const main = document.getElementById('main'), menu = document.getElementById('menu');
 frame();

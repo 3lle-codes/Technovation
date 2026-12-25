@@ -34,7 +34,7 @@ const studioPage = () => {
 <section class="in read last">${voices()}${U.more('tips', t('Words to know'), U.words(U.vocabulary(l)))}<div class="actions after"><button type="button" class="link" id="mark" data-do="mark" aria-pressed="${!!S.done.pron}">${S.done.pron ? t('Practice marked done. Undo') : t('Mark practice done')}</button><a href="language.html">${t('Back to the lesson')}</a></div></section>`;
 };
 U.start(() => studio ? studioPage() : lessonPage());
-if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => U.draw());
+if (window.speechSynthesis) speechSynthesis.addEventListener?.('voiceschanged', () => U.draw());
 
 const change = (c, l) => { if (recorder?.state === 'recording') recorder.stop(); S.cx = c; if (l !== S.lv) S.done.level = true; S.lv = l; pick = null; micNote = ''; if (clip) URL.revokeObjectURL(clip); clip = ''; U.save(); };
 U.act.topic = b => { change(b.value, S.lv); U.draw('topic'); };

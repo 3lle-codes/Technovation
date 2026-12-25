@@ -14,10 +14,10 @@ DATA.help.forEach(l => [l.name, l.kind, l.detail].forEach(x => add('Immigration 
 const info = read('js/pages/info.js'), block = info.slice(info.indexOf('const PAGES'), info.indexOf('const [title'));
 for (const m of block.matchAll(/'((?:[^'\\]|\\.)*)'/g)) add('Privacy, terms and similar', m[1]);
 page('js/pages/info.js', 'Privacy, terms and similar');
-[['timeline', 'Build your journey'], ['communities', 'Communities'], ['circle', 'Community Circle'], ['profile', 'Profile'], ['search', 'Search'], ['language', 'Lessons']].forEach(([f, w]) => page(`js/pages/${f}.js`, w));
+[['timeline', 'Build your journey'], ['communities', 'Communities'], ['circle', 'Community Circle'], ['profile', 'Profile'], ['search', 'Search'], ['language', 'Lessons'], ['missing', 'Page not found']].forEach(([f, w]) => page(`js/pages/${f}.js`, w));
 Object.values(DATA.kinds).forEach(x => add('Communities', x)); DATA.groups.forEach(g => { add('Communities', g.about); (g.languages || []).forEach(x => add('Communities', x)); });
 for (const [topic, list] of Object.entries(DATA.lessons)) { add('Lessons', topic); list.forEach(l => { [l.title, l.question, l.because, l.tip, ...l.words.split(' · ').map(x => x.split(': ')[1])].forEach(x => add(`Lesson: ${l.phrase}`, x)); }); }
-fs.readdirSync(root).filter(f => f.endsWith('.html')).forEach(f => { const title = read(f).match(/<title>(.*?)<\/title>/)[1]; if (!title.includes('|')) add('Page title', title); });
+fs.readdirSync(root).filter(f => f.endsWith('.html')).forEach(f => { const title = read(f).match(/<title>(.*?)<\/title>/)[1]; add('Page title', title.replace(' | Imminent', '')); });
 module.exports = { all };
 
 if (require.main === module) {

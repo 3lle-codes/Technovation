@@ -985,5 +985,15 @@ Imminent.add({
 'needs action soon': '需要尽快处理的',
 
 /* Page title */
-'Imminent: your next step in the United States': 'Imminent：你在美国的下一步'
+'Imminent: your next step in the United States': 'Imminent：你在美国的下一步',
+
+/* Page not found */
+'We can’t find that page': '找不到这个页面',
+'The link may be old, or the address may have a typing mistake. Your saved progress is safe.': '链接可能过时了，或者地址输入有误。你保存的进度没有受影响。',
+'Go to Home': '前往首页',
+'Look for it here': '在这里找找看',
+'Page not found': '找不到页面',
+
+/* Every page */
+'Notes about this page': '关于本页面的说明'
 });

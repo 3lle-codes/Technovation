@@ -15,7 +15,7 @@ if (lang !== 'en' && read(() => localStorage.getItem(KEY)) !== lang) document.ad
 let list = {}, waiting = lang === 'en' ? null : [];
 const missing = new Set();
 const Imminent = window.Imminent = {
-  lang, missing, locale: { en: 'en-US', es: 'es-US', ko: 'ko-KR', zh: 'zh-CN' }[lang],
+  lang, missing, chosen: !!(asked || saved), locale: { en: 'en-US', es: 'es-US', ko: 'ko-KR', zh: 'zh-CN' }[lang],
   add: x => { list = x; },
   /* t('Step {k} of {n}', { k: 1, n: 3 }) gives the sentence in the chosen language. */
   t: (text, values) => { const now = list[text] ?? (lang !== 'en' && text && missing.add(text), text); return values ? now.replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all) : now; },

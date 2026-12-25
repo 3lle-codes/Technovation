@@ -985,5 +985,15 @@ Imminent.add({
 'needs action soon': '곧 처리해야 하는',
 
 /* Page title */
-'Imminent: your next step in the United States': 'Imminent: 미국 생활, 다음에 할 일'
+'Imminent: your next step in the United States': 'Imminent: 미국 생활, 다음에 할 일',
+
+/* Page not found */
+'We can’t find that page': '페이지를 찾을 수 없습니다',
+'The link may be old, or the address may have a typing mistake. Your saved progress is safe.': '링크가 오래되었거나 주소를 잘못 입력했을 수 있습니다. 저장된 진행 상황은 그대로 있습니다.',
+'Go to Home': '홈으로 가기',
+'Look for it here': '여기서 찾아보세요',
+'Page not found': '페이지를 찾을 수 없음',
+
+/* Every page */
+'Notes about this page': '이 페이지 안내'
 });

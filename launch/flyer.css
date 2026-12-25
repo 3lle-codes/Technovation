@@ -1,0 +1,18 @@
+/* One Letter page. */
+@page{size:8.5in 11in;margin:0}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff}
+main{width:8.5in;height:11in;margin:auto;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--sky);padding:.5in .65in 0;display:flex;align-items:center;gap:.14in;font-size:.32in}
+header img{width:.62in;border-radius:.08in}
+h1{background:var(--sky);padding:.3in .65in .1in;margin:-1px 0;font-size:.56in;line-height:1.12;max-width:none}
+#street{background:var(--sky);padding:0 .4in;display:grid;grid-template-columns:repeat(6,1fr);align-items:end}
+#street svg{width:100%}
+.low{flex:1;padding:.42in .65in 0;display:grid;grid-template-columns:1fr 2.75in;gap:.5in;align-items:start}
+.low li{font-size:.245in;line-height:1.35;font-weight:600;padding:.19in 0;border-top:1px solid var(--rule)}
+.low li:first-child{border:0;padding-top:0}
+.code p{text-wrap:balance;font-weight:800;font-size:.21in;line-height:1.25}
+.code svg{width:2.75in;height:2.75in;margin:.02in 0 .02in -.24in}
+.code .address{font-size:.142in;font-weight:600;overflow-wrap:anywhere}
+footer{padding:.15in .65in .4in;font-size:.155in;line-height:1.45}
+footer p+p{margin-top:.05in;color:var(--soft)}

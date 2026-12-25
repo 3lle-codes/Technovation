@@ -66,3 +66,13 @@ AI also helped with earlier versions of the site. The git history shows some of 
 **AI built**
 - All the Spanish, Korean and Simplified Chinese page text (931 sentences in each language), and the code that shows it. No native speaker has checked it. Every page says so.
 - One CSV file per language for reviewers, in `translations/`.
+
+## Phase 8: tests and launch kit (December 24, 2026)
+
+**AI built**
+- The tests, the "page not found" page and the share picture.
+- The launch kit in `launch/`: plan, contact list, emails, posts, video scripts and flyers. The contacts were read on each group's own website. The Spanish, Korean and Chinese flyers were translated by computer.
+
+**Alessandra does**
+- Everything that goes out: sending emails, posting, printing and visiting. AI sent nothing.
+- She opened and merged the first pull request, or someone on her team did. AI did not.

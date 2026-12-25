@@ -1,6 +1,6 @@
 /* What must keep working. Each check runs inside the page, in a real browser.
    url: the page to open. local / session: what is saved in the browser before it opens. run: returns [passed, label] rows. */
-const PAGES = ['index', 'journey', 'timeline', 'language', 'pronunciation', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
+const PAGES = ['index', 'journey', 'timeline', 'language', 'pronunciation', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits', '404'];
 /* Progress exactly as the first version of Imminent saved it, with some damaged parts. */
 const OLD = { v: 1, p: { name: 'Mina', pref: 'Korean', lang: 'en', goal: 'work', lv: 'B1', done: { level: true, english: true }, ld: { 'Everyday lifeA1': 1 }, saved: { rights: true, eng: true }, county: 'Sacramento County, CA', plan: { arrival: 'new', needs: ['work', 'wrong'], children: 'no', builtAt: '2026-12-01' }, journey: { banking: { status: 'completed', notes: 'Bring ID', date: '' }, 'find-services': { status: 'odd', notes: 5 }, transportation: null }, customTasks: [{ id: 'personal-abc', title: 'Call my cousin', what: 'Ask about the bus' }, { id: 'bad', title: 'x' }], cx: 'Workplace', voice: '' } };
 const kept = { 'imminent-demo-profile': '1', imminent: JSON.stringify(OLD) };
@@ -69,6 +69,10 @@ const CHECKS = [
     rows.push([localStorage.getItem('imminent') === null, 'nothing is kept on the device before the person agrees']);
     q('#keep').click(); rows.push([JSON.parse(localStorage.getItem('imminent')).p.customTasks.length === 1 && !sessionStorage.getItem('imminent-guest'), 'Keep it on this device works']);
     return rows; } },
+  { name: 'finishing a task without a link', url: 'journey.html', run: async () => {
+    const q = s => document.querySelector(s), title = q('#task-title').textContent; while (q('#step-next')) q('#step-next').click(); q('#finish').click(); const stays = q('#task-title').textContent === title && document.activeElement.id === 'next-task';
+    q('#next-task').click(); await new Promise(r => setTimeout(r, 200)); return [[stays, 'the finished task stays open and offers the next one'], [document.activeElement.id === 'task-title' && q('#task-title').textContent !== title, 'the next task opens and gets the focus']]; } },
+  { name: 'very long words', url: 'journey.html', run: () => { const q = s => document.querySelector(s); q('#own-new').value = 'x'.repeat(100); q('[data-form=own] button').click(); return [[document.documentElement.scrollWidth <= innerWidth, 'a long word does not make the page wider']]; } },
   { name: 'old progress', url: 'profile.html', local: kept, run: () => {
     const t = document.body.innerText;
     return [[/Hello, Mina/.test(t), 'name'], [U.status({ id: 'banking' }) === 'completed' && U.S.journey.banking.notes === 'Bring ID', 'finished task and notes'], [/Tasks: 1 of 27. English lessons: 1 of 33/.test(t), 'counts'], [/Know your rights guides/.test(t) && /USAHello/.test(t), 'saved links'], [U.S.customTasks.length === 1, 'own task kept, damaged one dropped'], [U.S.plan.needs.join() === 'work', 'plan repaired'], [document.querySelector('#where').value === 'Sacramento County, CA', 'county']]; } },
@@ -121,6 +125,11 @@ const CHECKS = [
     const f = document.createElement('iframe'), wait = ms => new Promise(r => setTimeout(r, ms)), q = s => f.contentDocument.querySelector(s); f.src = 'index.html?frame'; document.body.append(f); await wait(700);
     q('#lang-ko').click(); await wait(900); const rows = [[q('#menu-button').innerText.trim() === '메뉴' && /[가-힣]/.test(q('h1').innerText) && !q('#lang-note').hidden && localStorage.getItem('imminent-lang') === 'ko', 'the whole page changes to Korean']];
     q('#lang-note button').click(); await wait(900); rows.push([/next step/.test(q('h1').innerText) && q('#lang-note').hidden, 'and back to English']); return rows; } },
+  { name: 'first visit in another language', url: 'index.html', run: async () => {
+    const f = document.createElement('iframe'), wait = ms => new Promise(r => setTimeout(r, ms)); document.body.append(f); await wait(50);
+    const html = (await (await fetch('index.html')).text()).replace('<head>', `<head><base href="${location.href}"><script>Object.defineProperty(navigator, 'languages', { value: ['fr-FR', 'es-MX', 'en-US'] })<\/script>`);
+    f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close(); await wait(900);
+    const b = f.contentDocument.querySelector('#lang-note button'); return [[document.querySelector('#lang-note').hidden, 'English browsers see no offer'], [b && b.textContent === 'Leer en español' && b.lang === 'es', 'a Spanish browser gets a link to Spanish']]; } },
   ...LANGS.flatMap(l => PAGES.map(p => ({ name: `${p} (${l})`, url: `${p}.html?lang=${l}`, run: translated }))),
   ...LANGS.map(l => ({ name: `every task and lesson (${l})`, url: `journey.html?lang=${l}`, run: async () => {
     const wide = []; for (const x of U.TASKS) { location.hash = 'task-' + x.id; await new Promise(r => setTimeout(r, 25)); document.querySelectorAll('details').forEach(d => { d.open = true; }); if (document.documentElement.scrollWidth > innerWidth) wide.push(x.id); }
