@@ -71,8 +71,7 @@ AI also helped with earlier versions of the site. The git history shows some of 
 
 **AI built**
 - The tests, the "page not found" page and the share picture.
-- The launch kit in `launch/`: plan, contact list, emails, posts, video scripts and flyers. The contacts were read on each group's own website. The Spanish, Korean and Chinese flyers were translated by computer.
+- A launch kit (plan, contacts, emails, posts and flyers). Alessandra did not need it, so it was removed the same day. Nothing was sent, posted or printed.
 
 **Alessandra does**
-- Everything that goes out: sending emails, posting, printing and visiting. AI sent nothing.
-- She opened and merged the first pull request, or someone on her team did. AI did not.
+- She, or someone on her team, opened and merged the pull requests. AI did not.
