@@ -36,8 +36,8 @@ const today = p => {
 const town = p => {
   const list = [p.today, ...p.week, ...p.month].filter(Boolean), pc = (n, of) => (n / of * 100).toFixed(2) + '%', box = ([x, y, w, h]) => `left:${pc(x * TOWN.TILE, TOWN.width)};top:${pc(y * TOWN.TILE, TOWN.height)};width:${pc(w * TOWN.TILE, TOWN.width)};height:${pc(h * TOWN.TILE, TOWN.height)}`;
   return `<section class="mini"><h2>${t('Town map')}</h2><div class="mini-town">${TOWN.roads.map(([x, y, w, h]) => w > h ? [x, y + .4, w + .4, 1.2] : [x + .4, y, 1.2, h]).map(r => `<i style="${box(r)}"></i>`).join('')}${TOWN.buildings.map(b => {
-    const i = list.findIndex(id => TOWN.of(id) === b), at = box([b.tile.x, b.tile.y, TOWN.WIDE, TOWN.HIGH]), n = i + 1;
-    return i < 0 ? `<span class="mini-house is-dim" style="${at}"></span>` : `<a class="mini-house" style="${at}" href="${QUESTS.url(list[i])}" aria-label="${t('Step {k}: {step title}. {building}', { k: n, 'step title': title(list[i]), building: esc(t(b.name)) })}"><b>${n}</b></a>`;
+    const i = list.findIndex(id => TOWN.of(id) === b), house = `<img src="assets/town/building-${b.id}.png" alt="" data-art>`, at = box([b.tile.x, b.tile.y, TOWN.WIDE, TOWN.HIGH]), n = i + 1;
+    return i < 0 ? `<span class="mini-house is-dim" style="${at}">${house}</span>` : `<a class="mini-house" style="${at}" href="${QUESTS.url(list[i])}" aria-label="${t('Step {k}: {step title}. {building}', { k: n, 'step title': title(list[i]), building: esc(t(b.name)) })}">${house}<b>${n}</b></a>`;
   }).join('')}</div></section>`;
 };
 /* What we know for this county. It changes with the place. */
