@@ -4,7 +4,7 @@ Imminent.run(() => {
 'use strict';
 const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich, mark = Imminent.mark;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'find-help.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'find-help.html#lines',
+const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'ask.html', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'find-help.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'find-help.html#lines',
   /* The new addresses, docs/CONTRACT.md part 8. town, learn and rights point to the present pages until the new ones are ready. */
   ask: 'ask.html', plan: 'plan.html', town: 'journey.html', learn: 'language.html', find: 'find-help.html', rights: 'immigration.html', settings: 'settings.html' };
 /* Text size. It is remembered on this device, like the language, and set here before anything is drawn, so the text never jumps. */

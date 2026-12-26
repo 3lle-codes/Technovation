@@ -34,7 +34,7 @@ const CITIES = Object.entries(DATA.cities).map(([n, at]) => row('city', n, at));
 const LISTS = [CITIES, Object.entries(DATA.zips).map(([n, at]) => row('zip', n, at)), Object.entries(DATA.counties).map(([n, at]) => row('county', n + ' County', at))];
 /* The county, if we know it for sure. */
 const county = p => !p ? '' : p.kind === 'county' ? p.name.replace(/ County$/, '') : p.kind === 'city' ? Object.keys(DATA.cityCounty).find(c => DATA.cityCounty[c].includes(p.name)) || '' : p.kind === 'zip' ? ZIPS[p.name]?.[1] || '' : '';
-const label = p => p.kind === 'zip' ? ZIPS[p.name] ? `${p.name} · ${ZIPS[p.name][0]}, ${ZIPS[p.name][1]} County` : p.name : ['city', 'county'].includes(p.kind) ? `${p.name}, CA` : p.name || '';
+const label = p => p.kind === 'zip' ? ZIPS[p.name] ? ZIPS[p.name][1] ? `${p.name} · ${ZIPS[p.name][0]}, ${ZIPS[p.name][1]} County` : `${p.name} · ${t('Near {place}', { place: ZIPS[p.name][0] })}` : p.name : ['city', 'county'].includes(p.kind) ? `${p.name}, CA` : p.name || '';
 /* 0: exactly the same. 1: starts with it. 2: a later word starts with it. */
 const rank = (r, q) => { const full = `${r.key} ca`; return r.key === q || full === q ? 0 : full.startsWith(q) ? 1 : r.kind !== 'zip' && ` ${r.key}`.includes(` ${q}`) ? 2 : 9; };
 const search = text => { const q = tidy(text); return q ? LISTS.flatMap(list => list.map(r => ({ r, n: rank(r, q) })).filter(x => x.n < 9).sort((a, b) => a.n - b.n)).slice(0, MOST).map(x => x.r) : []; };

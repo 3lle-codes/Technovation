@@ -7,10 +7,10 @@ const hash = () => decodeURIComponent(location.hash.slice(1));
 let all = hash() === 'all';
 /* Someone who comes straight from Imi's questions gets “here's your plan”. Everyone else gets “Welcome back”. */
 const fresh = (() => { try { return new URL(document.referrer).pathname.endsWith('/' + URLS.ask); } catch { return false; } })();
-const finished = id => U.finished({ id }), quest = id => QUESTS.get(id), title = id => esc(QUESTS.title(id)), place = id => esc(t(TOWN.of(id).name));
+const finished = id => U.finished({ id }), quest = id => QUESTS.get(id), title = id => esc(QUESTS.title(id)), place = id => esc(TOWN.label(TOWN.of(id)));
 const time = id => { const [a, b] = quest(id).minutes; return a === b ? t('About {n} minutes', { n: a }) : t('About {a} to {b} minutes', { a, b }); };
 /* The town or city for the title. A ZIP code is not shown: only its city, when the place box gives one. */
-const city = p => !p || p.kind === 'unknown' ? '' : p.kind === 'zip' ? (/·\s*([^,]+)/.exec(p.label) || [])[1] || '' : /^\d/.test(p.name) ? '' : p.name;
+const city = p => !p || p.kind === 'unknown' ? '' : p.kind === 'zip' ? !p.county ? '' : (/·\s*([^,]+)/.exec(p.label) || [])[1] || '' : /^\d/.test(p.name) ? '' : p.name;
 const heading = a => { const v = { name: esc(a.name), city: esc(city(a.place)) }; return a.name ? v.city ? t('{name}’s plan for settling in {city}', v) : t('{name}’s plan', v) : v.city ? t('Your plan for settling in {city}', v) : t('Your plan'); };
 const greeting = (a, p) => {
   if (!p.today) return '';
@@ -37,7 +37,7 @@ const town = p => {
   const list = [p.today, ...p.week, ...p.month].filter(Boolean), pc = (n, of) => (n / of * 100).toFixed(2) + '%', box = ([x, y, w, h]) => `left:${pc(x * TOWN.TILE, TOWN.width)};top:${pc(y * TOWN.TILE, TOWN.height)};width:${pc(w * TOWN.TILE, TOWN.width)};height:${pc(h * TOWN.TILE, TOWN.height)}`;
   return `<section class="mini"><h2>${t('Town map')}</h2><div class="mini-town">${TOWN.roads.map(([x, y, w, h]) => w > h ? [x, y + .4, w + .4, 1.2] : [x + .4, y - 1, 1.2, h + 2]).map(r => `<i style="${box(r)}"></i>`).join('')}${TOWN.buildings.map(b => {
     const i = list.findIndex(id => TOWN.of(id) === b), house = `<img src="assets/town/building-${b.id}.png" alt="" data-art>`, at = box([b.tile.x, b.tile.y, TOWN.WIDE, TOWN.HIGH]), n = i + 1;
-    return i < 0 ? `<span class="mini-house is-dim" style="${at}">${house}</span>` : `<a class="mini-house" style="${at}" href="${QUESTS.url(list[i])}" aria-label="${t('Step {k}: {step title}. {building}', { k: n, 'step title': title(list[i]), building: esc(t(b.name)) })}">${house}<b>${n}</b></a>`;
+    return i < 0 ? `<span class="mini-house is-dim" style="${at}">${house}</span>` : `<a class="mini-house" style="${at}" href="${QUESTS.url(list[i])}" aria-label="${t('Step {k}: {step title}. {building}', { k: n, 'step title': title(list[i]), building: esc(TOWN.label(b)) })}">${house}<b>${n}</b></a>`;
   }).join('')}</div></section>`;
 };
 /* What we know for this county. It changes with the place. */

@@ -17,5 +17,7 @@ const buildings = [
 ];
 /* Roads are 2 tiles wide: [x, y, width, height] in tiles. The square is in the middle. */
 const roads = [[0, 5, 33, 2], [0, 12, 33, 2], [0, 19, 33, 2], [16, 0, 2, 5], [9, 14, 2, 5], [22, 14, 2, 5]], square = [9, 7, 16, 5];
-root.TOWN = { TILE, WIDE, HIGH, width: 1600, height: 1000, buildings, roads, square, get: id => buildings.find(b => b.id === id), of: quest => buildings.find(b => b.id === root.QUESTS.get(quest)?.building) };
+root.TOWN = { TILE, WIDE, HIGH, width: 1600, height: 1000, buildings, roads, square, get: id => buildings.find(b => b.id === id),
+  /* The name in the chosen language. “Home” is also the name of our first page, and in other languages that is a different word, so the building uses the word for housing there. */
+  label: b => b.id === 'home' && root.Imminent.lang !== 'en' ? root.Imminent.t('Housing') : root.Imminent.t(b.name), of: quest => buildings.find(b => b.id === root.QUESTS.get(quest)?.building) };
 })(typeof window === 'undefined' ? globalThis : window);

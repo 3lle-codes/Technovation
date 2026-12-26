@@ -12,12 +12,13 @@ const names = text => PLACE.search(text).map(p => PLACE.label(p)), kinds = text 
 
 test('every ZIP code has a city and a county from our lists, and they fit together', () => {
   assert.deepEqual(Object.keys(DATA.zipPlaces).sort(), Object.keys(DATA.zips).sort());
-  for (const [zip, [city, county]] of Object.entries(DATA.zipPlaces)) { assert.ok(DATA.cities[city], zip); assert.ok(DATA.counties[county], zip); assert.ok(DATA.cityCounty[county].includes(city), `${zip}: ${city} is in ${county}`); }
+  for (const [zip, [city, county]] of Object.entries(DATA.zipPlaces)) { assert.ok(DATA.cities[city], zip); if (!county) continue; assert.ok(DATA.counties[county], zip); assert.ok(DATA.cityCounty[county].includes(city), `${zip}: ${city} is in ${county}`); }
 });
 test('sample ZIP codes', () => {
-  const want = { 95746: 'Granite Bay, Placer', 95616: 'Yolo', 95762: 'El Dorado Hills, El Dorado', 95814: 'Sacramento, Sacramento', 95691: 'West Sacramento, Yolo', 95678: 'Roseville, Placer', 95630: 'Folsom, Sacramento', 95901: 'Marysville, Yuba', 95993: 'Yuba City, Sutter', 96150: 'El Dorado', 95648: 'Lincoln, Placer', 95991: 'Sutter' };
+  const want = { 95746: 'Granite Bay, Placer', 95616: 'Davis, Yolo', 95762: 'El Dorado Hills, El Dorado', 95814: 'Sacramento, Sacramento', 95691: 'West Sacramento, Yolo', 95678: 'Roseville, Placer', 95630: 'Folsom, Sacramento', 95901: 'Marysville, Yuba', 95993: 'Yuba City, Sutter', 96150: 'South Lake Tahoe, El Dorado', 95648: 'Lincoln, Placer', 95991: 'Yuba City, Sutter', 95624: 'Elk Grove, Sacramento', 95670: 'Rancho Cordova, Sacramento', 95695: 'Woodland, Yolo' };
   for (const zip in want) assert.ok(DATA.zipPlaces[zip].join(', ').endsWith(want[zip]), `${zip}: ${DATA.zipPlaces[zip]}`);
 });
+test('a ZIP code that is mostly outside our counties gives no county', () => { assert.equal(PLACE.county({ kind: 'zip', name: '95620' }), ''); assert.match(PLACE.label({ kind: 'zip', name: '95620' }), /^95620 · Near /); });
 test('a ZIP code as a place', () => {
   const p = PLACE.find('95746'); assert.deepEqual(p, { kind: 'zip', name: '95746', label: '95746 · Granite Bay, Placer County', county: 'Placer', zip: '95746', lat: p.lat, lon: p.lon });
   assert.equal(PLACE.county({ kind: 'zip', name: '95746' }), 'Placer', 'also a place that an older version saved'); assert.equal(PLACE.find(PLACE.label(p)).name, '95746', 'its label finds it again');
