@@ -1,24 +1,20 @@
-/* Home */
+/* Home. It asks one thing: build your journey. The street is the second way in. */
 Imminent.run(() => {
 'use strict';
-const { esc, t, TASKS } = U;
-/* A small drawing, a title and one line for each way forward. */
-const WAYS = [
-  ['immigration.html', ART.small(1), t('Immigration Support'), t('Find a real lawyer or accredited representative.')],
-  ['ice.html', ART.paper, t('ICE information'), t('Official pages and guides to your rights.')],
-  ['language.html', ART.counter, t('Language Learning'), t('Phrases for the store, the bus and the doctor.')],
-  ['communities.html', ART.small(5), t('Communities'), t('{n} real groups around Sacramento.', { n: DATA.groups.length })],
-  ['journey.html#plan', ART.small(0), t('Build your journey'), t('Answer five questions. We put the tasks in your order.')]
+const { t, rich } = U;
+const PLAN = U.URLS.timeline;
+const STEPS = [
+  [t('Answer five questions'), t('When you arrived, what you need first, your English, and where you live. Skip any question you prefer not to answer.')],
+  [t('Get your first steps'), t('A short list in a sensible order. Each step says what to bring and where to get real help.')],
+  [t('Check them off at your own pace'), t('Come back any time. On a shared computer, your list is erased when you close the tab unless you choose “Keep it on this device”.')]
 ];
-const arrow = '<svg class="arrow" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-U.start(() => {
-  const next = U.nextTask(), started = TASKS.some(x => U.status(x) !== 'not-started');
-  const hard = TASKS.filter(x => x.hard), h = hard.find(x => x.s === next?.s) || hard[0];
-  return `<section class="scene hero"><div class="in"><h1>${t('Know your next step in the United States.')}</h1>${next ? `<a class="btn" href="${U.taskUrl(next)}">${started ? t('Continue: {task}', { task: esc(next.title) }) : t('Start: {task}', { task: esc(next.title) })}</a>` : `<a class="btn" href="journey.html">${t('You finished every task. See your journey')}</a>`}</div>${U.street(next ? next.s : 5)}</section>
-<section class="in talk"><div><h2>${t('When a task gets hard')}</h2><p>${t('Each hard task gives you words to say out loud, and people who can help.')}</p><div class="actions">${U.listen(h.hard.say[0])}</div><p class="after"><a class="go" href="journey.html#say-${h.id}">${t('See the phrases for “{task}”', { task: esc(h.title) })}</a></p></div><div>${U.bubble(h.hard.say[0])}<span class="speaker">${ART.person}</span></div></section>
-<section class="in ways"><h2>${t('Every task has a way forward')}</h2><ul>${WAYS.map(([url, art, name, text]) => `<li><span class="way-art">${art}</span><div><a href="${url}">${name}</a><p>${text}</p></div>${arrow}</li>`).join('')}</ul><a class="go" href="journey.html">${t('Go to My Journey →')}</a></section>`;
-});
-/* On a phone the street is one row that slides sideways: start at the place where the person stands. */
-const slide = () => { const row = document.querySelector('.street ol'), here = row.querySelector('.here'); row.scrollLeft = here.offsetLeft - row.offsetLeft - 46; };
-slide();
+U.start(() => `<section class="scene hero"><div class="in"><h1>${t('Settling in the United States? Start with five questions.')}</h1><p class="lead">${t('We’ll turn your answers into a short list of what to do first, near where you live. It takes about 2 minutes. You don’t need an account.')}</p>
+<div class="actions"><a class="btn" id="build" href="${PLAN}">${t('Build my journey')}</a><button type="button" class="link" id="to-street" data-do="to-street">${t('Already know what you need? Walk the street')}</button></div><p class="fine">${t('Private by default. We never ask about your immigration status.')}</p>
+<h2 id="street-title">${t('Or walk the street')}</h2></div>${U.street()}
+<div class="in under-street"><p>${t('Each building is one part of settling in. Use the left and right arrow keys, or tap a building.')}</p>${U.places()}</div></section>
+<section class="in how"><h2>${t('How Imminent works')}</h2><ol role="list">${STEPS.map(([title, text]) => `<li><h3>${title}</h3><p>${text}</p></li>`).join('')}</ol><p class="after"><a class="btn quiet" href="${PLAN}">${t('Build my journey')}</a></p></section>
+<div class="in pair"><section id="now"><h2>${t('If you need help right now')}</h2><ul><li>${rich('In an emergency, call [911](tel:911).')}</li><li>${rich('For food, shelter or other local help, call [2-1-1](tel:211). It is free, and help is available in other languages. If you are hard of hearing, call [7-1-1](tel:711) and ask to be connected to 2-1-1.')}</li><li>${rich('If you are thinking about hurting yourself, call or text [988](tel:988).')}</li></ul><p><a class="go" href="${U.URLS.lines}">${t('More help lines for your county')}</a></p></section>
+<section id="before-you-pay"><h2>${t('Before you pay anyone for immigration help')}</h2><p>${t('In the United States, only a lawyer, or an accredited representative who works for an organization recognized by the Department of Justice, can give you legal advice about immigration. A “notario” or “notary public” here is not a lawyer. Official government forms are free.')}</p><p><a class="go" href="journey.html#task-avoid-scams">${t('How to find real help and avoid scams')}</a></p></section></div>
+<p class="in also">${rich('Imminent is also in <span lang="es">Español</span>, <span lang="ko">한국어</span> and <span lang="zh-Hans">中文</span>. Open the menu to change language.')}</p>`);
+U.act['to-street'] = () => U.go('#street');
 });

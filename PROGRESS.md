@@ -14,8 +14,52 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 | 4. Other pages | Done |
 | 5. Communities, map, search | Done, except more groups (see "Left out") |
 | 6. Privacy, terms, disclaimer, accessibility, about, credits, `LEGAL-REVIEW.md` | Done, except the name and email |
-| 7. Languages (Spanish, Korean, Chinese page text) | Done. Every page is translated by computer and says so. Native speakers still need to check `translations/*.csv` |
+| 7. Languages (Spanish, Korean, Chinese page text) | Done. Every page is translated by computer and says so, except the sentences marked "needs translation". Native speakers still need to check `translations/*.csv` |
 | 8. Testing and launch kit, then STOP | Testing is done. Alessandra asked to remove the launch kit on December 24, 2026, because she does not need it now. It is in git history (commit 95093f0) if she wants it back. Nothing was sent or posted |
+
+## Content and journey (December 25, 2026)
+
+Branch `content-and-journey`, made from the public version `617ce9d` (after pull request 29). One commit for each step. **Not merged and not on the public website. Do not merge or deploy until Alessandra says so.**
+
+Baseline before any change: `npm test` passed all 333 check runs (111 checks, each at 360, 768 and 1280 px).
+
+### What changed, step by step
+
+1. Baseline of the tests.
+2. Home: one headline, one paragraph, one filled button, the street. New page `help.html`, "Help lines by county".
+3. `js/placebox.js`: one place box for the questions, Communities and Profile. It suggests cities, counties and ZIP codes. The county of each city comes from the Census data in `data/region-outline.js`.
+4. Build your journey: five questions. English level is asked in plain words. Answers to "Do you need help today?" stay in memory only and are never saved, so they are gone after a reload.
+5. The plan page, one reason for each step, and "Help for today".
+6. Communities: the place box and the new text.
+7. `js/walk.js`: walk the street by mouse, touch or keyboard. With reduced motion the figure moves at once.
+8. My Journey: one next step, then all steps. In progress is now called "Started".
+9. Eight task pages with the new text, sources and "Last checked December 25, 2026". The other 19 tasks are as they were.
+10. New or changed sentences are marked "needs translation". Nothing new was computer translated.
+11. Tests for all of this. The tests now also fail on any error in the browser console.
+12. Screenshots at 1470, 1024, 768 and 390 px were sent to Alessandra. They are not in this repository.
+
+Result: `npm test` passed all 366 check runs (122 checks, each at 360, 768 and 1280 px). The accessibility tool axe found no problems in 38 page views at 1280 and 390 px. Chrome only.
+
+### Different from the document, on purpose
+
+- **2-1-1 in El Dorado and Sutter.** The California Public Utilities Commission says 2-1-1 there works only during disasters. The site sends people there to Findhelp. The "Every county" line and the Home line still say 2-1-1, as in the document.
+- **School.** Left out: "and it may not ask for papers whose only purpose is to show immigration status". The Attorney General page we opened does not say this.
+- **"Find classes for adults"** no longer has the note "Only if you have children at home", and "School for my children" does not add it, because the task is for adults.
+- **Home.** The street comes before "How Imminent works", so that it is on the first screen.
+- **"Help lines by county"** also has a link in the menu, the footer and search.
+- **Place box.** When a place is not in our list, the box on Communities and Profile says "Choose a place from the list." A ZIP code alone gives no county, so help by county does not show for it.
+
+ZIP codes: all 159 ZIP codes in the Census 2020 ZIP-to-county file for the six counties are in `js/areas.js`. None is missing and none is extra.
+
+### Still open
+
+- 212 of 1,043 sentences need a Spanish, Korean and Chinese translation. Until then people see those sentences in English.
+- Not tested: Safari, Firefox, a real phone, a screen reader.
+- The rent rules that come from the Attorney General have an exception for some federally funded housing. The text is as in the document and does not mention it.
+
+### Languages: "needs translation"
+
+A sentence with an empty translation (`'Search': ''`) in `js/lang/` is shown in English. `node translations/check.js` writes "NEEDS TRANSLATION" next to it in the CSV files. To finish one, put the translation between the quotes.
 
 ## Layout pass (December 25, 2026)
 

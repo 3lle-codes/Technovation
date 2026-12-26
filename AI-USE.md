@@ -89,3 +89,16 @@ AI also helped with earlier versions of the site. The git history shows some of 
 **AI chose, and Alessandra can change**
 - The short names under the street: First steps, Legal help, Housing, School, Work, Community.
 - What the new My Journey overview looks like, and that all lessons show on one route.
+
+## Content and journey (December 25, 2026)
+
+**Alessandra decided**
+- The exact words, the five questions, the facts for the eight tasks, and the 12 steps, in her own document.
+- No computer translation for the new sentences.
+
+**AI built**
+- The place box, the questions, the plan page, the walk on the street, the help lines page, the styles and the tests.
+- A check of each phone number, date and rule on an official page. What differs from her document is listed in PROGRESS.md.
+
+**AI chose, and Alessandra can change**
+- The order on Home (street before "How Imminent works") and the menu link to "Help lines by county".

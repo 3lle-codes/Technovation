@@ -2,9 +2,9 @@
    Each page has its own file in js/pages/, which calls U.start(). */
 Imminent.run(() => {
 'use strict';
-const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich;
+const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich, mark = Imminent.mark;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html' };
+const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'help.html' };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Saved progress ----------
@@ -14,8 +14,8 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
    The names and the format are the same as in earlier versions, so old progress still loads. */
 const KEPT = 'imminent-demo-profile', KEPT_DATA = 'imminent', TAB_DATA = 'imminent-guest', LANG = 'imminent-lang';
 const LEVELS = DATA.levels, TOPICS = Object.keys(DATA.lessons);
-const STATUS = { 'not-started': t('Not started'), 'in-progress': t('In progress'), completed: t('Done'), skipped: t('Skipped') };
-const blank = () => ({ name: '', pref: 'English', lang: 'en', goal: 'settle', lv: 'A1', cx: TOPICS[0], county: '', voice: '', done: {}, ld: {}, saved: {}, steps: {}, journey: {}, customTasks: [], plan: null });
+const STATUS = { 'not-started': t('Not started'), 'in-progress': t('Started'), completed: t('Done'), skipped: t('Skipped') };
+const blank = () => ({ name: '', pref: 'English', lang: 'en', goal: 'settle', lv: 'A1', cx: TOPICS[0], county: '', voice: '', done: {}, ld: {}, saved: {}, steps: {}, journey: {}, customTasks: [], plan: null, place: null });
 /* Old or damaged data must never break a page, so keep only what has the right shape. */
 const clean = raw => {
   const p = raw?.p, out = {};
@@ -33,6 +33,7 @@ const clean = raw => {
   }
   if (Array.isArray(p.customTasks)) out.customTasks = p.customTasks.filter(t => isObj(t) && typeof t.id === 'string' && t.id.startsWith('personal-') && text(t.title, 100).trim()).map(t => ({ id: t.id, title: t.title.slice(0, 100), what: text(t.what, 240), custom: true }));
   if (isObj(p.plan)) out.plan = p.plan;
+  if (isObj(p.place) && ['city', 'county', 'zip'].includes(p.place.kind) && text(p.place.name, 60) && Number.isFinite(p.place.lat) && Number.isFinite(p.place.lon)) out.place = { kind: p.place.kind, name: p.place.name.slice(0, 60), lat: p.place.lat, lon: p.place.lon };
   return out;
 };
 const S = blank();
@@ -66,11 +67,11 @@ const PRIVATE = /\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w
    Phrases to say in English, names of groups and web addresses stay as they are. x.en keeps the English for search. */
 const local = (x, fields) => { x.en = { ...x }; for (const f of fields) if (x[f]) x[f] = Array.isArray(x[f]) ? x[f].map(y => t(y)) : t(x[f]); return x; };
 if (S.lang !== 'en') {
-  [...Object.values(DATA.links), ...DATA.help].forEach(l => local(l, ['name', 'kind', 'detail']));
+  [...Object.values(DATA.links), ...DATA.help].forEach(l => local(l, ['name', 'kind', 'detail', 'text']));
   DATA.groups.forEach(g => local(g, ['about']));
   for (const k in DATA.kinds) DATA.kinds[k] = t(DATA.kinds[k]);
   for (const k in DATA.meet) DATA.meet[k].name = t(DATA.meet[k].name);
-  DATA.stages.forEach(s => { s.title = t(s.title); s.short = t(s.short); s.tasks.forEach(x => { local(x, ['title', 'time', 'what', 'why', 'how', 'needs']); if (x.hard) { local(x.hard, ['title', 'text']); x.hard.words = x.hard.words.map(([a, b]) => [a, t(b)]); } }); });
+  DATA.stages.forEach(s => { s.title = t(s.title); s.short = t(s.short); s.tasks.forEach(x => { local(x, ['title', 'time', 'what', 'why', 'how', 'needs']); if (x.know) x.know = x.know.map(k => k.map(y => t(y))); if (x.hard) { local(x.hard, ['title', 'text']); x.hard.words = x.hard.words.map(([a, b]) => [a, t(b)]); } }); });
   Object.values(DATA.lessons).flat().forEach(l => local(l, ['title', 'question', 'because', 'tip']));
 }
 const vocabulary = l => l.words.split(' · ').map(x => x.split(': ')).map(([a, b]) => [a, t(b)]);
@@ -88,33 +89,38 @@ const count = list => list.filter(t => status(t) === 'completed').length;
 const stageTasks = s => TASKS.filter(t => t.s === s);
 
 /* Build your journey. It only changes the order of the tasks and says why. */
-const ARRIVAL = { new: t('Less than 3 months'), settling: t('3 to 12 months'), year: t('More than a year') };
+const ARRIVAL = { new: t('Less than 3 months ago'), settling: t('Between 3 and 12 months ago'), year: t('More than a year ago') };
 const NEEDS = {
   housing: { label: t('A place to live'), tasks: ['find-housing-help', 'understand-renting', 'utilities-services'] },
-  legal: { label: t('Immigration or legal questions'), tasks: ['find-reliable-legal', 'avoid-scams', 'find-legal-help', 'understand-documents'] },
-  work: { label: t('Finding work'), tasks: ['employment-resources', 'prepare-resume', 'job-applications', 'interview-preparation', 'workplace-expectations'] },
-  school: { label: t('School for children'), tasks: ['school-enrollment', 'education-options'] },
+  legal: { label: t('Immigration or legal help'), tasks: ['find-reliable-legal', 'avoid-scams', 'find-legal-help', 'understand-documents'] },
+  work: { label: t('Finding a job'), tasks: ['employment-resources', 'prepare-resume', 'job-applications', 'interview-preparation', 'workplace-expectations'] },
+  school: { label: t('School for my children'), tasks: ['school-enrollment'] },
   english: { label: t('Learning English'), tasks: ['english-learning', 'community-education'] },
-  money: { label: t('Money and banking'), tasks: ['banking'] },
+  money: { label: t('Banking and money'), tasks: ['banking'] },
   transport: { label: t('Getting around'), tasks: ['transportation'] },
+  health: { label: t('Health care'), tasks: ['find-services', 'discover-support'] },
   people: { label: t('Meeting people'), tasks: ['same-language-community', 'cultural-communities', 'community-organizations', 'local-events', 'participate'] }
 };
-const CHILDREN = { yes: t('Yes'), no: t('No'), skip: t('I prefer not to say') };
-const cleanPlan = raw => {
-  const needs = Array.isArray(raw?.needs) ? [...new Set(raw.needs.filter(n => NEEDS[n]))].slice(0, 3) : [], arrival = ARRIVAL[raw?.arrival] ? raw.arrival : '';
-  return arrival || needs.length ? { arrival, needs, children: CHILDREN[raw.children] ? raw.children : 'skip', builtAt: typeof raw.builtAt === 'string' ? raw.builtAt.slice(0, 40) : '' } : null;
-};
+/* What a step says when no answer moved it: one sentence for each stage. */
+const USUAL = [t('A good place to start.'), t('Helps you stay safe.'), t('Helps with everyday life.'), t('Helps you learn.'), t('Helps you find work.'), t('Helps you meet people.')];
+/* Every question can be skipped, so a plan can have no answers. An older plan can also have an answer about children: we ignore it. */
+const cleanPlan = raw => raw && typeof raw === 'object' ? {
+  arrival: Object.hasOwn(ARRIVAL, raw.arrival) ? raw.arrival : '',
+  needs: Array.isArray(raw.needs) ? [...new Set(raw.needs.filter(n => typeof n === 'string' && Object.hasOwn(NEEDS, n)))].slice(0, 3) : [],
+  builtAt: typeof raw.builtAt === 'string' ? raw.builtAt.slice(0, 40) : ''
+} : null;
 S.plan = cleanPlan(S.plan);
+/* Lower tier = earlier. Only the strongest rule that moved a step gives its reason, so each step has one reason. */
 const order = () => {
-  const plan = S.plan, rows = TASKS.map((task, i) => ({ task, tier: 10, score: i, reasons: [], last: false }));
+  const plan = S.plan, rows = TASKS.map((task, i) => ({ task, tier: 10, score: i, reason: USUAL[task.s], group: '' }));
   if (!plan) return rows;
   const row = Object.fromEntries(rows.map(r => [r.task.id, r]));
-  const lift = (id, tier, score, reason) => { const r = row[id]; if (tier < r.tier) { r.tier = tier; r.score = score; } r.reasons.push(reason); };
-  if (plan.arrival === 'new') ['understand-area', 'find-services'].forEach((id, k) => lift(id, 0, k, t('You arrived recently')));
-  plan.needs.forEach((n, rank) => NEEDS[n].tasks.forEach((id, k) => lift(id, 1 + rank, k, t('You chose “{need}”', { need: NEEDS[n].label }))));
-  if (['A1', 'A2'].includes(S.lv)) lift('english-learning', 4, 0, t('Your English level is {level}', { level: S.lv }));
-  if (plan.arrival === 'year') stageTasks(0).forEach(({ id }) => { if (row[id].tier === 10) row[id].tier = 20; row[id].reasons.push(t('You may have done this already')); });
-  if (plan.children === 'no') Object.assign(row['school-enrollment'], { tier: 30, last: true, reasons: [t('No children need school')] });
+  const move = (id, tier, score, reason, group = '') => { const r = row[id]; if (r.tier === 10 || tier < r.tier) Object.assign(r, { tier, score, reason, group }); };
+  if (plan.arrival === 'new') ['understand-area', 'find-services'].forEach((id, k) => move(id, 0, k, t('You arrived recently, so this comes first.')));
+  plan.needs.forEach((n, rank) => NEEDS[n].tasks.forEach((id, k) => move(id, 1 + rank, k, t('You chose “{need}”.', { need: NEEDS[n].label }))));
+  if (S.done.level && ['A1', 'A2'].includes(S.lv)) move('english-learning', 4, 0, t('You said your English is just starting.'));
+  if (plan.arrival === 'year') stageTasks(0).forEach(({ id }, k) => move(id, 20, k, t('You may have done this already.'), 'done'));
+  if ((plan.arrival || plan.needs.length) && !plan.needs.includes('school')) move('school-enrollment', 30, 0, t('Only if you have children at home.'));
   return rows.sort((a, b) => a.tier - b.tier || a.score - b.score);
 };
 const nextTask = () => order().map(r => r.task).find(t => !finished(t));
@@ -150,7 +156,7 @@ const statusMenu = t => {
 };
 const out = (url, name) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}<span class="vh"> ${t('(opens another website)')}</span></a>`;
 const saveLink = r => `<button type="button" class="btn quiet save" id="save-${r.id}" data-do="save-link" data-value="${r.id}" aria-pressed="${!!S.saved[r.id]}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.5-6 4.5z" fill="${S.saved[r.id] ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${S.saved[r.id] ? t('Saved. Undo') : t('Save')}<span class="vh">: ${esc(r.name)}</span></button>`;
-const linkList = (list, canSave) => `<ul class="links ${canSave ? 'can-save' : ''}">${list.map(l => `<li><div>${out(l.url, l.name)}<p>${esc(l.detail)}</p>${canSave ? `<span>${esc(l.kind)}</span>` : ''}</div>${canSave ? saveLink(l) : `<div class="links-side"><span>${esc(l.kind)}</span></div>`}</li>`).join('')}</ul>`;
+const linkList = (list, canSave) => `<ul class="links ${canSave ? 'can-save' : ''}">${list.map(l => l.text ? `<li><p class="say-call">${mark(l.text)}</p></li>` : `<li><div>${out(l.url, l.name)}${l.detail ? `<p>${esc(l.detail)}</p>` : ''}${canSave ? `<span>${esc(l.kind)}</span>` : ''}</div>${canSave ? saveLink(l) : `<div class="links-side"><span>${esc(l.kind)}</span></div>`}</li>`).join('')}</ul>`;
 const more = (id, title, html) => `<details class="more" id="${id}"><summary>${title}</summary><div>${html}</div></details>`;
 const bubble = (text, cls = '', speech = 'lang="en"') => `<div class="bubble ${cls}"><p ${speech}>${esc(text)}</p><svg viewBox="0 0 50 40" aria-hidden="true"><path d="M4 3Q12 22 4 37 28 30 42 3" fill="#fff" stroke="#1d1d22" stroke-width="4.5" stroke-linejoin="round"/></svg></div>`;
 const listen = text => `<button type="button" class="btn listen" id="say" data-do="say" data-value="${esc(text)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>${t('Listen')}</button><button type="button" class="link" id="say-slow" data-do="say" data-slow="1" data-value="${esc(text)}">${t('Listen slowly')}</button>`;
@@ -161,11 +167,6 @@ const LIMIT = `<p class="limit">${rich('This is general information, not legal a
 const header = (title, line, art, above = '', below = '') => `<section class="scene slim"><div class="in"><div class="slim-text">${above}<h1 id="page-title" tabindex="-1">${title}</h1>${line ? `<p>${line}</p>` : ''}</div><div class="slim-art">${art}</div></div>${below ? `<div class="in slim-below">${below}</div>` : ''}</section>`;
 /* The Reader layout: one column to read, and a rail at the right that stays in view. On small screens the rail comes after the column. */
 const reader = (column, rail) => `<div class="in reader"><div class="column">${column}</div><div class="rail">${rail}</div></div>`;
-/* The street with the six stages. here = the stage where the person stands. */
-const street = here => `<nav class="street" aria-label="${t('Stages of My Journey')}"><ol role="list">${DATA.stages.map((s, i) => {
-  const l = stageTasks(i), left = l.filter(t => !finished(t)), n = count(l);
-  return `<li class="${here === i ? 'here' : ''}"><a href="${taskUrl(left[0] || l[0])}">${here === i ? `<span class="you">${ART.person}</span>` : ''}${ART.place(i)}<span class="sidewalk"><b>${esc(s.short)}</b><span>${left.length ? t('{n} of {all} done', { n, all: l.length }) : t('All done')}</span></span></a></li>`;
-}).join('')}</ol></nav>`;
 /* Three places to start, for Search and for the page people see when an address is wrong. */
 const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="journey.html">${t('My Journey')}</a><p>${t('All 27 tasks')}</p></li><li><a href="immigration.html#legal">${t('Find legal help')}</a><p>${t('Immigration Support')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
 const keepBar = () => kept
@@ -174,10 +175,10 @@ const keepBar = () => kept
 
 /* ---------- Header, menu and footer ---------- */
 const w = k => DATA.words[S.lang][k] || DATA.words.en[k] || '';
-const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { search: t('Search'), pron: t('Pronunciation Studio'), privacy: t('Privacy'), terms: t('Terms of use'), disclaimer: t('Disclaimer'), accessibility: t('Accessibility'), about: t('About and contact'), credits: t('Credits') }[k];
+const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { search: t('Search'), pron: t('Pronunciation Studio'), privacy: t('Privacy'), terms: t('Terms of use'), disclaimer: t('Disclaimer'), accessibility: t('Accessibility'), about: t('About and contact'), credits: t('Credits'), lines: t('Help lines by county') }[k];
 /* The menu in five groups, and the footer in three. */
-const MENU = [[t('Your journey'), ['home', 'journey']], [t('Get help'), ['imm', 'ice']], [t('Learn English'), ['lang']], [t('Find people'), ['com']], [t('You'), ['acc']]];
-const FOOT = [[t('Your journey'), ['home', 'journey', 'timeline', 'acc']], [t('Get help'), ['imm', 'ice', 'search']], [t('Learn and meet people'), ['lang', 'pron', 'com']]];
+const MENU = [[t('Your journey'), ['home', 'journey']], [t('Get help'), ['imm', 'ice', 'lines']], [t('Learn English'), ['lang']], [t('Find people'), ['com']], [t('You'), ['acc']]];
+const FOOT = [[t('Your journey'), ['home', 'journey', 'timeline', 'acc']], [t('Get help'), ['imm', 'ice', 'lines', 'search']], [t('Learn and meet people'), ['lang', 'pron', 'com']]];
 const RULES = ['about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
 const link = k => `<a href="${URLS[k]}" ${k === page ? 'aria-current="page"' : ''}>${esc(pageName(k))}</a>`;
 const frame = () => {
@@ -210,6 +211,7 @@ const draw = focusId => {
   main.innerHTML = view();
   open.forEach(([id, was]) => { const d = document.getElementById(id); if (d) d.open = was; });
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
+  document.dispatchEvent(new Event('drawn'));
 };
 /* Moves the page and the keyboard to one element. */
 const go = selector => { const el = document.querySelector(selector); if (!el) return; el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); };
@@ -242,9 +244,9 @@ document.addEventListener('keydown', ev => {
 });
 
 window.U = {
-  page, S, esc, t, rich, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, CHILDREN, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
+  page, S, esc, t, rich, mark, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
-  lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, street, starts, keepBar, link, RULES,
+  lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, starts, keepBar, link, RULES,
   start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = decodeURIComponent(location.hash.slice(1)); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
 };
 });
