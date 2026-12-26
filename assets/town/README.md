@@ -22,13 +22,16 @@ Sizes are in pixels at 1x. Show them at 3x with `image-rendering: pixelated`.
 | `helper-<id>.png` | 16 × 24 | the other eight helpers |
 | `portrait-<id>.png` | 24 × 24 | faces for the dialogue. Imi is `portrait-welcome.png` |
 | `avatar.png` | 64 × 64 | 16 × 16 frames. Rows: down, left, right, up. Each row: stand, step, stand, other step. Use the first frame when the avatar stands still |
-| `ground.png` | 64 × 16 | four tiles of 16 × 16: grass, path, path edge, square |
+| `ground.png` | 1173 × 660 | the ground of the whole town and the land around it: grass, roads, the square with its fountain and gardens, trees. No buildings |
+| `grass.png` | 16 × 16 | one tile of grass. It repeats without a seam. For screens that are larger than `ground.png` |
+| `lamp.png`, `lamp-banner.png` | 22 × 36 | a street lamp, and the same lamp with a banner. They come next to a building when its stamps grow |
 | `stamp.png` | 32 × 32 | the stamp for a finished quest |
 | `home-scene.png` | 187 × 154 | the picture on Home |
 
 The ids are `welcome` `home` `rights` `workshop` `school` `clinic` `market` `cafe` `center`.
 
-- **Ground.** Each tile repeats without a seam. In “path edge” the grass is above and the path below: turn it for the other sides.
+- **Ground.** The roads, the doors and the square come from `data/town.js`. Change them there, then draw again. The top left corner of the picture is at x -960, y -480 of the world (`TOWN.ground`). What nobody can walk through is in `TOWN.solid`.
+- **Lamps.** The post is at x 5. The banner hangs at its right side: turn the picture for the other side.
 - **Rooms.** The helper stands behind the desk: put the top left corner of the 16 × 24 picture at x 72, y 38. The quest board on the wall is always at x 108, y 7, and is 36 × 23. The way out is the mat, at x 66, y 101, 28 × 9.
 
 ## Colours

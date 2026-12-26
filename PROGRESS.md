@@ -19,16 +19,22 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Town rebuild (December 26, 2026)
 
-Branch `rebuild-town`, made from the public version `81672e2` (after pull request 30). The brief is a document Alessandra keeps; it is not in this repository. **Wave 1 is done. Waiting for her answer before Wave 2. Not merged and not on the public website. Do not merge or deploy until she says so.**
+Branch `rebuild-town`, made from the public version `81672e2` (after pull request 30). The brief is a document Alessandra keeps; it is not in this repository. **Waves 1 and 2 are done. Waiting for her answer before Wave 3. Wave 1 was merged on December 26, 2026 (pull request 31). Wave 2 is not merged and not on the public website. Do not merge or deploy until she says so.**
 
 Read `docs/CONTRACT.md` first: it has the shared data, the addresses, and who owns which file. `docs/CHECK.md` lists facts to check and words that are still missing. `qa/wave-1.md` is the test report.
 
 Done in Wave 1: Imi's 12 questions (`ask.html`), the planner, My Plan (`plan.html`), the new Home, the menu with six rows, search in the header, Settings, the place box with a city on every ZIP code, Find help near me (`find-help.html`), the town drawings (`assets/town/`), and the text of the School quest.
-Next: Wave 2 is the walkable town and the return loop (stamps, daily mission, reminders, plan link, offline). Wave 3 is the quest pages, Know your rights, and languages.
+Done in Wave 2: the town you walk (`town.html`, `js/town.js`), its nine rooms and List view (`js/rooms.js`), the plan reveal in the town, the Journey Book (`book.html`), the daily English mission (`mission.html`), calendar reminders, the friend link, and the offline copy (`sw.js`). `journey.html` now shows one task only. The test report is `qa/wave-2.md`.
+Next: Wave 3 is the quest pages, Know your rights, and languages.
 
 Where this is different from the older notes below: the street is no longer on Home, Build your journey is now `ask.html`, Communities is now `find-help.html`, and the language choice is in Settings, not in the menu.
 
 Different from the brief, on purpose:
+- **“If today is hard”** is above the Today card, because it was below the first screen on a phone.
+- **List view** has its button in the town and in Settings. The header keeps its three parts.
+- **Long walks** after a tap go faster than 240 px a second, so that no walk takes more than 5.5 seconds.
+- **The friend link and the calendar file** leave out more than the brief asks: also where someone sleeps, what is urgent, and names of legal, health and housing steps.
+- **In El Dorado and Sutter** six sentences in the tasks have a version without “call 211” (`js/pages/journey.js`).
 - **Text keys** stay the English sentences, as before. No second system of keys.
 - **2-1-1** works only during disasters in El Dorado and Sutter, so the site shows Findhelp there.
 - **ZIP codes** show the city that covers them, not the nearest point. The nearest point gave wrong names, for example Vineyard for Elk Grove.

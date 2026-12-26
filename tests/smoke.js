@@ -18,15 +18,15 @@ const server = http.createServer((req, res) => {
   let failed = 0;
   try {
     for (const width of process.env.WIDTH ? [+process.env.WIDTH] : [360, 768, 1280]) for (const c of CHECKS.filter((c, i) => i % of === part - 1 && (!process.env.ONLY || c.name.includes(process.env.ONLY)))) {
-      const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: c.motion || 'reduce' }), page = await context.newPage(), errors = [];
+      const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: c.motion || 'reduce', serviceWorkers: c.worker ? 'allow' : 'block' }), page = await context.newPage(), errors = [];
       page.on('pageerror', e => errors.push(e.message));
       /* Anything the console shows in red counts too. Map pictures are the only exception, because some networks block them. */
       page.on('console', m => { if (m.type() === 'error' && !/tile\.openstreetmap\.org/.test(m.location().url + m.text())) errors.push(m.text() + ' ' + m.location().url); });
       if (c.local) await context.addInitScript(d => { for (const k in d) localStorage.setItem(k, d[k]); }, c.local);
       /* Only when the tab opens: a reload must show what the page itself saved. */
-      if (c.session) await context.addInitScript(d => { if (sessionStorage.getItem('test-began')) return; sessionStorage.setItem('test-began', '1'); for (const k in d) sessionStorage.setItem(k, d[k]); }, c.session);
+      if (c.session) await context.addInitScript(d => { if (location.protocol === 'about:' || sessionStorage.getItem('test-began')) return; sessionStorage.setItem('test-began', '1'); for (const k in d) sessionStorage.setItem(k, d[k]); }, c.session);
       await page.goto(base + c.url); await page.waitForSelector('h1');
-      const rows = await (c.drive ? c.drive({ page, base, width }) : page.evaluate(c.run)).catch(e => [[false, e.message]]);
+      const rows = await (c.drive ? c.drive({ page, base, width, server }) : page.evaluate(c.run)).catch(e => [[false, e.message]]);
       rows.push([!errors.length, 'no errors in the console ' + errors.join(' | ')]);
       for (const [ok, label] of rows) if (!ok) { failed++; console.log(`FAIL ${width} ${c.name}: ${label}`); }
       console.log(`${rows.every(r => r[0]) ? 'ok  ' : 'FAIL'} ${width} ${c.name}`);

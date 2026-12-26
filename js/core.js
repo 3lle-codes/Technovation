@@ -5,8 +5,8 @@ Imminent.run(() => {
 const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich, mark = Imminent.mark;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'ask.html', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'find-help.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'find-help.html#lines',
-  /* The new addresses, docs/CONTRACT.md part 8. town, learn and rights point to the present pages until the new ones are ready. */
-  ask: 'ask.html', plan: 'plan.html', town: 'journey.html', learn: 'language.html', find: 'find-help.html', rights: 'immigration.html', settings: 'settings.html' };
+  /* The new addresses, docs/CONTRACT.md part 8. learn and rights point to the present pages until the new ones are ready. */
+  ask: 'ask.html', plan: 'plan.html', town: 'town.html', book: 'book.html', mission: 'mission.html', learn: 'language.html', find: 'find-help.html', rights: 'immigration.html', settings: 'settings.html' };
 /* Text size. It is remembered on this device, like the language, and set here before anything is drawn, so the text never jumps. */
 const TEXT = 'imminent-text', SIZES = ['normal', 'large', 'largest'];
 const textSize = next => {
@@ -16,6 +16,16 @@ const textSize = next => {
   if (SIZES.includes(size) && size !== 'normal') root.dataset.text = size; else delete root.dataset.text;
 };
 textSize();
+/* List view: the town as a plain list. A choice about this device, like the text size. */
+const LIST = 'imminent-list';
+let asList = false; try { asList = localStorage.getItem(LIST) === '1'; } catch { /* the town */ }
+const listView = next => {
+  if (next === undefined) return asList;
+  asList = !!next; try { if (asList) localStorage.setItem(LIST, '1'); else localStorage.removeItem(LIST); } catch { /* storage is blocked: the choice stays for this page */ }
+  return asList;
+};
+/* The part of the address after #. A broken one, such as #%, counts as empty. */
+const hash = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Saved progress ----------
@@ -48,11 +58,11 @@ const clean = raw => {
   return out;
 };
 const S = blank();
-let kept = false, trouble = '';
+let kept = false, trouble = '', blocked = false;
 try {
   kept = localStorage.getItem(KEPT) !== null;
   Object.assign(S, clean(JSON.parse((kept ? localStorage.getItem(KEPT_DATA) : sessionStorage.getItem(TAB_DATA)) || '{}')));
-  } catch { trouble = t('This browser is blocking saved progress. You can still use every page.'); }
+  } catch (err) { blocked = !(err instanceof SyntaxError); trouble = t('This browser is blocking saved progress. You can still use every page.'); }
 S.lang = Imminent.lang;
 const save = () => {
   const data = JSON.stringify({ v: 1, p: S });
@@ -66,12 +76,27 @@ const tell = name => window.dispatchEvent(new CustomEvent('imminent:' + name));
 const keep = () => { kept = true; save(); tell('kept'); };
 const forget = async () => {
   try {
-    [KEPT, KEPT_DATA, 'immily', LANG, TEXT].forEach(k => localStorage.removeItem(k));
-    [TAB_DATA, 'imminent-profile'].forEach(k => sessionStorage.removeItem(k));
+    [KEPT, KEPT_DATA, 'immily', LANG, TEXT, LIST, 'imminent.mission'].forEach(k => localStorage.removeItem(k));
+    [TAB_DATA, 'imminent-profile', 'imminent.mission', 'imminent.town'].forEach(k => sessionStorage.removeItem(k));
     indexedDB.deleteDatabase('imminent-community');
   } catch { /* nothing was saved */ }
-  kept = false; Object.assign(S, blank()); textSize(); tell('forgot');
+  kept = false; asList = false; Object.assign(S, blank()); textSize(); tell('forgot');
+  await noOffline();
 };
+/* The offline copy (sw.js). It holds only the files of the site, never what a person typed. It starts when there is a plan or kept progress to open later. */
+const WORKER = navigator.serviceWorker && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) ? navigator.serviceWorker : null;
+const offline = () => { if (WORKER && (kept || window.ANSWERS?.done())) WORKER.register('sw.js').catch(() => { /* the site works without it */ }); };
+const noOffline = async () => {
+  if (!WORKER) return;
+  try {
+    const site = await WORKER.getRegistration(), busy = site?.installing;
+    if (busy) await new Promise(ok => { busy.addEventListener('statechange', ok, { once: true }); setTimeout(ok, 3000); });
+    await site?.unregister();
+    for (const name of await caches.keys()) if (name.startsWith('imminent-')) await caches.delete(name);
+  } catch { /* there was no copy */ }
+};
+if (document.readyState === 'complete') setTimeout(offline); else addEventListener('load', () => setTimeout(offline));
+window.addEventListener('imminent:kept', offline);
 /* Looks for things people should not type here: A-numbers, Social Security numbers, emails, phone numbers. */
 const PRIVATE = /\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w+|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|passport|alien registration|receipt number|case number/i;
 
@@ -93,9 +118,12 @@ const TASKS = DATA.stages.flatMap((stage, s) => stage.tasks.map(task => ({ ...ta
 const taskById = id => TASKS.find(t => t.id === id);
 const status = t => S.journey[t.id]?.status || 'not-started';
 const finished = t => ['completed', 'skipped'].includes(status(t));
+/* A finished task is a stamp. There is no second list of stamps: this is the only place that knows. */
 const setStatus = (id, value) => {
+  const isNew = value === 'completed' && S.journey[id]?.status !== 'completed';
   S.journey[id] = { notes: '', date: '', ...S.journey[id], status: value };
-  if (value === 'completed') S.journey[id].completedAt = new Date().toISOString();
+  if (isNew) S.journey[id].completedAt = new Date().toISOString();
+  if (isNew && taskById(id)) window.dispatchEvent(new CustomEvent('imminent:stamp', { detail: { id } }));
 };
 const count = list => list.filter(t => status(t) === 'completed').length;
 const stageTasks = s => TASKS.filter(t => t.s === s);
@@ -182,7 +210,7 @@ const header = (title, line, art, above = '', below = '') => `<section class="sc
 /* The Reader layout: one column to read, and a rail at the right that stays in view. On small screens the rail comes after the column. */
 const reader = (column, rail) => `<div class="in reader"><div class="column">${column}</div><div class="rail">${rail}</div></div>`;
 /* Three places to start, for Search and for the page people see when an address is wrong. */
-const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="journey.html">${t('My Journey')}</a><p>${t('All 27 tasks')}</p></li><li><a href="${URLS.find}#legal">${t('Find legal help')}</a><p>${t('Find help near me')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
+const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="${URLS.plan}#all">${t('All steps')}</a><p>${t('All 27 tasks')}</p></li><li><a href="${URLS.find}#legal">${t('Find legal help')}</a><p>${t('Find help near me')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
 const keepBar = () => kept
   ? `<p class="keep">${rich('Your progress is saved on this device. [See or delete it](profile.html)')}</p>`
   : `<p class="keep">${t('Your progress will be lost when you close this tab.')} <button type="button" class="link" id="keep" data-do="keep">${t('Keep it on this device')}</button></p>`;
@@ -193,8 +221,8 @@ const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { 
 /* The six places of the site: name, one line, drawing, and the pages that belong to it (data-page). The first page is the one the row opens. */
 const MENU = [
   ['plan', t('My Plan'), t('Today, this week, and all steps'), '<path d="M10 5.5h11M10 12h11M10 18.5h11M3 5.5l1.5 1.5L7 4M3 12l1.5 1.5L7 10.5M3 18.5l1.5 1.5L7 17"/>', ['plan', 'ask']],
-  ['town', t('The Town'), t('Walk the town and visit its buildings'), '<path d="M2.5 21h19M4.5 21v-9l5-4 5 4v9M8 21v-4.5h3V21M14.5 21V3h5v18M17 7v.01M17 11v.01M17 15v.01"/>', ['journey', 'town']],
-  ['learn', t('Learn English'), t('Lessons and pronunciation'), '<path d="M3 4.5h18v12.5h-9L7 21v-4H3zM8.5 13.5l3.5-6 3.5 6M9.7 11.5h4.6"/>', ['lang', 'english', 'learn']],
+  ['town', t('The Town'), t('Walk the town and visit its buildings'), '<path d="M2.5 21h19M4.5 21v-9l5-4 5 4v9M8 21v-4.5h3V21M14.5 21V3h5v18M17 7v.01M17 11v.01M17 15v.01"/>', ['town', 'journey', 'book']],
+  ['learn', t('Learn English'), t('Lessons, daily mission, and pronunciation'), '<path d="M3 4.5h18v12.5h-9L7 21v-4H3zM8.5 13.5l3.5-6 3.5 6M9.7 11.5h4.6"/>', ['lang', 'english', 'learn', 'mission']],
   ['find', t('Find help near me'), t('Groups, a map, and help lines by county'), '<path d="M12 21.5s7.5-7 7.5-12.2a7.5 7.5 0 0 0-15 0c0 5.2 7.5 12.2 7.5 12.2z"/><circle cx="12" cy="9.3" r="2.7"/>', ['find']],
   ['rights', t('Know your rights'), t('Legal help, scam warnings, and what to do if ICE comes'), '<path d="M12 3v18M7.5 21h9M4 6.5h16M4 6.5l-2.5 7h5zM20 6.5l-2.5 7h5zM1.5 13.5a2.5 2.5 0 0 0 5 0M17.5 13.5a2.5 2.5 0 0 0 5 0"/>', ['imm', 'rights', 'ice']],
   ['settings', t('Settings'), t('Language, text size, your data, and Profile'), '<path d="M3 7h9.5M18.5 7H21M3 17h3.5M12.5 17H21"/><circle cx="15.5" cy="7" r="3"/><circle cx="9.5" cy="17" r="3"/>', ['settings']]
@@ -280,9 +308,9 @@ document.addEventListener('keydown', ev => {
 });
 
 window.U = {
-  page, S, esc, t, rich, mark, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, textSize, draw, go, toast, calm,
+  page, S, esc, t, rich, mark, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, textSize, listView, draw, go, toast, calm, hash, canSave: () => !blocked,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
   lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, starts, keepBar, link, RULES,
-  start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = decodeURIComponent(location.hash.slice(1)); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
+  start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = hash(); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
 };
 });

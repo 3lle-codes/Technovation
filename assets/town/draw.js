@@ -13,6 +13,7 @@
    The light comes from the top left. So left and top edges are lighter, right and bottom edges are darker. */
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
+require('../../data/town.js');                                     // where the roads, the doors and the square are: TOWN
 
 /* ---------- 1. Palette ---------- */
 const INK = '#12294f';                                             // every outline: deep blue, never black
@@ -709,15 +710,84 @@ const ROOMS = {
 const room = id => { const c = new Canvas(160, 112); ROOMS[id](c); return c; };
 
 /* ---------- 7. Ground, stamp and the Home picture ---------- */
-/* Four tiles of 16 by 16: grass, path, path edge (grass above, path below: turn it for the other sides), square. Each one repeats without a seam. */
+/* The textures of the ground. Each one repeats without a seam. */
 const grassAt = (x, y) => { const i = x & 15, j = y & 15; return ({ '3,4': GRASS[0], '4,3': GRASS[1], '2,3': GRASS[1], '11,11': GRASS[0], '10,10': GRASS[1], '12,10': GRASS[1], '7,8': GRASS[3], '13,3': GRASS[3], '5,13': GRASS[3], '14,14': GRASS[1], '8,1': GRASS[1] })[`${i},${j}`] || GRASS[2]; };
 const pathAt = (x, y) => { const i = x & 15, j = y & 15; return ({ '2,3': PATH[1], '3,3': PATH[1], '10,1': PATH[3], '11,6': PATH[1], '5,10': PATH[3], '6,10': PATH[3], '13,12': PATH[1], '14,12': PATH[1], '1,13': PATH[3], '7,14': PATH[1], '8,6': PATH[3] })[`${i},${j}`] || PATH[2]; };
 const squareAt = (x, y) => { const i = x & 7, j = y & 7; return i === 7 || j === 7 ? PATH[1] : i === 0 && j === 0 ? PATH[3] : ((x >> 3) + (y >> 3)) % 2 ? '#e9f1f9' : PATH[2]; };
-const ground = () => {
-  const c = new Canvas(64, 16);
-  c.rect(0, 0, 16, 16, grassAt).rect(16, 0, 16, 16, pathAt).rect(32, 0, 16, 16, pathAt).rect(48, 0, 16, 16, squareAt);
-  c.rect(32, 0, 16, 2, GRASS[2]).rect(32, 2, 16, 1, STONE[1]).rect(32, 3, 16, 2, STONE[3]).rect(32, 5, 16, 1, PATH[0]).rect(39, 3, 1, 2, STONE[2]).rect(47, 3, 1, 2, STONE[2]).set(35, 1, GRASS[1]).set(42, 0, GRASS[1]).set(43, 1, GRASS[1]);
+const grass = () => new Canvas(16, 16).rect(0, 0, 16, 16, grassAt);
+const flower = (c, x, y, a = WHITE) => c.rect(x - 1, y, 3, 1, a).rect(x, y - 1, 1, 3, a).set(x, y, ROOF1[1]).set(x, y + 2, LEAF[2]).set(x + 1, y + 3, LEAF[2]);
+const lamp = (c, x, y) => own(c, o => o.rect(x + 2, y + 7, 1, 17, SLATE[1]).rect(x + 1, y + 23, 3, 2, SLATE[1]).rect(x, y + 1, 5, 6, SKY[3]).rect(x, y, 5, 1, ROOF1[1]).rect(x + 1, y - 1, 3, 1, ROOF1[1]).rect(x + 3, y + 2, 1, 4, SKY[2]).rect(x, y + 6, 5, 1, ROOF1[1]));
+/* A round fountain, 60 by 48. */
+const fountain = () => {
+  const c = new Canvas(60, 48), water = (x, y) => { const d = (x + y * 3) % 17; return d === 0 || d === 1 ? WHITE : d === 8 ? SKY[2] : SKY[1]; };
+  own(c, o => o.ellipse(29.5, 34, 27, 11, STONE[1]).ellipse(29.5, 31, 27, 11, STONE[3]).ellipse(29.5, 30, 27, 10.5, WHITE).ellipse(29.5, 31, 23, 8, STONE[1]));
+  for (let x = 6; x < 54; x += 8) c.rect(x, 39 + Math.round(4 * Math.sqrt(Math.max(0, 1 - ((x - 29.5) / 27) ** 2))) - 2, 1, 3, STONE[0]);
+  c.ellipse(29.5, 32, 22, 7, SKY[0]).ellipse(29.5, 32.5, 21, 6, water);
+  c.ellipse(29.5, 34, 9, 2.6, WHITE).ellipse(29.5, 34, 7, 1.6, SKY[2]);
+  own(c, o => o.rect(27, 20, 6, 14, STONE[3]).rect(31, 20, 2, 14, STONE[1]).rect(27, 20, 1, 14, WHITE).ellipse(29.5, 19, 11, 3.4, STONE[1]).ellipse(29.5, 17.5, 11, 3.2, STONE[3]).ellipse(29.5, 17.5, 8.5, 2, SKY[1]));
+  c.rect(29, 6, 2, 12, SKY[1]).rect(29, 6, 1, 12, WHITE).dots([[28, 5], [31, 5], [27, 6], [32, 6], [26, 8], [33, 8], [25, 10], [34, 10], [24, 13], [35, 13]], SKY[1]).dots([[29, 4], [30, 4], [26, 7], [33, 7], [25, 11], [34, 11]], WHITE);
+  [21, 38].forEach(x => c.rect(x, 20, 1, 12, SKY[2]).rect(x, 22, 1, 2, WHITE).rect(x, 27, 1, 2, WHITE));
   return c;
+};
+/* A small garden for the square, 60 by 52: a low stone border, trees, flowers and a bench. */
+const garden = flip => {
+  const c = new Canvas(60, 52);
+  const o = new Canvas(60, 52);
+  o.rect(0, 12, 60, 40, STONE[1]).rect(1, 12, 58, 37, STONE[3]).rect(1, 12, 58, 1, WHITE).rect(3, 14, 54, 33, GRASS[1]).rect(3, 14, 54, 1, STONE[1]).rect(4, 16, 52, 31, grassAt);
+  for (let x = 7; x < 60; x += 9) o.rect(x, 48, 1, 1, STONE[1]).rect(x, 12, 1, 2, STONE[2]);
+  for (let y = 20; y < 48; y += 9) o.rect(1, y, 2, 1, STONE[2]).rect(57, y, 2, 1, STONE[2]);
+  own(o, k => { bush(k, 24, 27, 30, 8); flowers(k, [[28, 22], [33, 24], [39, 22], [44, 24], [49, 22]]); });
+  o.paste(tree(24, 38), 2, 4);
+  bench(o, 32, 33, 20);
+  [[29, 42], [35, 45], [42, 43], [49, 45], [54, 40], [8, 44]].forEach(([x, y], i) => flower(o, x, y - 1, i % 2 ? SKY[1] : WHITE));
+  c.paste(o, 0, 0, flip); return c;
+};
+/* The ground of the whole town, and the land around it: grass, roads with stone edges, the square, and what grows there. Buildings are separate pictures. */
+const groundAll = () => {
+  const { TILE, PIXEL, WIDE, HIGH, roads, square, inSquare, buildings, ground: G } = TOWN, w = G.width / PIXEL, h = G.height / PIXEL, c = new Canvas(w, h), X = v => Math.round((v * TILE - G.x) / PIXEL), Y = v => Math.round((v * TILE - G.y) / PIXEL), S = TILE / PIXEL;
+  c.rect(0, 0, w, h, grassAt);
+  /* One shape for the roads and the square, so the stone edge goes around every corner. The long roads go on to the end of the picture. */
+  const on = new Uint8Array(w * h), fill = (x, y, a, b) => { for (let j = Math.max(0, y); j < Math.min(h, y + b); j++) on.fill(1, j * w + Math.max(0, x), j * w + Math.min(w, x + a)); }, is = (x, y) => x < 0 || x >= w || y < 0 || y >= h || on[y * w + x];
+  roads.forEach(([x, y, a, b]) => a > b ? fill(0, Y(y), w, b * S) : fill(X(x), Y(y) - S, a * S, b * S + 2 * S)); fill(X(square[0]), Y(square[1]) - 8, square[2] * S, square[3] * S + 16);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!on[y * w + x]) continue;
+    let d = 9; for (let k = 1; k < 5 && d === 9; k++) for (const [i, j] of [[k, 0], [-k, 0], [0, k], [0, -k], [k, k], [-k, k], [k, -k], [-k, -k]]) if (!is(x + i, y + j)) { d = k; break; }
+    c.set(x, y, d === 1 ? STONE[1] : d < 4 ? ((d === 2 || d === 3) && (x % 9 === 0 && (!is(x, y - d) || !is(x, y + d)) || y % 9 === 0 && (!is(x - d, y) || !is(x + d, y))) ? STONE[2] : STONE[3]) : d === 4 ? PATH[0] : pathAt(x, y));
+  }
+  /* The square */
+  const sx = X(square[0]), sy = Y(square[1]), sw = square[2] * S, sh = square[3] * S;
+  for (let y = 0; y < sh; y++) for (let x = 4; x < sw - 4; x++) c.set(sx + x, sy + y, y === 0 || y === sh - 1 ? STONE[2] : squareAt(x, y));
+  [[inSquare.gardens[0], garden(false)], [inSquare.gardens[1], garden(true)], [inSquare.fountain, fountain()]].forEach(([[x, y], o]) => c.paste(o, sx + x, sy + y));
+  /* Each door has an open place in the stone edge, and a darker line of grass under the walls. */
+  buildings.forEach(b => {
+    const x = X(b.tile.x), y = Y(b.tile.y + HIGH), m = X(b.tile.x + WIDE / 2), half = Math.max(17, b.opening.w / PIXEL / 2 + 7);
+    c.rect(x + 1, y - 3, WIDE * S - 2, 3, GRASS[1]);
+    c.rect(m - half, y - 3, half * 2, 9, pathAt).rect(m - half - 1, y - 3, 1, 7, STONE[1]).rect(m + half, y - 3, 1, 7, STONE[1]);
+  });
+  /* Plants. Every x and y here is in tiles; y is where the plant stands. */
+  const plant = (o, x, y) => c.paste(o, X(x) - (o.w >> 1), Y(y) - o.h), shrub = (x, y, n, tall = 7) => own(c, o => { bush(o, X(x) - (n >> 1), Y(y), n, tall); flowers(o, [...Array(n >> 2).keys()].map(i => [X(x) - (n >> 1) + 2 + i * 4, Y(y) - 4 - (i % 2) * 2])); }), meadow = (x, y) => [[0, 0], [5, 3], [-5, 4]].forEach(([i, j], k) => flower(c, X(x) + i, Y(y) + j, k % 2 ? SKY[1] : WHITE));
+  plant(tree(30, 46), 16.5, 4.55); shrub(16.1, 4.85, 12); shrub(17, 4.85, 10);
+  [7.98, 25].forEach(x => { shrub(x, 3.4, 13); meadow(x, 4); });
+  [7.98, 25].forEach(x => { shrub(x, 10.4, 13); meadow(x, 11); });
+  [[8.35, 26], [12.15, 26], [20.85, 26], [24.65, 26]].forEach(([x, n], i) => { plant(tree(n, 38), x, 17.2); shrub(x + (i % 2 ? .2 : -.2), 18.1, 16); meadow(x, 18.4); });
+  /* The land around the town. The same “random” places every time. */
+  for (let x = -19.5; x < 53; x += 1.45) {
+    const r = chance(Math.round(x * 20), 3), wide = 22 + Math.floor(r * 10);
+    if (Math.abs(x - 16.5) > 1 ) plant(tree(wide, wide + 12), x + r * .6, -.35 - (r > .5 ? .5 : 0));
+  }
+  for (let row = 0; row < 3; row++) for (let x = -19.5; x < 53; x += 2.3) for (let k = 0; k < 2; k++) {
+    if (x > -1.4 && x < 34.2) continue;
+    const r = chance(Math.round(x * 20) + k * 7, row + 9), y = row * 7 + 2.4 + k * 2.2; if (r < .3) meadow(x, y); else if (r < .55) shrub(x, y, 14); else plant(tree(24 + Math.floor(r * 6), 36), x + r, y);
+  }
+  for (let x = -19; x < 53; x += 1.7) { const r = chance(Math.round(x * 20), 77); if (r < .45) shrub(x + r, 21.75, 12 + Math.floor(r * 20)); else meadow(x + r, 21.4 + r * .3); }
+  return c;
+};
+/* Small things that appear at a building when its stamps grow: a street lamp, and later a banner with the heart on it. The banner hangs at the right side of the post: turn the picture for the other side. */
+const streetLamp = banner => {
+  const c = new Canvas(22, 36);
+  own(c, o => { o.rect(5, 9, 1, 24, SLATE[1]).rect(4, 32, 3, 1, SLATE[1]).rect(3, 33, 5, 1, SLATE[2]).rect(3, 3, 5, 6, SKY[3]).rect(4, 4, 2, 3, WHITE).rect(7, 4, 1, 4, SKY[1]).rect(3, 2, 5, 1, ROOF1[1]).rect(4, 1, 3, 1, ROOF1[3]); if (banner) o.rect(6, 12, 13, 1, SLATE[1]).rect(8, 13, 11, 11, WHITE).rect(8, 13, 11, 1, SKY[1]).rect(18, 14, 1, 10, WALL[1]).poly([[8, 24], [18, 24], [13, 28]], WHITE); });
+  if (banner) heart(c, 10, 16, false);
+  return c.dots([[1, 5], [9, 5], [1, 2], [9, 2]], WHITE);
 };
 const stamp = () => {
   const c = new Canvas(32, 32), m = 15.5;
@@ -728,7 +798,6 @@ const stamp = () => {
   for (let y = 0; y < 12; y++) for (let x = 0; x < 15; x++) if ((x + y > 1) && x + (11 - y) > 3 && (14 - x) + (11 - y) > 3) c.set(17 + x, 20 + y, null);
   const h = new Canvas(32, 32); heart(h, 18, 21); h.outline(); return c.paste(h, 0, 0);
 };
-const lamp = (c, x, y) => own(c, o => o.rect(x + 2, y + 7, 1, 17, SLATE[1]).rect(x + 1, y + 23, 3, 2, SLATE[1]).rect(x, y + 1, 5, 6, SKY[3]).rect(x, y, 5, 1, ROOF1[1]).rect(x + 1, y - 1, 3, 1, ROOF1[1]).rect(x + 3, y + 2, 1, 4, SKY[2]).rect(x, y + 6, 5, 1, ROOF1[1]));
 const smallHouse = () => {                                          // a neighbour's house, behind
   const c = new Canvas(62, 52);
   c.rect(43, 3, 7, 14, bricks(SLATE[2], SLATE[1], SLATE[3])).rect(42, 3, 9, 2, STONE[3]).rect(42, 5, 9, 1, INK);
@@ -795,7 +864,7 @@ const png = c => {
 const FILES = {};
 const add = (name, w, h, draw) => { FILES[`${name}.png`] = { w, h, draw }; };
 Object.keys(BUILDINGS).forEach(id => { add(`building-${id}`, 112, 80, () => building(id)); add(`room-${id}`, 160, 112, () => room(id)); add(`portrait-${id}`, 24, 24, () => portrait(id)); if (id !== 'welcome') add(`helper-${id}`, 16, 24, () => person(id)); });
-add('imi', 64, 24, imi); add('avatar', 64, 64, avatar); add('ground', 64, 16, ground); add('stamp', 32, 32, stamp); add('home-scene', 187, 154, homeScene);
+add('imi', 64, 24, imi); add('avatar', 64, 64, avatar); add('ground', TOWN.ground.width / TOWN.PIXEL, TOWN.ground.height / TOWN.PIXEL, groundAll); add('grass', 16, 16, grass); add('lamp', 22, 36, () => streetLamp(false)); add('lamp-banner', 22, 36, () => streetLamp(true)); add('stamp', 32, 32, stamp); add('home-scene', 187, 154, homeScene);
 
 /* The check reads the saved files. It looks at the size, at the total weight, and at every colour:
    orange, brown and yellow only as skin and hair, and only in pictures with people; red only in the heart; green only in plants and grass. */
@@ -827,4 +896,4 @@ if (require.main === module) {
   if (!process.argv.includes('--check')) Object.entries(FILES).forEach(([name, f]) => fs.writeFileSync(path.join(__dirname, name), png(f.draw())));
   process.exitCode = check() ? 0 : 1;
 }
-module.exports = { FILES, Canvas, BUILDINGS, ROOMS, PEOPLE, building, room, person, portrait, avatarFrame, imi, avatar, ground, stamp, homeScene, tree, png };
+module.exports = { FILES, Canvas, BUILDINGS, ROOMS, PEOPLE, building, room, person, portrait, avatarFrame, imi, avatar, groundAll, stamp, homeScene, tree, png };

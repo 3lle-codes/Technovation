@@ -10,6 +10,8 @@ const PAGES = [
   [A.plan, t('My Plan'), t('Today, this week, and all steps'), 'My Plan My Journey 27 tasks steps today this week this month'],
   [A.ask, t('Build your journey'), t('Questions that put the tasks in your order'), 'Build your journey questions Imi plan order'],
   [A.town, t('The Town'), t('Walk the town and visit its buildings'), 'The Town walk street buildings map'],
+  [A.book, t('Journey Book'), t('You get a stamp for each task you finish.'), 'Journey Book stamp stamps finished tasks done'],
+  [A.mission, t('Daily English mission'), t('3 short questions. No timer.'), 'Daily English mission questions quiz practice every day today'],
   [A.learn, t('Learn English'), t('Lessons with phrases for daily life'), 'Learn English Language Learning English lessons with phrases for daily life'],
   [A.pron, t('Pronunciation Studio'), t('Listen, speak and record yourself'), 'Pronunciation Studio Listen, speak and record yourself'],
   [A.find, t('Find help near me'), t('Real groups around Sacramento, event calendars and a map'), 'Find help near me Communities Community Circle Real groups around Sacramento, event calendars and a map Meet people, conversation groups'],
@@ -57,14 +59,14 @@ const search = q => {
   let links = 0; found = found.filter(r => r.x.type !== 'link' || links++ < MOST);
   return { found, use, changed: use.some(w => !typed.includes(w)) };
 };
-let q = decodeURIComponent(location.hash.slice(1)).slice(0, 80);
+let q = U.hash().slice(0, 80);
 U.start(() => {
   const { found, use, changed } = q ? search(q) : { found: [], use: [] }, types = Object.keys(TYPES).filter(k => found.some(r => r.x.type === k));
   return U.header(t('Search'), t('Tasks, lessons, groups and links on this site'), ART.small(0) + ART.person) + U.reader(`<form class="find" data-form="find" role="search"><label for="q">${t('What do you need? Try “rent”, “lawyer” or “bus”.')}</label><div><input id="q" name="q" type="search" maxlength="80" autocomplete="off" value="${esc(q)}"><button type="submit" class="btn">${t('Search')}</button></div></form>
 <section class="near-top"><h2 id="found" tabindex="-1" ${q ? '' : 'hidden'}>${found.length ? t('Results for “{word}”: {n}', { word: esc(changed ? use.join(' ') : q), n: found.length }) : t('Nothing found for “{word}”', { word: esc(q) })}</h2>${q && !found.length ? `<p>${t('Try one shorter word, or start from one of these pages.')}</p>` : ''}
 ${types.map(type => { const l = found.filter(r => r.x.type === type), row = ({ x }) => `<li><div>${x.out ? U.out(x.url, x.name) : `<a href="${x.url}" ${x.lesson ? `data-lesson="${esc(x.lesson.join('|'))}"` : ''}>${esc(x.name)}</a>`}<p>${esc(x.note)}</p></div></li>`; return `<h3 class="type">${TYPES[type]}</h3><ul class="links one">${l.slice(0, 5).map(row).join('')}</ul>${l.length > 5 ? U.more('more-' + type, t('{n} more', { n: l.length - 5 }), `<ul class="links one">${l.slice(5).map(row).join('')}</ul>`) : ''}`; }).join('')}</section>`, U.starts());
 });
-const show = () => { q = decodeURIComponent(location.hash.slice(1)).slice(0, 80); document.getElementById('main').innerHTML = ''; U.draw(); if (q) document.getElementById('found').focus({ preventScroll: true }); };
+const show = () => { q = U.hash().slice(0, 80); document.getElementById('main').innerHTML = ''; U.draw(); if (q) document.getElementById('found').focus({ preventScroll: true }); };
 addEventListener('hashchange', show);
 U.forms.find = d => { const h = '#' + encodeURIComponent(d.q.trim()); document.getElementById('find-box').close(); if (h === location.hash) show(); else location.hash = h; };
 /* A lesson result opens that exact lesson. */
