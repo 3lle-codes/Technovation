@@ -15,7 +15,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEPT = 'imminent-demo-profile', KEPT_DATA = 'imminent', TAB_DATA = 'imminent-guest', LANG = 'imminent-lang';
 const LEVELS = DATA.levels, TOPICS = Object.keys(DATA.lessons);
 const STATUS = { 'not-started': t('Not started'), 'in-progress': t('In progress'), completed: t('Done'), skipped: t('Skipped') };
-const blank = () => ({ name: '', pref: 'English', lang: 'en', goal: 'settle', lv: 'A1', cx: TOPICS[0], county: '', voice: '', done: {}, ld: {}, saved: {}, steps: {}, journey: {}, customTasks: [], plan: null });
+const blank = () => ({ name: '', pref: 'English', lang: 'en', goal: 'settle', lv: 'A1', cx: TOPICS[0], county: '', voice: '', done: {}, ld: {}, saved: {}, steps: {}, journey: {}, customTasks: [], plan: null, place: null });
 /* Old or damaged data must never break a page, so keep only what has the right shape. */
 const clean = raw => {
   const p = raw?.p, out = {};
@@ -33,6 +33,7 @@ const clean = raw => {
   }
   if (Array.isArray(p.customTasks)) out.customTasks = p.customTasks.filter(t => isObj(t) && typeof t.id === 'string' && t.id.startsWith('personal-') && text(t.title, 100).trim()).map(t => ({ id: t.id, title: t.title.slice(0, 100), what: text(t.what, 240), custom: true }));
   if (isObj(p.plan)) out.plan = p.plan;
+  if (isObj(p.place) && ['city', 'county', 'zip'].includes(p.place.kind) && text(p.place.name, 60) && Number.isFinite(p.place.lat) && Number.isFinite(p.place.lon)) out.place = { kind: p.place.kind, name: p.place.name.slice(0, 60), lat: p.place.lat, lon: p.place.lon };
   return out;
 };
 const S = blank();
@@ -88,33 +89,38 @@ const count = list => list.filter(t => status(t) === 'completed').length;
 const stageTasks = s => TASKS.filter(t => t.s === s);
 
 /* Build your journey. It only changes the order of the tasks and says why. */
-const ARRIVAL = { new: t('Less than 3 months'), settling: t('3 to 12 months'), year: t('More than a year') };
+const ARRIVAL = { new: t('Less than 3 months ago'), settling: t('Between 3 and 12 months ago'), year: t('More than a year ago') };
 const NEEDS = {
   housing: { label: t('A place to live'), tasks: ['find-housing-help', 'understand-renting', 'utilities-services'] },
-  legal: { label: t('Immigration or legal questions'), tasks: ['find-reliable-legal', 'avoid-scams', 'find-legal-help', 'understand-documents'] },
-  work: { label: t('Finding work'), tasks: ['employment-resources', 'prepare-resume', 'job-applications', 'interview-preparation', 'workplace-expectations'] },
-  school: { label: t('School for children'), tasks: ['school-enrollment', 'education-options'] },
+  legal: { label: t('Immigration or legal help'), tasks: ['find-reliable-legal', 'avoid-scams', 'find-legal-help', 'understand-documents'] },
+  work: { label: t('Finding a job'), tasks: ['employment-resources', 'prepare-resume', 'job-applications', 'interview-preparation', 'workplace-expectations'] },
+  school: { label: t('School for my children'), tasks: ['school-enrollment'] },
   english: { label: t('Learning English'), tasks: ['english-learning', 'community-education'] },
-  money: { label: t('Money and banking'), tasks: ['banking'] },
+  money: { label: t('Banking and money'), tasks: ['banking'] },
   transport: { label: t('Getting around'), tasks: ['transportation'] },
+  health: { label: t('Health care'), tasks: ['find-services', 'discover-support'] },
   people: { label: t('Meeting people'), tasks: ['same-language-community', 'cultural-communities', 'community-organizations', 'local-events', 'participate'] }
 };
-const CHILDREN = { yes: t('Yes'), no: t('No'), skip: t('I prefer not to say') };
-const cleanPlan = raw => {
-  const needs = Array.isArray(raw?.needs) ? [...new Set(raw.needs.filter(n => NEEDS[n]))].slice(0, 3) : [], arrival = ARRIVAL[raw?.arrival] ? raw.arrival : '';
-  return arrival || needs.length ? { arrival, needs, children: CHILDREN[raw.children] ? raw.children : 'skip', builtAt: typeof raw.builtAt === 'string' ? raw.builtAt.slice(0, 40) : '' } : null;
-};
+/* What a step says when no answer moved it: one sentence for each stage. */
+const USUAL = [t('A good place to start.'), t('Helps you stay safe.'), t('Helps with everyday life.'), t('Helps you learn.'), t('Helps you find work.'), t('Helps you meet people.')];
+/* Every question can be skipped, so a plan can have no answers. An older plan can also have an answer about children: we ignore it. */
+const cleanPlan = raw => raw && typeof raw === 'object' ? {
+  arrival: Object.hasOwn(ARRIVAL, raw.arrival) ? raw.arrival : '',
+  needs: Array.isArray(raw.needs) ? [...new Set(raw.needs.filter(n => typeof n === 'string' && Object.hasOwn(NEEDS, n)))].slice(0, 3) : [],
+  builtAt: typeof raw.builtAt === 'string' ? raw.builtAt.slice(0, 40) : ''
+} : null;
 S.plan = cleanPlan(S.plan);
+/* Lower tier = earlier. Only the strongest rule that moved a step gives its reason, so each step has one reason. */
 const order = () => {
-  const plan = S.plan, rows = TASKS.map((task, i) => ({ task, tier: 10, score: i, reasons: [], last: false }));
+  const plan = S.plan, rows = TASKS.map((task, i) => ({ task, tier: 10, score: i, reason: USUAL[task.s], group: '' }));
   if (!plan) return rows;
   const row = Object.fromEntries(rows.map(r => [r.task.id, r]));
-  const lift = (id, tier, score, reason) => { const r = row[id]; if (tier < r.tier) { r.tier = tier; r.score = score; } r.reasons.push(reason); };
-  if (plan.arrival === 'new') ['understand-area', 'find-services'].forEach((id, k) => lift(id, 0, k, t('You arrived recently')));
-  plan.needs.forEach((n, rank) => NEEDS[n].tasks.forEach((id, k) => lift(id, 1 + rank, k, t('You chose “{need}”', { need: NEEDS[n].label }))));
-  if (['A1', 'A2'].includes(S.lv)) lift('english-learning', 4, 0, t('Your English level is {level}', { level: S.lv }));
-  if (plan.arrival === 'year') stageTasks(0).forEach(({ id }) => { if (row[id].tier === 10) row[id].tier = 20; row[id].reasons.push(t('You may have done this already')); });
-  if (plan.children === 'no') Object.assign(row['school-enrollment'], { tier: 30, last: true, reasons: [t('No children need school')] });
+  const move = (id, tier, score, reason, group = '') => { const r = row[id]; if (r.tier === 10 || tier < r.tier) Object.assign(r, { tier, score, reason, group }); };
+  if (plan.arrival === 'new') ['understand-area', 'find-services'].forEach((id, k) => move(id, 0, k, t('You arrived recently, so this comes first.')));
+  plan.needs.forEach((n, rank) => NEEDS[n].tasks.forEach((id, k) => move(id, 1 + rank, k, t('You chose “{need}”.', { need: NEEDS[n].label }))));
+  if (S.done.level && ['A1', 'A2'].includes(S.lv)) move('english-learning', 4, 0, t('You said your English is just starting.'));
+  if (plan.arrival === 'year') stageTasks(0).forEach(({ id }, k) => move(id, 20, k, t('You may have done this already.'), 'done'));
+  if ((plan.arrival || plan.needs.length) && !plan.needs.includes('school')) move('school-enrollment', 30, 0, t('Only if you have children at home.'));
   return rows.sort((a, b) => a.tier - b.tier || a.score - b.score);
 };
 const nextTask = () => order().map(r => r.task).find(t => !finished(t));
@@ -242,7 +248,7 @@ document.addEventListener('keydown', ev => {
 });
 
 window.U = {
-  page, S, esc, t, rich, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, CHILDREN, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
+  page, S, esc, t, rich, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
   lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, street, starts, keepBar, link, RULES,
   start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = decodeURIComponent(location.hash.slice(1)); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
