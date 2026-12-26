@@ -31,18 +31,18 @@ const chip = (id, value, name, on) => `<button type="button" class="chip" id="ch
 const routePage = () => {
   const now = point(only), n = U.lessonsDone(), list = stops(only);
   return U.header(t('Language Learning'), t('Phrases for the store, the bus and the doctor.'), ART.counter + ART.person) + U.reader(`
-<section class="route-top"><div class="chips" role="group" aria-label="${t('Topic')}">${chip('all', '', t('All topics'), !only)}${TOPICS.map(c => chip(slug(c), c, t(c), c === only)).join('')}</div>
+${MISSION.card()}
+<section class="route-top near-top"><div class="chips" role="group" aria-label="${t('Topic')}">${chip('all', '', t('All topics'), !only)}${TOPICS.map(c => chip(slug(c), c, t(c), c === only)).join('')}</div>
 ${now ? `<p class="after"><button type="button" class="btn" id="continue" ${goTo(now)}>${n ? t('Continue: {task}', { task: esc(lessonOf(now).title) }) : t('Start: {task}', { task: esc(lessonOf(now).title) })}</button></p>` : `<p class="after"><b>${only ? t('You finished this topic.') : t('You finished every lesson. You can do any of them again.')}</b></p>`}</section>
 <section class="near-top"><h2 class="vh">${t('Lessons from A1 to C2')}</h2><ol class="route">${LEVELS.map(l => { const here = list.filter(s => s.l === l); return here.length ? `<li class="station ${here.includes(now) ? 'here' : ''}"><div class="sign"><b>${l}${only && short(only) ? `–${LEVELS[LEVELS.indexOf(l) + 1]}` : ''}</b><h3>${LEVEL_NAMES[l]}</h3>${here.includes(now) ? `<span class="you">${ART.person}</span>` : ''}</div><ul>${here.map(s => stop(s, now, () => only ? `“${esc(lessonOf(s).phrase)}”` : esc(t(s.c)))).join('')}</ul></li>` : ''; }).join('')}</ol></section>`,
 `<section class="card"><h2>${t('Your lessons')}</h2><p>${t('{n} of {all} lessons done.', { n, all: U.lessonTotal })}</p><p class="help">${t('The level is not a test. Pick what feels right.')}</p>${U.keepBar()}</section><section><h2>${t('More free lessons')}</h2>${U.linkList([DATA.links.usah, DATA.links.lincs])}</section>`);
 };
 
 /* ---------- One lesson, in two modes ---------- */
-const quiz = l => { const right = pick === l.answer; return `<fieldset class="quiz"><legend>${esc(l.question)}</legend>${l.choices.map((c, i) => `<button type="button" id="pick-${i}" data-do="pick" data-value="${i}" class="choice${pick === null ? '' : i === l.answer && right ? ' is-right' : i === pick ? ' is-wrong' : ''}" aria-pressed="${pick === i}"><span class="letter" aria-hidden="true">${'ABC'[i]}</span><span lang="en">${esc(c)}</span></button>`).join('')}</fieldset><div role="status" class="answer">${pick === null ? '' : right ? `<b>${t('Correct.')}</b> ${esc(l.because)}` : `<b>${t('Not quite.')}</b> ${t('Pick another answer.')}`}</div>`; };
 const voices = () => { const list = U.voices(), now = U.voice(); return list.length > 1 ? `<section><label for="voice">${t('American English voices in this browser')}</label><select id="voice" data-do="voice">${list.map(v => `<option value="${esc(v.voiceURI)}" ${v === now ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></section>` : ''; };
 const lessonPart = l => {
   const n = pick === l.answer ? point(only) || point('') : null;
-  return `<section class="check"><h2>${t('Check yourself')}</h2>${quiz(l)}<div class="actions">${n ? `<button type="button" class="btn" id="next-lesson" ${goTo(n)}>${t('Next: {task}', { task: esc(lessonOf(n).title) })}</button>` : pick === l.answer ? `<p>${t('You finished every lesson. You can do any of them again.')}</p>` : ''}</div></section>`;
+  return `<section class="check"><h2>${t('Check yourself')}</h2>${MISSION.quiz(l, pick)}<div class="actions">${n ? `<button type="button" class="btn" id="next-lesson" ${goTo(n)}>${t('Next: {task}', { task: esc(lessonOf(n).title) })}</button>` : pick === l.answer ? `<p>${t('You finished every lesson. You can do any of them again.')}</p>` : ''}</div></section>`;
 };
 const speakPart = () => {
   const on = recorder?.state === 'recording';
@@ -57,6 +57,7 @@ ${mode === 'speak' ? speakPart() : lessonPart(l)}
 <section><h2>${t('Words to know')}</h2>${U.words(U.vocabulary(l))}<p class="tip"><b>${t('Tip.')}</b> ${esc(l.tip)}</p></section>`,
 `<section><h2>${t('More in this topic')}</h2><ul class="stops">${stops(S.cx).map(s => `${stop(s, now === here ? null : now, x => `${x.l}${short(x.c) ? `–${LEVELS[x.i + 1]}` : ''}: ${LEVEL_NAMES[x.l]}`).replace('<button', s === here ? '<button aria-current="true"' : '<button')}`).join('')}</ul></section>${voices()}${U.keepBar()}`);
 };
+addEventListener('pageshow', ev => { if (ev.persisted) location.reload(); });
 U.start(() => mode === 'route' ? routePage() : lessonPage());
 if (window.speechSynthesis) speechSynthesis.addEventListener?.('voiceschanged', () => { if (mode !== 'route') U.draw(); });
 
