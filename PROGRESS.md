@@ -19,7 +19,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Town rebuild (December 26, 2026)
 
-Branch `rebuild-town`, made from the public version `81672e2` (after pull request 30). The brief is a document Alessandra keeps; it is not in this repository. **Waves 1 and 2 are done. Waiting for her answer before Wave 3. Not merged and not on the public website. Do not merge or deploy until she says so.**
+Branch `rebuild-town`, made from the public version `81672e2` (after pull request 30). The brief is a document Alessandra keeps; it is not in this repository. **Waves 1 and 2 are done. Waiting for her answer before Wave 3. Wave 1 was merged on December 26, 2026 (pull request 31). Wave 2 is not merged and not on the public website. Do not merge or deploy until she says so.**
 
 Read `docs/CONTRACT.md` first: it has the shared data, the addresses, and who owns which file. `docs/CHECK.md` lists facts to check and words that are still missing. `qa/wave-1.md` is the test report.
 
