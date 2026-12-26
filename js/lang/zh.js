@@ -378,7 +378,6 @@ Imminent.add({
 'Back': '返回',
 'Not now, show the next one': '先不做，看下一步',
 'Your notes for {task}': '你的笔记：{task}',
-'Only on this device. Don’t write case or document numbers.': '只保存在这台设备上。不要写案件号码或文件号码。',
 'Language Learning: try a lesson': '语言学习：试一课',
 'Language Learning: job interviews': '语言学习：工作面试',
 'Legal help around Sacramento': '萨克拉门托地区的法律帮助',
@@ -395,7 +394,6 @@ Imminent.add({
 'Steps': '步骤',
 'What you can say': '你可以这样说',
 'Get real help': '获得真正的帮助',
-'Why it matters': '为什么重要',
 'What you need': '你需要什么',
 'Time: {time}': '时间：{time}',
 'You can also say:': '你也可以说：',
@@ -405,7 +403,6 @@ Imminent.add({
 'Your own tasks': '你自己的任务',
 'Add something only you need to do': '添加一件只有你需要做的事',
 'Add task': '添加任务',
-'Walk to another place': '去另一个地方',
 'Your next task follows [your plan](timeline.html).': '你的下一项任务按照[你的计划](timeline.html)安排。',
 'Not sure where to go? [Build your journey](timeline.html) with five questions.': '不知道去哪里？回答五个问题，[规划你的旅程](timeline.html)。',
 'Delete “{task}” and its notes?': '删除“{task}”和它的笔记？',
@@ -999,7 +996,14 @@ Imminent.add({
 'The link may be old, or the address may have a typing mistake.': '链接可能已过期，或者网址有输入错误。',
 'Try one shorter word, or start from one of these pages.': '试试更短的词，或从这些页面开始。',
 'We read each one’s own website before adding it. Call before you go: hours and services change.': '我们在添加每个团体之前都看过它自己的网站。去之前请先打电话：时间和服务会变。',
-'You can keep your progress on this device.': '您可以把进度保存在这台设备上。',
-'Your progress is saved on this device.': '您的进度已保存在这台设备上。',
-'Your saved progress is safe.': '您保存的进度是安全的。'
+'You can keep your progress on this device.': '你可以把进度保存在这台设备上。',
+'Your progress is saved on this device.': '你的进度已保存在这台设备上。',
+'Your saved progress is safe.': '你保存的进度是安全的。',
+
+/* Task page */
+'Don’t write case or document numbers.': '不要写案件号码或证件号码。',
+'Continue': '继续',
+'Start': '开始',
+'What you need:': '你需要什么：',
+'Why it matters:': '为什么重要：'
 });

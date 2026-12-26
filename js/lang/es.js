@@ -378,7 +378,6 @@ Imminent.add({
 'Back': 'Atrás',
 'Not now, show the next one': 'Ahora no, mostrar el siguiente',
 'Your notes for {task}': 'Sus notas para {task}',
-'Only on this device. Don’t write case or document numbers.': 'Solo en este dispositivo. No escriba números de caso ni de documentos.',
 'Language Learning: try a lesson': 'Aprendizaje de idiomas: pruebe una lección',
 'Language Learning: job interviews': 'Aprendizaje de idiomas: entrevistas de trabajo',
 'Legal help around Sacramento': 'Ayuda legal en la zona de Sacramento',
@@ -395,7 +394,6 @@ Imminent.add({
 'Steps': 'Pasos',
 'What you can say': 'Lo que puede decir',
 'Get real help': 'Reciba ayuda real',
-'Why it matters': 'Por qué importa',
 'What you need': 'Lo que necesita',
 'Time: {time}': 'Tiempo: {time}',
 'You can also say:': 'También puede decir:',
@@ -405,7 +403,6 @@ Imminent.add({
 'Your own tasks': 'Sus propias tareas',
 'Add something only you need to do': 'Agregue algo que solo usted necesita hacer',
 'Add task': 'Agregar tarea',
-'Walk to another place': 'Camine a otro lugar',
 'Your next task follows [your plan](timeline.html).': 'Su próxima tarea sigue [su plan](timeline.html).',
 'Not sure where to go? [Build your journey](timeline.html) with five questions.': '¿No sabe a dónde ir? [Arme su recorrido](timeline.html) con cinco preguntas.',
 'Delete “{task}” and its notes?': '¿Borrar “{task}” y sus notas?',
@@ -1001,5 +998,12 @@ Imminent.add({
 'We read each one’s own website before adding it. Call before you go: hours and services change.': 'Leemos el sitio web de cada grupo antes de agregarlo. Llame antes de ir: los horarios y servicios cambian.',
 'You can keep your progress on this device.': 'Puede guardar su progreso en este dispositivo.',
 'Your progress is saved on this device.': 'Su progreso está guardado en este dispositivo.',
-'Your saved progress is safe.': 'Su progreso guardado está a salvo.'
+'Your saved progress is safe.': 'Su progreso guardado está a salvo.',
+
+/* Task page */
+'Don’t write case or document numbers.': 'No escriba números de caso ni de documentos.',
+'Continue': 'Continuar',
+'Start': 'Empezar',
+'What you need:': 'Lo que necesita:',
+'Why it matters:': 'Por qué importa:'
 });

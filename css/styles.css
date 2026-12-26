@@ -88,7 +88,7 @@ label{font-weight:700}
 .pale{background:var(--pale);margin-top:var(--gap);padding-block:var(--gap)}
 .lead{font-size:var(--t-lead);line-height:1.5;margin-top:24px;max-width:36ch}
 .slim .in{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;min-height:112px}
-.slim-text{align-self:center;padding-block:14px;min-width:0}.slim h1{font-size:clamp(1.6rem,2.6vw,2.1rem);line-height:1.15}.slim p{margin-top:6px;font-size:1.0625rem;line-height:1.4}
+.slim-text{align-self:center;padding-block:14px;min-width:0}.slim h1{font-size:clamp(1.6rem,2.6vw,2.1rem);line-height:1.15}.slim .stage{margin:0 0 4px;font-size:1rem}.stage a{color:var(--ink)}.slim #task-title{font-size:clamp(1.25rem,2vw,1.6rem)}.slim p{margin-top:6px;font-size:1.0625rem;line-height:1.4}
 .slim-art{flex:none;display:flex;align-items:flex-end;gap:12px}.slim-art svg{height:98px;width:auto}.slim-art svg[viewBox^="62"]{height:76px}
 /* Reader: a column of about 680 px, and a rail that stays in view on screens of 1024 px and wider. */
 .reader{margin-top:var(--gap-in);display:grid;gap:var(--gap)}
@@ -140,12 +140,19 @@ label{font-weight:700}
 .ways{margin-bottom:var(--gap)}.ways h2{font-size:var(--t-big);margin-bottom:32px}.ways ul{border-bottom:var(--line);margin-bottom:28px}
 .ways li{display:grid;grid-template-columns:5fr 7fr;gap:4px 96px;align-items:baseline;padding:28px 0;border-top:var(--line)}.ways li a{font-size:1.5rem;font-weight:800}.ways li span{color:var(--soft)}
 /* My Journey */
-.what{margin-bottom:24px}
-section.do{margin-top:var(--gap-in)}.step-count{color:var(--blue);font-weight:700;font-size:1.15rem}.step-now{font-size:clamp(2rem,4vw,3.3rem);font-weight:800;letter-spacing:-.025em;line-height:1.14;margin:14px 0 40px;max-width:24ch;text-wrap:balance}
-.read+.read:has(>.more){margin-top:var(--gap-in)}.near{margin-top:28px;color:var(--soft)}
-.floors .own{display:block}.floor{display:flex;gap:14px;align-items:flex-start}.floor .st{margin-top:16px}.floor .more{flex:1;border:0;min-width:0;overflow-wrap:anywhere}
-.one-line{margin-top:32px;max-width:640px}
-.end{margin-top:var(--gap);padding-top:72px}.order{margin-top:16px}.end .order a{color:var(--blue-dark)}
+.what{margin-bottom:20px}
+.step-count{color:var(--blue);font-weight:700}
+.bar{display:flex;gap:6px;margin-top:10px}.bar i{flex:1;height:8px;background:var(--rule);border-radius:2px}.bar .now{background:var(--sky)}.bar .done{background:var(--blue)}
+.column .step-now{font-size:clamp(1.9rem,3.1vw,2.75rem);font-weight:800;letter-spacing:-.025em;line-height:1.14;margin:22px 0 28px;text-wrap:balance}
+.facts{margin-top:32px;padding-top:20px;border-top:var(--line)}.why{margin-top:12px}.do .keep{margin-top:20px}
+.near{margin-top:20px}.near b{color:var(--blue)}
+.say-card{padding:28px}.say-row{display:flex;align-items:center;gap:32px;flex-wrap:wrap}.say-row .speaker{width:120px;margin:40px 0 0}.say-row .actions{padding-top:24px}
+.floors small{display:block;font-size:var(--t-small);font-weight:400;color:var(--soft)}.floors small b,.floors .is-next a{color:var(--blue)}.is-next{background:var(--pale)}
+.rail .floors a,.block .floors a{flex:1;padding-block:10px;font-size:1.1rem;line-height:1.35}.rail .floors li,.block .floors li{min-height:64px;padding-left:12px}
+.up-next h2{font-size:clamp(1.8rem,3vw,2.5rem);margin:8px 0 12px}.order{margin-top:20px}
+.column .block{margin-top:var(--gap)}.block-head{display:flex;align-items:flex-end;gap:16px}.block-head svg{flex:none;width:auto;height:64px}.block-head h2{margin:0 auto 12px 0}.block-head span{margin-bottom:12px;color:var(--soft);font-size:var(--t-small);white-space:nowrap}
+.floors .own{display:block}.floor{display:flex;gap:14px;align-items:flex-start}.floor .st{margin-top:12px}.floor .more{flex:1;border:0;min-width:0;overflow-wrap:anywhere}.rail .more summary{min-height:72px;font-size:1.1rem}
+.one-line{margin-top:20px;max-width:640px}.rail .one-line div{flex-wrap:wrap}.rail .one-line input{flex-basis:100%}
 /* Lessons */
 .book{display:flex;flex-wrap:wrap;gap:16px 36px;align-items:center;padding-block:12px 32px}.book h1{font-size:1.7rem;margin-right:auto}.book p{display:flex;gap:12px;align-items:center}.book select{width:auto;min-height:52px;padding-block:10px}
 .lesson .in{padding-top:56px}.lesson h2{font-size:1.4rem;letter-spacing:0;margin-bottom:24px}

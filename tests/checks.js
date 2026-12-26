@@ -57,12 +57,14 @@ const CHECKS = [
     let good = 0; for (const t of U.TASKS) { location.hash = 'task-' + t.id; await wait(); const h = document.querySelector('#task-title'); if (h.textContent === t.title && document.activeElement === h && Math.abs(document.querySelector('.slim').getBoundingClientRect().top) < 5) good++; }
     rows.push([good === 27, `27 tasks open at the top (${good})`]);
     const links = U.TASKS.every(t => t.links.length && t.links.every(l => DATA.links[l]) && t.related.every(U.taskById)); rows.push([links, 'every task has real links']);
-    location.hash = 'stage-education'; await wait(); rows.push([/school|educat/i.test(document.querySelector('.stage').textContent), 'stage links work']);
-    location.hash = 'stage-3'; await wait(); rows.push([document.querySelector('.stage').textContent === DATA.stages[2].title, 'numbered stage links work']);
+    location.hash = 'stage-education'; await wait(); rows.push([/school|educat/i.test(document.querySelector('#stage-name').textContent), 'stage links work']);
+    location.hash = 'stage-3'; await wait(); rows.push([document.querySelector('#stage-name').textContent === DATA.stages[2].title, 'numbered stage links work']);
+    location.hash = 'task-banking'; await wait(); location.hash = 'main'; await wait(); rows.push([document.querySelector('#task-title').textContent === U.taskById('banking').title, '“Skip to content” keeps the same task']);
+    if (innerWidth >= 1024) { let seen = 0, all = 0; for (const t of U.TASKS) { location.hash = 'task-' + t.id; await wait(); scrollTo(0, 0); for (let k = 0; k < t.how.length; k++) { all++; if (document.querySelector('#step-next').getBoundingClientRect().bottom <= innerHeight) seen++; document.querySelector('#step-skip').click(); } } rows.push([seen === all, `“I did this” is visible without scrolling on every step (${seen} of ${all})`]); }
     location.hash = 'task-nothing'; await wait(); rows.push([!!document.querySelector('#task-title').textContent, 'a wrong link still shows a task']);
     return rows; } },
   { name: 'doing a task', url: 'journey.html#task-banking', run: async () => {
-    const rows = [], q = s => document.querySelector(s), saved = () => JSON.parse(sessionStorage.getItem('imminent-guest')).p, n = U.taskById('banking').how.length;
+    const wait = () => new Promise(r => setTimeout(r, 25)), rows = [], q = s => document.querySelector(s), saved = () => JSON.parse(sessionStorage.getItem('imminent-guest')).p, n = U.taskById('banking').how.length;
     q('#step-next').click(); rows.push([saved().journey.banking.status === 'in-progress' && saved().steps.banking[0], 'doing a step saves it and starts the task']);
     for (let i = 1; i < n; i++) q('#step-next').click();
     rows.push([document.activeElement.id === 'finish', 'the keyboard moves to the finish button']);
@@ -70,13 +72,20 @@ const CHECKS = [
     q('#st-banking').click(); rows.push([!q('#st-banking-menu').hidden, 'the circle opens the status list']);
     q('#st-banking-menu [data-value=skipped]').click(); rows.push([saved().journey.banking.status === 'skipped' && document.activeElement.id === 'st-banking', 'the circle changes the status']);
     const a = q('#notes-banking'); a.value = 'Ask about fees'; a.dispatchEvent(new Event('input', { bubbles: true })); rows.push([saved().journey.banking.notes === 'Ask about fees', 'notes are saved']);
+    rows.push([document.querySelectorAll('#keep').length === 1 && !/on this device/i.test(document.body.innerText.replace(/Keep it on this device/, '')), 'the note about saving is there once']);
+    rows.push([!q('.street') && !q('#own-new'), 'a task page has no street and no form for own tasks']);
+    location.hash = 'personal'; await wait(); rows.push([document.querySelectorAll('.block .floors li').length === 27, 'the overview shows all 27 tasks']);
     q('#own-new').value = '<b>My task</b>'; q('[data-form=own] button').click(); rows.push([saved().customTasks.length === 1 && !q('.own b') && /<b>My task/.test(q('.own').innerText), 'own tasks are added as plain text']);
     rows.push([localStorage.getItem('imminent') === null, 'nothing is kept on the device before the person agrees']);
     q('#keep').click(); rows.push([JSON.parse(localStorage.getItem('imminent')).p.customTasks.length === 1 && !sessionStorage.getItem('imminent-guest'), 'Keep it on this device works']);
     return rows; } },
-  { name: 'finishing a task without a link', url: 'journey.html', run: async () => {
+  { name: 'finishing a task from a stage link', url: 'journey.html#stage-1', run: async () => {
     const q = s => document.querySelector(s), title = q('#task-title').textContent; while (q('#step-next')) q('#step-next').click(); q('#finish').click(); const stays = q('#task-title').textContent === title && document.activeElement.id === 'next-task';
     q('#next-task').click(); await new Promise(r => setTimeout(r, 200)); return [[stays, 'the finished task stays open and offers the next one'], [document.activeElement.id === 'task-title' && q('#task-title').textContent !== title, 'the next task opens and gets the focus']]; } },
+  { name: 'status words and Next', url: 'journey.html#task-banking', run: async () => {
+    const wait = () => new Promise(r => setTimeout(r, 25)), q = s => document.querySelector(s), side = () => q('.rail').innerText; q('#step-next').click(); const going = /In progress/.test(side()) && /Not started/.test(side());
+    q('#st-transportation').click(); q('#st-transportation-menu [data-value=completed]').click(); const done = /Done/.test(side()); location.hash = 'task-understand-renting'; await wait();
+    return [[going && done, 'the rail says Not started, In progress and Done'], [document.querySelectorAll('.rail .is-next').length === 1 && q('.rail .is-next a').textContent.includes('Next') && q('.rail .is-next a').getAttribute('href') === U.taskUrl(U.after(U.taskById('understand-renting'))), 'one task has the Next mark']]; } },
   { name: 'very long words', url: 'journey.html', run: () => { const q = s => document.querySelector(s); q('#own-new').value = 'x'.repeat(100); q('[data-form=own] button').click(); return [[document.documentElement.scrollWidth <= innerWidth, 'a long word does not make the page wider']]; } },
   { name: 'old progress', url: 'profile.html', local: kept, run: () => {
     const t = document.body.innerText;

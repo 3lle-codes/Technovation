@@ -378,7 +378,6 @@ Imminent.add({
 'Back': '뒤로',
 'Not now, show the next one': '나중에, 다음 단계 보기',
 'Your notes for {task}': '내 메모: {task}',
-'Only on this device. Don’t write case or document numbers.': '이 기기에만 저장됩니다. 사건 번호나 서류 번호는 쓰지 마세요.',
 'Language Learning: try a lesson': '언어 학습: 레슨 해 보기',
 'Language Learning: job interviews': '언어 학습: 취업 면접',
 'Legal help around Sacramento': '새크라멘토 지역 법률 도움',
@@ -395,7 +394,6 @@ Imminent.add({
 'Steps': '단계',
 'What you can say': '이렇게 말해 보세요',
 'Get real help': '실제 도움 받기',
-'Why it matters': '왜 중요한가요',
 'What you need': '필요한 것',
 'Time: {time}': '걸리는 시간: {time}',
 'You can also say:': '이렇게도 말할 수 있습니다:',
@@ -405,7 +403,6 @@ Imminent.add({
 'Your own tasks': '내가 만든 할 일',
 'Add something only you need to do': '나에게만 필요한 할 일을 추가하세요',
 'Add task': '할 일 추가',
-'Walk to another place': '다른 곳으로 가기',
 'Your next task follows [your plan](timeline.html).': '다음 할 일은 [내 계획](timeline.html) 순서대로 나옵니다.',
 'Not sure where to go? [Build your journey](timeline.html) with five questions.': '어디로 갈지 모르겠나요? 질문 다섯 개로 [내 여정을 만들어 보세요](timeline.html).',
 'Delete “{task}” and its notes?': '“{task}” 할 일과 메모를 삭제할까요?',
@@ -1001,5 +998,12 @@ Imminent.add({
 'We read each one’s own website before adding it. Call before you go: hours and services change.': '추가하기 전에 각 단체의 웹사이트를 직접 읽었습니다. 가기 전에 전화하세요. 시간과 서비스는 바뀔 수 있습니다.',
 'You can keep your progress on this device.': '진행 상황을 이 기기에 저장할 수 있습니다.',
 'Your progress is saved on this device.': '진행 상황이 이 기기에 저장되어 있습니다.',
-'Your saved progress is safe.': '저장된 진행 상황은 안전합니다.'
+'Your saved progress is safe.': '저장된 진행 상황은 안전합니다.',
+
+/* Task page */
+'Don’t write case or document numbers.': '사건 번호나 서류 번호는 적지 마세요.',
+'Continue': '계속하기',
+'Start': '시작하기',
+'What you need:': '필요한 것:',
+'Why it matters:': '왜 중요한가요:'
 });
