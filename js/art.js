@@ -49,6 +49,10 @@ const PLACES = [
     + box(74, 256, 54, 73, BLUE, 5, 3) + line([[101, 256], [101, 328]], 4) + win(26, 260, false, 32, 34) + win(144, 260, false, 32, 34)
     + ring(42, 282, 7, WHITE, 3) + ring(160, 280, 7, WHITE, 3))
 ];
+/* “Start here”: a small stand at the left end of the street, with an open window and a list to check. */
+const start = () => place(line([[34, 200], [34, 328]], 6) + line([[168, 200], [168, 328]], 6) + box(24, 250, 154, 79, WHITE) + box(14, 240, 174, 16, BLUE, 5, 2)
+  + shape([[14, 200], [34, 160], [168, 160], [188, 200]], TEAL) + box(40, 112, 122, 44, BLUE) + word(102, 143, 'START', 27, '#fff', -2) + line([[101, 156], [101, 160]], 5)
+  + box(78, 266, 46, 54, SKY, 4, 2) + [280, 293, 306].map((y, i) => line(i < 2 ? [[84, y - 1], [88, y + 3], [94, y - 5]] : [[85, y], [93, y]], 3, i < 2 ? BLUE : INK) + line([[101, y], [117, y]], 3)).join(''));
 /* The person from the logo, traced from it, without the square behind. */
 const person = `<svg viewBox="62 58 736 626" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="62"><path d="M103 156Q145 138 195 130T267 100"/><path d="M195 138Q212 190 222 246T238 318"/><path d="M131 351Q200 340 262 326T393 288"/><path d="M160 643Q158 590 172 565 205 510 210 460T219 372Q232 480 262 566 296 470 306 440T320 342Q372 430 396 494T450 636"/><path d="M164 273Q230 295 293 262M155 225H283" stroke-width="66"/><path d="M122 351Q180 400 240 408T470 392 560 354" stroke-width="34"/></g><g stroke="var(--body,#1f63b5)" stroke-width="32"><path d="M103 156Q145 138 195 130T267 100"/><path d="M195 138Q212 190 222 246T238 318"/><path d="M131 351Q200 340 262 326T393 288"/><path d="M160 643Q158 590 172 565 205 510 210 460T219 372Q232 480 262 566 296 470 306 440T320 342Q372 430 396 494T450 636"/></g><g stroke="${INK}" stroke-width="11"><path d="M164 273Q230 295 293 262"/><path d="M393 298Q418 276 446 262"/><path d="M122 351Q180 400 240 408T470 392 560 354"/></g></g><circle cx="155" cy="225" r="19" fill="${INK}"/><circle cx="283" cy="201" r="19" fill="${INK}"/><path d="M600 152C570 90 424 82 422 204 421 246 440 262 600 414 758 262 774 246 774 204 772 84 634 86 600 152Z" fill="${RED}" stroke="${INK}" stroke-width="11"/></svg>`;
 /* A shop counter for the lesson scene. */
@@ -58,5 +62,5 @@ const TOPS = [104, 104, 18, 32, 126, 136];
 const small = i => PLACES[i]().replace('viewBox="0 0 200 340"', `viewBox="-8 ${TOPS[i]} 216 ${338 - TOPS[i]}"`);
 /* A sheet of paper with your rights, for ICE information. */
 const paper = `<svg viewBox="-8 0 216 212" aria-hidden="true" focusable="false"><g transform="rotate(-4 100 106)">${box(34, 14, 132, 180, WHITE)}${box(34, 14, 132, 46, BLUE, 5, 3)}${word(100, 47, 'RIGHTS', 27, '#fff', 0)}${[86, 112, 138, 164].map((y, i) => line([[56, y], [i === 3 ? 108 : 144, y]], 6)).join('')}</g></svg>`;
-window.ART = { place: i => PLACES[i](), small, paper, person, counter, heart };
+window.ART = { place: i => PLACES[i](), start, small, paper, person, counter, heart };
 })();

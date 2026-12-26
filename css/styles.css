@@ -86,6 +86,7 @@ label{font-weight:700}
 
 /* The place box */
 .place-line{position:relative;margin-top:8px}.place .field{padding-right:60px}.place .is-bad{border:2px solid var(--stop)}.place .problem{margin:12px 0 0}
+.slim .problem{padding:10px 14px;background:var(--white);border-radius:var(--radius)}
 .place-clear{position:absolute;right:4px;top:0;height:100%;width:52px;display:grid;place-items:center;color:var(--soft)}.place-clear:hover{color:var(--ink)}
 .place [role=listbox]{position:absolute;z-index:6;inset:calc(100% + 6px) 0 auto;max-height:292px;overflow-y:auto;overscroll-behavior:contain;background:var(--white);border:var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgb(10 25 50/.18)}
 .place [role=option]{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:58px;padding:8px 16px;font-size:1.125rem;font-weight:400;cursor:pointer}.place [role=option]+[role=option]{border-top:var(--line)}
@@ -136,15 +137,26 @@ label{font-weight:700}
 .keep{margin-top:40px;font-size:var(--t-small);color:var(--soft)}
 
 /* ---------- 6 The street ---------- */
-/* --tall is the height of a drawing. It follows the window, so the street and its labels are both in view. */
-.street{--tall:clamp(150px,calc(100svh - 640px - var(--note,0px)),380px);position:relative;margin-top:auto}.street::after{content:"";position:absolute;inset:auto 0 0;height:84px;background:var(--white)}
-.street ol{display:grid;grid-template-columns:repeat(6,1fr);max-width:min(1400px,calc(var(--tall)*3.53 + 2*var(--side) + 102px));margin:0 auto;padding:0 var(--side) 0 calc(var(--side) + 32px);gap:0 14px}
-.street li{position:relative;z-index:1}.street .here{z-index:3}
-.street a{display:flex;flex-direction:column;justify-content:flex-end;height:100%;color:var(--ink);text-decoration:none}
-.street a>svg{width:100%;height:auto;pointer-events:none}
-.sidewalk{height:84px;padding:14px 4px 0;line-height:1.3}.sidewalk b{display:block;font-size:1.1rem}.sidewalk span{color:var(--soft);font-size:var(--t-small)}
-.street a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}.street .here b{color:var(--blue)}
-.street .you{position:absolute;z-index:2;width:50%;left:-31%;bottom:82px}
+/* --tall is the height of a drawing: it follows the window, so the street is in the first screen. --at is the building where the person stands, 0 to 6.
+   --foot is where a person stands in front of a building, as a part of its width. */
+.street{--foot:.42;--walk:44px;--say:36px;--tall:clamp(165px,calc(100svh - 572px - var(--walk) - var(--say) - var(--note,0px)),340px);position:relative;background:linear-gradient(var(--white),var(--white)) bottom/100% calc(var(--walk) + var(--say)) no-repeat}.street.begun{--walk:66px}
+.walkway{position:relative;overflow-x:auto;scrollbar-width:none;padding:14px var(--side) 0;margin-top:-14px}
+.line{position:relative;max-width:calc(var(--tall)*.588*7 + 98px);margin:0 auto}
+.street ol{display:grid;grid-template-columns:repeat(7,1fr)}.street li{min-width:48px;padding:0 7px}
+.street a[data-door]{display:flex;flex-direction:column;justify-content:flex-end;height:100%;color:var(--ink);text-decoration:none}
+.street a[data-door]>svg{width:100%;height:auto;pointer-events:none}
+.sidewalk{height:var(--walk);padding:10px 4px 0;line-height:1.3}.sidewalk b{display:block;font-size:clamp(1rem,1.3vw,1.1rem);white-space:nowrap}.sidewalk span{color:var(--soft);font-size:var(--t-small)}
+.street a[data-door]:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+/* The building at the person has a blue line around it. */
+.near b{color:var(--blue)}.near a>svg{filter:drop-shadow(3px 0 0 var(--blue)) drop-shadow(-3px 0 0 var(--blue)) drop-shadow(0 -3px 0 var(--blue))}
+.walker{position:absolute;z-index:2;left:calc((var(--at) + var(--foot))*100%/7);bottom:var(--walk);width:min(9%,92px);translate:-50% 2px;display:grid;justify-items:center;gap:4px;pointer-events:none;transition:left var(--ms,0ms) linear}
+.walker .body{display:block;width:100%}.is-left .body{scale:-1 1}.tag{padding:2px 9px;background:var(--white);border:2px solid var(--ink);border-radius:5px;font-size:.9375rem;font-weight:700;line-height:1.3}.street:focus .tag{background:var(--blue);border-color:var(--blue);color:var(--white)}
+.street-line{height:var(--say);padding-inline:var(--side);text-align:center;font-weight:600;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene:has(.street,.place){overflow:visible}
+.door-card{position:absolute;z-index:6;bottom:calc(var(--walk) + var(--say) + 96px);width:min(340px,calc(100% - 24px));padding:20px 22px;background:var(--white);border:2px solid var(--blue);border-radius:var(--radius);box-shadow:0 10px 28px rgb(10 25 50/.22)}.door-card h3{font-size:1.35rem;line-height:1.25}.door-card p{margin:4px 0 16px}.door-card .btn{min-height:52px;padding:10px 26px}
+.places summary{display:inline-flex;align-items:center;min-height:48px;color:var(--blue);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;cursor:pointer;list-style:none}.places summary::-webkit-details-marker{display:none}.places ul{max-width:var(--column);margin-top:8px}.places .links li{padding:14px 0}
+/* The thin street at the top of My Journey */
+.strip{--foot:.2}.slim:has(+.scene) .in{min-height:96px}.strip .line{max-width:none}.strip .walkway{padding-inline:max(var(--side),calc((100% - var(--wide))/2))}.strip a[data-door]>svg{height:104px}.strip .sidewalk{text-align:center}.strip .walker{width:46px}.strip .tag{font-size:.875rem;padding:0 6px}.strip .door-card{bottom:auto;top:calc(100% - 40px)}
 
 /* ---------- 7 Pages ---------- */
 /* Home */
@@ -165,10 +177,11 @@ body:has(#lang-note:not([hidden])){--note:68px}
 .facts{margin-top:32px;padding-top:20px;border-top:var(--line)}.why{margin-top:12px}.do .keep{margin-top:20px}
 .near{margin-top:20px}.near b{color:var(--blue)}
 .say-card{padding:28px}.say-row{display:flex;align-items:center;gap:32px;flex-wrap:wrap}.say-row .speaker{width:120px;margin:40px 0 0}.say-row .actions{padding-top:24px}
-.floors small{display:block;font-size:var(--t-small);font-weight:400;color:var(--soft)}.floors small b,.floors .is-next a{color:var(--blue)}.is-next{background:var(--pale)}
+.floors small{display:block;font-size:var(--t-small);font-weight:400;color:var(--soft)}.floors small b,.floors .is-next a{color:var(--blue)}.floors .to-do{font-weight:600;color:var(--ink)}.floors .doing{font-weight:700;color:var(--blue)}.is-next{background:var(--pale)}
 .rail .floors a,.block .floors a{flex:1;padding-block:10px;font-size:1.1rem;line-height:1.35}.rail .floors li,.block .floors li{min-height:64px;padding-left:12px}
-.first-step{padding:28px}.up-next h2,.first-step h2{font-size:clamp(1.8rem,3vw,2.5rem);margin:8px 0 12px}.order{margin-top:20px}
-.column .block{margin-top:var(--gap)}.block-head{display:flex;align-items:flex-end;gap:16px}.block-head svg{flex:none;width:auto;height:64px}.block-head h2{margin:0 auto 12px 0}.block-head span{margin-bottom:12px;color:var(--soft);font-size:var(--t-small);white-space:nowrap}
+.first-step{padding:28px}.first-step h2{font-size:clamp(1.8rem,3vw,2.5rem);margin:0 0 12px}.step-line{font-size:var(--t-lead);line-height:1.4}.order{margin-top:20px}
+.under-strip{display:flex;flex-wrap:wrap;gap:0 28px;align-items:center;margin-top:4px}.under-strip .places[open]{flex-basis:100%}
+.column .all-steps{font-size:var(--t-mid);margin-bottom:0}.column .block{margin-top:36px}.block-head{display:flex;align-items:flex-end;gap:16px}.block-head svg{flex:none;width:auto;height:64px}.block-head h3{margin:0 auto 12px 0;font-size:clamp(1.3rem,1.8vw,1.5rem);line-height:1.2;letter-spacing:-.01em}.block-head span{margin-bottom:12px;color:var(--soft);font-size:var(--t-small);white-space:nowrap}
 .floors .own{display:block}.floor{display:flex;gap:14px;align-items:flex-start}.floor .st{margin-top:12px}.floor .more{flex:1;border:0;min-width:0;overflow-wrap:anywhere}.rail .more summary{min-height:72px;font-size:1.1rem}
 .one-line{margin-top:20px;max-width:640px}.rail .one-line div{flex-wrap:wrap}.rail .one-line input{flex-basis:100%}
 /* Lessons */
@@ -220,14 +233,14 @@ body:has(#lang-note:not([hidden])){--note:68px}
 .answers-needs{grid-template-columns:1fr 1fr}
 .plan li{padding-left:52px}.plan li::before{font-size:2rem;top:20px}.floors .side{white-space:normal;text-align:right}
 }
-/* Phones: the street is one row, about 300 px tall. It slides sideways and stops at each place. */
+/* Phones: the street is wider than the screen. It slides sideways and follows the person. */
 @media (max-width:700px){
 .foot-groups{grid-template-columns:1fr 1fr}.near-form,.station ul,.answers{grid-template-columns:1fr;}.answers{gap:10px}.answers .pick{min-height:72px;font-size:1.2rem}.station{padding-left:70px}
-.hero>.in{padding-bottom:8px}.hero .actions{gap:8px 24px}.street ol{display:flex;gap:0 10px;max-width:none;padding:0 20px 0 48px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:46px;scrollbar-width:none}
-.street li{flex:0 0 132px;scroll-snap-align:start}.street .you{width:62px;left:-34px}
+.hero>.in{padding-bottom:8px}.hero .actions{gap:8px 24px}.walkway{padding-inline:12px}.line{width:1008px;max-width:none}.walker{width:62px}.strip .line{width:812px}.strip .walkway{padding-inline:12px}.strip .walker{width:44px}.strip a[data-door]>svg{height:92px}
 }
 @media (max-width:420px){.find div,.one-line div{flex-wrap:wrap}.find .btn,.one-line .btn{width:100%}.find input,.one-line input{flex-basis:100%}.btn{padding-inline:22px}}
 @media (prefers-reduced-motion:no-preference){
+.is-walking .body svg{animation:stride .36s ease-in-out infinite alternate}@keyframes stride{from{rotate:-5deg}to{rotate:5deg;translate:0 -4px}}
 .slim-art{animation:walk .5s ease-out}
 @keyframes walk{from{translate:-40px 0}}
 .more summary::after{transition:rotate .15s}

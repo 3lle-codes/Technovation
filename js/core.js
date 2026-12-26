@@ -14,7 +14,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
    The names and the format are the same as in earlier versions, so old progress still loads. */
 const KEPT = 'imminent-demo-profile', KEPT_DATA = 'imminent', TAB_DATA = 'imminent-guest', LANG = 'imminent-lang';
 const LEVELS = DATA.levels, TOPICS = Object.keys(DATA.lessons);
-const STATUS = { 'not-started': t('Not started'), 'in-progress': t('In progress'), completed: t('Done'), skipped: t('Skipped') };
+const STATUS = { 'not-started': t('Not started'), 'in-progress': t('Started'), completed: t('Done'), skipped: t('Skipped') };
 const blank = () => ({ name: '', pref: 'English', lang: 'en', goal: 'settle', lv: 'A1', cx: TOPICS[0], county: '', voice: '', done: {}, ld: {}, saved: {}, steps: {}, journey: {}, customTasks: [], plan: null, place: null });
 /* Old or damaged data must never break a page, so keep only what has the right shape. */
 const clean = raw => {
@@ -167,11 +167,6 @@ const LIMIT = `<p class="limit">${rich('This is general information, not legal a
 const header = (title, line, art, above = '', below = '') => `<section class="scene slim"><div class="in"><div class="slim-text">${above}<h1 id="page-title" tabindex="-1">${title}</h1>${line ? `<p>${line}</p>` : ''}</div><div class="slim-art">${art}</div></div>${below ? `<div class="in slim-below">${below}</div>` : ''}</section>`;
 /* The Reader layout: one column to read, and a rail at the right that stays in view. On small screens the rail comes after the column. */
 const reader = (column, rail) => `<div class="in reader"><div class="column">${column}</div><div class="rail">${rail}</div></div>`;
-/* The street with the six stages. here = the stage where the person stands. */
-const street = here => `<nav class="street" tabindex="-1" aria-label="${t('Stages of My Journey')}"><ol role="list">${DATA.stages.map((s, i) => {
-  const l = stageTasks(i), left = l.filter(t => !finished(t)), n = count(l);
-  return `<li class="${here === i ? 'here' : ''}"><a href="${taskUrl(left[0] || l[0])}">${here === i ? `<span class="you">${ART.person}</span>` : ''}${ART.place(i)}<span class="sidewalk"><b>${esc(s.short)}</b>${TASKS.some(x => status(x) !== 'not-started') ? `<span>${t('{n} of {all} done', { n, all: l.length })}</span>` : ''}</span></a></li>`;
-}).join('')}</ol></nav>`;
 /* Three places to start, for Search and for the page people see when an address is wrong. */
 const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="journey.html">${t('My Journey')}</a><p>${t('All 27 tasks')}</p></li><li><a href="immigration.html#legal">${t('Find legal help')}</a><p>${t('Immigration Support')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
 const keepBar = () => kept
@@ -216,6 +211,7 @@ const draw = focusId => {
   main.innerHTML = view();
   open.forEach(([id, was]) => { const d = document.getElementById(id); if (d) d.open = was; });
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
+  document.dispatchEvent(new Event('drawn'));
 };
 /* Moves the page and the keyboard to one element. */
 const go = selector => { const el = document.querySelector(selector); if (!el) return; el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); };
@@ -250,7 +246,7 @@ document.addEventListener('keydown', ev => {
 window.U = {
   page, S, esc, t, rich, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
-  lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, street, starts, keepBar, link, RULES,
+  lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, starts, keepBar, link, RULES,
   start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = decodeURIComponent(location.hash.slice(1)); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
 };
 });

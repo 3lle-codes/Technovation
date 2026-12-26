@@ -18,7 +18,7 @@ const server = http.createServer((req, res) => {
   let failed = 0;
   try {
     for (const width of process.env.WIDTH ? [+process.env.WIDTH] : [360, 768, 1280]) for (const c of CHECKS.filter((_, i) => i % of === part - 1)) {
-      const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' }), page = await context.newPage(), errors = [];
+      const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: c.motion || 'reduce' }), page = await context.newPage(), errors = [];
       page.on('pageerror', e => errors.push(e.message));
       if (c.local) await context.addInitScript(d => { for (const k in d) localStorage.setItem(k, d[k]); }, c.local);
       await page.goto(base + c.url); await page.waitForSelector('h1');
