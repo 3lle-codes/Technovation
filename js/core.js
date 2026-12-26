@@ -4,7 +4,9 @@ Imminent.run(() => {
 'use strict';
 const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich, mark = Imminent.mark;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'help.html' };
+const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'help.html',
+  /* The new addresses, docs/CONTRACT.md part 8. town, learn and rights point to the present pages until the new ones are ready. */
+  ask: 'ask.html', plan: 'plan.html', town: 'journey.html', learn: 'language.html', find: 'find-help.html', rights: 'immigration.html', settings: 'settings.html' };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Saved progress ----------
@@ -51,14 +53,15 @@ const save = () => {
   } catch { trouble = t('Your last change could not be saved in this browser. It will be lost when you leave this page.'); }
   document.getElementById('trouble').textContent = trouble;
 };
-const keep = () => { kept = true; save(); };
+const tell = name => window.dispatchEvent(new CustomEvent('imminent:' + name));
+const keep = () => { kept = true; save(); tell('kept'); };
 const forget = async () => {
   try {
     [KEPT, KEPT_DATA, 'immily', LANG].forEach(k => localStorage.removeItem(k));
     [TAB_DATA, 'imminent-profile'].forEach(k => sessionStorage.removeItem(k));
     indexedDB.deleteDatabase('imminent-community');
   } catch { /* nothing was saved */ }
-  kept = false; Object.assign(S, blank());
+  kept = false; Object.assign(S, blank()); tell('forgot');
 };
 /* Looks for things people should not type here: A-numbers, Social Security numbers, emails, phone numbers. */
 const PRIVATE = /\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w+|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|passport|alien registration|receipt number|case number/i;
@@ -112,6 +115,8 @@ const cleanPlan = raw => raw && typeof raw === 'object' ? {
 S.plan = cleanPlan(S.plan);
 /* Lower tier = earlier. Only the strongest rule that moved a step gives its reason, so each step has one reason. */
 const order = () => {
+  /* After Imi's questions, the new planner decides. Before them, an older plan still works. */
+  if (window.PLANNER && window.ANSWERS?.done()) return PLANNER.rows();
   const plan = S.plan, rows = TASKS.map((task, i) => ({ task, tier: 10, score: i, reason: USUAL[task.s], group: '' }));
   if (!plan) return rows;
   const row = Object.fromEntries(rows.map(r => [r.task.id, r]));

@@ -9,6 +9,8 @@
   /* Colors come from the logo */
   --ink:#1d1d22;--soft:#4b5563;--dim:#66717f;--rule:#d6dfe9;--field:#6f7d8d;
   --blue:#1857a4;--blue-dark:#103f7a;--sky:#a1cdfb;--pale:#e9f4ff;--white:#fff;--stop:#b3261e;
+  /* The town */
+  --town-ground:#dcebe0;--town-path:#f3f6fa;--town-wall:#ffffff;--town-roof-1:#1857a4;--town-roof-2:#103f7a;--town-roof-3:#4f86c6;--town-door:#a1cdfb;--town-dim:.6;
   /* Type */
   --t-small:1rem;--t-body:1.1875rem;--t-lead:clamp(1.2rem,1.7vw,1.45rem);--t-row:1.25rem;--t-mid:clamp(1.9rem,3vw,2.6rem);--t-big:clamp(2.1rem,4vw,3.4rem);--t-title:clamp(2.6rem,5.6vw,5rem);
   /* Space */
