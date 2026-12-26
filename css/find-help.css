@@ -51,7 +51,8 @@
 }
 @media (max-width:700px){
 .finder-form{grid-template-columns:1fr}.finder-form>.btn{display:none}
-.map-ask{padding:24px}.group{padding-top:28px}.group-top{gap:16px}.group h3{font-size:1.3rem}
+/* Short, so that the first groups come soon. */
+.map-ask{padding:18px 20px}.map-ask p{margin:0;font-size:1rem;line-height:1.45}.finder:not(.is-open) .map-ask h2,.map-few{display:none}.map-ask .btn{margin-top:12px;min-height:48px}.group{padding-top:28px}.group-top{gap:16px}.group h3{font-size:1.3rem}
 .group-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}.group-buttons .btn{justify-self:stretch;padding:8px;font-size:1rem}
 }
 @media (prefers-reduced-motion:no-preference){.finder-list{transition:height .16s ease-out}.is-pulled .finder-list{transition:none}.pin svg{transition:scale .16s ease-out}}

@@ -4,13 +4,15 @@
    County: a ZIP code can cross a county line. We use the county with the most land of that ZIP code, among our six counties.
    City: the place that covers at least half of the ZIP code's land. If there is none, the city or town that covers most of it, from 3%.
    If there is none, the nearest place of our list inside the county.
-   '' as the county: most of this ZIP code is in a county we don't cover, so we show the nearest place as “Near …” and give no county help. */
+   '' as the county: most of this ZIP code is in a county we don't cover, so we show the nearest place as “Near …” and give no county help.
+   95604 is for post office boxes in Auburn. The Census puts its point near Lake Tahoe, so we use the point of Auburn. */
+DATA.zips['95604'] = DATA.cities.Auburn;
 DATA.zipPlaces = {
-'94571': ['Isleton', ''], '95602': ['Meadow Vista', 'Placer'], '95603': ['Auburn', 'Placer'], '95604': ['Carnelian Bay', 'Placer'],
+'94571': ['Isleton', ''], '95602': ['Meadow Vista', 'Placer'], '95603': ['Auburn', 'Placer'], '95604': ['Auburn', 'Placer'],
 '95605': ['West Sacramento', 'Yolo'], '95606': ['Tancred', 'Yolo'], '95607': ['Guinda', 'Yolo'], '95608': ['Carmichael', 'Sacramento'],
 '95610': ['Citrus Heights', 'Sacramento'], '95612': ['Clarksburg', 'Yolo'], '95613': ['Coloma', 'El Dorado'], '95614': ['Auburn Lake Trails', 'El Dorado'],
 '95615': ['Courtland', 'Sacramento'], '95616': ['Davis', 'Yolo'], '95618': ['Davis', 'Yolo'], '95619': ['Diamond Springs', 'El Dorado'],
-'95620': ['University of California-Davis', ''], '95621': ['Citrus Heights', 'Sacramento'], '95623': ['Diamond Springs', 'El Dorado'], '95624': ['Elk Grove', 'Sacramento'],
+'95620': ['Davis', ''], '95621': ['Citrus Heights', 'Sacramento'], '95623': ['Diamond Springs', 'El Dorado'], '95624': ['Elk Grove', 'Sacramento'],
 '95626': ['Elverta', 'Sacramento'], '95627': ['Esparto', 'Yolo'], '95628': ['Fair Oaks', 'Sacramento'], '95629': ['Grizzly Flats', ''],
 '95630': ['Folsom', 'Sacramento'], '95631': ['Foresthill', 'Placer'], '95632': ['Galt', 'Sacramento'], '95633': ['Georgetown', 'El Dorado'],
 '95634': ['Georgetown', 'El Dorado'], '95635': ['Georgetown', 'El Dorado'], '95636': ['Grizzly Flats', 'El Dorado'], '95637': ['Rumsey', 'Yolo'],

@@ -35,11 +35,13 @@ const why = (id, a) => {
 };
 const plan = (answers, finished = () => false) => {
   /* An empty list is a skipped answer. */
-  const a = { ...answers, household: answers?.household?.length ? answers.household : null }, list = root.QUESTS.list, noBed = ['shelter', 'none'].includes(a.sleeping);
-  const urgent = [noBed && 'find-housing-help', ['letter', 'deadline'].includes(a.urgent) && 'understand-documents'].filter(Boolean);
+  const a = { ...answers, household: answers?.household?.length ? answers.household : null }, list = root.QUESTS.list, noBed = ['shelter', 'none'].includes(a.sleeping), homeFirst = noBed || !a.sleeping && a.homeFirst;
+  const urgent = [homeFirst && 'find-housing-help', ['letter', 'deadline'].includes(a.urgent) && 'understand-documents'].filter(Boolean);
   const fits = id => urgent.includes(id) || root.QUESTS.get(id).needs(a);
   const first = inTurn((a.priorities || []).map(p => tagged(p).filter(fits)));
-  const all = [...new Set([...urgent, ...first, ...list.map(q => q.id).filter(fits)])], open = all.filter(id => !finished(id));
+  const rest = list.map(q => q.id).filter(fits);
+  /* After the priorities: first what an answer asked for, then the others. Both in stage order. */
+  const all = [...new Set([...urgent, ...first, ...rest.filter(id => why(id, a)), ...rest])], open = all.filter(id => !finished(id));
   const reasons = {}; all.forEach(id => { const r = why(id, a); if (r) reasons[id] = { key: r.key, values: r.values || {} }; });
   return { today: open[0] || null, week: open.slice(1, 4), month: open.slice(4, 8), later: open.slice(8), all, done: all.filter(id => finished(id)), reasons, helpToday: noBed || a.urgent === 'today' };
 };

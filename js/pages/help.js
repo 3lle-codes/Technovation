@@ -10,7 +10,7 @@ const immigration = () => U.header(t('Immigration Support'), t('Find a licensed 
 <section class="near-top" id="legal"><h2>${t('Find legal help')}</h2><p>${t('Some nonprofits help for free or at low cost.')}</p>${list('legal')}</section>
 <section><h2>${t('Know your rights')}</h2>${list('rights')}</section>
 <section><h2>${t('Work and English')}</h2>${list('work')}</section>`, rail(go('ice.html', t('ICE information →'))));
-const ice = () => U.header(t('ICE information'), t('Official pages first. Then guides to your rights.'), ART.paper + ART.person) + U.reader(`${first}
+const ice = () => U.header(t('ICE information'), t('Official pages first. Then guides to your rights.'), ART.small(1)) + U.reader(`${first}
 <section class="near-top" id="official"><h2>${t('Official pages')}</h2>${list('official')}</section>
 <section id="rights"><h2>${t('Know your rights')}</h2>${list('rights')}</section>
 <section id="legal"><h2>${t('Talk to a legal professional')}</h2>${list('legal')}<p class="help">${t('Don’t send case numbers or documents to anyone until you have checked who they are.')}</p></section>`, rail(go('immigration.html', t('Immigration Support →'))));

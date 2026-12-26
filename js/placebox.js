@@ -75,7 +75,7 @@ const typed = b => {
   const digits = /^\s*\d/.test(b.text); b.error = b.note = '';
   b.rows = search(b.text); if (!b.rows.length) b.rows = near(b.text); b.open = b.rows.length > 0; b.on = -1;
   if (!b.rows.length && !/^\s*\d{5}\s*$/.test(b.text) && tidy(b.text).length > (digits ? 1 : 0)) b.note = `<p>${t('No match for “{text}”. Check the spelling, or try a ZIP code.', { text: esc(b.text.trim()) })}</p>`;
-  show(b); document.getElementById(b.id + '-count').textContent = b.open ? t('{n} suggestions. Use the up and down arrow keys, then Enter.', { n: b.rows.length }) : '';
+  show(b); document.getElementById(b.id + '-count').textContent = b.open ? b.rows.length === 1 ? t('1 suggestion. Use the down arrow key, then Enter.') : t('{n} suggestions. Use the up and down arrow keys, then Enter.', { n: b.rows.length }) : '';
 };
 /* The person says that this place is right, and it is not in our lists. */
 const goOutside = b => { const name = b.text.trim().replace(/\s+/g, ' '); b.place = { kind: 'outside', name }; b.error = ''; b.note = outsideNote(name); close(b); show(b); b.onOutside(name); };

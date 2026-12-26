@@ -22,8 +22,8 @@ const ASK = [null,
 ];
 /* The address: '' is the opening screen, 5 is a question, 5-help is the message about help today. */
 const hash = () => decodeURIComponent(location.hash.slice(1));
-let at = 0, stopped = false, before = 0, leaving = 0, problem = '', far = false;
-const read = () => { const [, n, help] = hash().match(/^(\d+)(-help)?$/) || []; at = +n <= LAST ? +n : 0; stopped = !!(help && ASK[at]?.stop); far = false; problem = ''; PLACE.reset('ask-place'); };
+let at = 0, stopped = false, before = 0, leaving = 0, problem = '', shown = false;
+const read = () => { const [, n, help] = hash().match(/^(\d+)(-help)?$/) || []; at = +n <= LAST ? +n : 0; stopped = !!(help && ASK[at]?.stop); shown = false; problem = ''; PLACE.reset('ask-place'); };
 
 /* ---------- Drawing ---------- */
 const CHECK = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -35,10 +35,9 @@ const answer = (q, [value, label], given) => {
 };
 const given = q => { const a = ANSWERS.get(); return q.key === 'lang' && !a.lang && Imminent.chosen ? Imminent.lang : a[q.key]; };
 /* A saved place from Communities or Profile is a good first guess. */
-const placeNow = () => { const p = ANSWERS.get().place; return p ? (p.lat ? p : null) : S.place || PLACE.find(S.county); };
-const placeBox = () => { const p = ANSWERS.get().place; return `<div class="ask-place" id="ask-place-part">${PLACE.html('ask-place', { place: placeNow(), need: '', onPick: picked })}<div id="far" role="status"></div></div>
+const placeNow = () => { const p = ANSWERS.get().place; return p ? (p.kind === 'unknown' ? null : p) : S.place || PLACE.find(S.county); };
+const placeBox = () => { const p = ANSWERS.get().place; return `<div class="ask-place" id="ask-place-part">${PLACE.html('ask-place', { place: placeNow(), onPick: picked, onOutside: name => { ANSWERS.set({ place: { kind: 'outside', name } }); document.getElementById('place-unknown').checked = false; } })}</div>
 <label class="reply"><input type="checkbox" id="place-unknown" data-do="unknown" autocomplete="off" ${p?.kind === 'unknown' ? 'checked' : ''}><span class="reply-mark" aria-hidden="true">${CHECK}</span><span>${t('I’m not sure yet')}</span></label>`; };
-const farNote = name => `<p>${t('We don’t have local listings for {place} yet. Call 211 for local help.', { place: esc(name) })}</p><p><a class="btn quiet" href="tel:211">${t('Call 211')}</a></p>`;
 /* The words under the answers that depend on what is picked now. */
 const note = q => { const v = given(q); return q.key === 'lang' && v === 'other' ? rich('We don’t have that language yet. Call 211 and ask for an interpreter.') : q.key === 'priorities' && v?.length > 2 ? t('You can choose up to three. Uncheck one to choose another.') : ''; };
 const buttons = (next, skip = true) => `<div class="ask-buttons"><button type="button" class="link" id="ask-back" data-do="ask-back">${t('Back')}</button><button type="submit" class="btn" id="ask-next">${next}</button>${skip ? `<button type="button" class="link" id="ask-skip" data-do="ask-skip">${t('Skip')}</button>` : '<span></span>'}</div>`;
@@ -61,7 +60,6 @@ const view = () => leaving ? goodbye() : !at ? opening() : stopped ? stop() : qu
 /* A new screen starts at the top, with the keyboard on its title. */
 const show = () => {
   document.getElementById('main').innerHTML = ''; U.draw(); scrollTo(0, 0); document.getElementById('ask-title').focus({ preventScroll: true });
-  if (at && ASK[at].key === 'place') placeText();
   if (!U.calm()) {
     document.querySelector('.ask-bar i')?.animate([{ width: before / LAST * 100 + '%' }, { width: at / LAST * 100 + '%' }], { duration: 160, easing: 'ease-out' });
     document.querySelector('.ask-card')?.animate([{ opacity: 0, transform: `translateX(${at < before ? -20 : 20}px)` }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'ease-out' });
@@ -69,9 +67,6 @@ const show = () => {
   }
   before = at;
 };
-/* A place outside the six counties is saved as text only, so put it back into the box. */
-const placeText = () => { const p = ANSWERS.get().place, box = document.getElementById('ask-place'); if (p?.kind !== 'outside') return; box.value = p.name; box.dispatchEvent(new Event('input', { bubbles: true })); farAway(p.name); };
-const farAway = name => { far = !!name; document.getElementById('ask-place-part').classList.toggle('is-far', far); document.getElementById('far').innerHTML = far ? farNote(name) : ''; };
 
 /* ---------- Moving ---------- */
 const open = to => { location.hash = to; };
@@ -88,16 +83,15 @@ const toPlan = () => { clearTimeout(leaving); location.href = URLS.plan; };
 const fade = () => { const el = document.getElementById('ask-last'); el.classList.add('is-going'); leaving = setTimeout(toPlan, 300); };
 const next = () => at === LAST ? finish() : open(at + 1);
 const picked = p => { if (p) { ANSWERS.set({ place: { ...p, county: p.county || PLACE.county(p), label: p.label || PLACE.label(p) } }); document.getElementById('place-unknown').checked = false; } else ANSWERS.set({ place: null }); };
-/* True when the person can go on. Text that is not in the list is a place outside our area: say so once, then go on. */
+/* True when the person can go on. The place box decides which text is a place. It refuses addresses, phone numbers and half words, and helps with spelling.
+   A place outside our area is fine: the box says so, and the person sees that sentence once before the next question. */
 const placeReady = () => {
-  const box = document.getElementById('ask-place'), text = box.value.trim(), p = PLACE.get('ask-place');
   if (document.getElementById('place-unknown').checked) return true;
-  if (p) { picked(p); return true; }
-  if (!text) { ANSWERS.set({ place: null }); return true; }
-  const same = PLACE.find(text); if (same) { picked(same); return true; }
-  if (box.getAttribute('aria-expanded') === 'true') { document.getElementById('far').innerHTML = `<p class="problem">${t('Choose a place from the list.')}</p>`; box.focus(); return false; }
-  ANSWERS.set({ place: { kind: 'outside', name: text } }); if (far) return true;
-  farAway(text); return false;
+  const before = PLACE.get('ask-place'); if (!PLACE.ready('ask-place')) return false;
+  const p = PLACE.get('ask-place'); if (!p) { ANSWERS.set({ place: null }); return true; }
+  if (p.kind !== 'outside') { picked(p); return true; }
+  ANSWERS.set({ place: { kind: 'outside', name: p.name } }); if (before || shown) return true;
+  shown = true; return false;
 };
 U.act.reply = b => {
   const q = ASK[at], now = given(q) || [];
@@ -110,7 +104,7 @@ U.act.reply = b => {
   }
   const line = document.getElementById('ask-note'), words = note(q); if (line.innerHTML !== words) line.innerHTML = words;
 };
-U.act.unknown = b => { if (!b.checked) return ANSWERS.set({ place: null }); const box = document.getElementById('ask-place'); if (box.value) { box.value = ''; box.dispatchEvent(new Event('input', { bubbles: true })); } farAway(''); ANSWERS.set({ place: { kind: 'unknown' } }); };
+U.act.unknown = b => { if (!b.checked) return ANSWERS.set({ place: null }); const box = document.getElementById('ask-place'); if (box.value) { box.value = ''; box.dispatchEvent(new Event('input', { bubbles: true })); } ANSWERS.set({ place: { kind: 'unknown' } }); };
 U.act['ask-back'] = () => open(stopped ? at : at > 1 ? at - 1 : '');
 U.act['ask-skip'] = () => { ANSWERS.set({ [ASK[at].key]: null }); next(); };
 U.act['ask-plan'] = toPlan;
@@ -131,8 +125,8 @@ addEventListener('hashchange', () => { if (hash() === 'main') { history.replaceS
 /* Back from the plan: the browser can show this page exactly as it was. */
 addEventListener('pageshow', ev => { if (ev.persisted && leaving) { leaving = 0; read(); show(); } });
 document.addEventListener('click', ev => { if (leaving && ev.target.closest('main')) toPlan(); });
-/* Typing in the place box again: the message about an outside place is old. */
-document.addEventListener('input', ev => { if (ev.target.id !== 'ask-place' || !ev.isTrusted) return; document.getElementById('place-unknown').checked = false; farAway(''); });
+/* Typing a place takes the check away from “I’m not sure yet”. */
+document.addEventListener('input', ev => { if (ev.target.id !== 'ask-place' || !ev.isTrusted) return; document.getElementById('place-unknown').checked = false; });
 /* Enter is Next. In a list of suggestions, Enter picks one first. */
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter' || ev.isComposing || document.getElementById('menu').open) return;
@@ -141,5 +135,5 @@ document.addEventListener('keydown', ev => {
   if (box ? ev.defaultPrevented && !PLACE.get('ask-place') : [document.body, document.getElementById('main'), document.getElementById('ask-title')].includes(el)) { ev.preventDefault(); form.requestSubmit(); }
 });
 document.addEventListener('error', ev => { if (ev.target.matches?.('img[data-art]')) ev.target.classList.add('is-missing'); }, true);
-read(); before = at; U.start(view); if (at && ASK[at].key === 'place') placeText();
+read(); before = at; U.start(view);
 });

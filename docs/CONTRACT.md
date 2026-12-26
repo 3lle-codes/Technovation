@@ -42,7 +42,7 @@ The brief is `CONTENT-REBUILD.md`. Alessandra wants it kept out of git, so each 
 | `priorities` | q11 | list, in the order chosen, at most 3: `home` `work` `english` `school` `health` `people` `rights` `money` |
 | `urgent` | q12 | `today` `deadline` `letter` `nothing` |
 
-**Where answers are saved.** Before “Keep it on this device”: `sessionStorage`, key `imminent.answers`, gone when the tab closes. After it: `localStorage`, same key. `sleeping` and `urgent` are about tonight and are sensitive on a shared phone, so they always stay in `sessionStorage`. `ANSWERS` does this for you. Never write these keys yourself.
+**Where answers are saved.** Before “Keep it on this device”: `sessionStorage`, key `imminent.answers`, gone when the tab closes. After it: `localStorage`, same key. `sleeping` and `urgent` are about tonight and are sensitive on a shared phone, so they always stay in `sessionStorage`. What is kept is `homeFirst: true`: housing help stays the first step on later visits, without a reason. `ANSWERS` does this for you. Never write these keys yourself.
 Later keys, same rule: `imminent.stamps`, `imminent.mission`.
 Task progress, notes, lessons and own tasks stay in the old store (`U.S`, `U.status`, `U.setStatus`). Old progress must keep loading.
 
@@ -72,7 +72,7 @@ Helper names other than Imi are not decided: `name: ''`, show the role.
 `PLANNER.plan(answers, finished = id => false)` returns `{ today, week: [], month: [], later: [], reasons: { id: { key, values } }, helpToday: bool }`. It is pure: no page, no storage, runs in Node with only `data/quests.js`.
 `PLANNER.reason(r)` returns the sentence in the chosen language. `PLANNER.rows()` gives the order for the rest of the site: `[{ task, tier, score, reason, group }]`, the same shape as `order()` in `js/core.js`, which uses it when `ANSWERS.done()`.
 
-Order: 1 urgent; 2 the priorities from q11, taking the first quest of each in the order chosen, then the second of each, and so on; 3 everything else, in stage order.
+Order: 1 urgent; 2 the priorities from q11, taking the first quest of each in the order chosen, then the second of each, and so on; 3 everything else: quests with a reason first, then the others, both in stage order.
 - `sleeping` is `shelter` or `none`: `find-housing-help` is first and `helpToday` is true. `urgent` is `today`: `helpToday` is true.
 - `urgent` is `letter` or `deadline`: `understand-documents` is first (after housing if both).
 - `today` is the first unfinished quest. `week`: the next 3. `month`: the next 4. `later`: the rest.

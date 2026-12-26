@@ -32,6 +32,8 @@ img[data-art]{display:block;image-rendering:pixelated}img.is-missing{visibility:
 .reply:has(:focus-visible){outline:2px solid var(--ink);outline-offset:4px;box-shadow:0 0 0 4px var(--sky)}
 .ask-note{margin-top:16px;font-size:1.0625rem}.ask-note:empty{display:none}
 /* Next is always in view, also on a small phone with eight answers. */
+/* The keyboard never lands on an answer behind this bar. */
+html:has(.ask-buttons){scroll-padding-bottom:112px}.reply input{scroll-margin-block:12px}
 .ask-buttons{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:1fr minmax(160px,220px) 1fr;align-items:center;gap:12px;margin-top:24px;padding-block:14px;background:var(--white)}
 .ask-buttons .btn{min-height:56px}.ask-buttons .link{min-height:48px;min-width:48px;font-weight:600}#ask-skip{justify-self:end;text-align:right}
 .ask-card .field{min-height:64px;margin-top:24px;font-size:1.25rem}.ask-card .problem{margin-block:12px 0}.ask-card .problem:empty{display:none}
@@ -59,7 +61,7 @@ img[data-art]{display:block;image-rendering:pixelated}img.is-missing{visibility:
 .tabs{display:flex;gap:36px;margin-top:32px}.tabs a{display:flex;align-items:center;min-height:56px;border-bottom:4px solid transparent;color:var(--soft);font-size:1.25rem;font-weight:700;text-decoration:none}.tabs a:hover{color:var(--ink);border-color:var(--sky)}.tabs [aria-current]{border-color:var(--blue);color:var(--blue)}
 .plan-page{display:grid;gap:var(--gap);margin-top:40px}.plan-main,.plan-side{min-width:0}.plan-main>*+*,.plan-side>*+*{margin-top:56px}.plan-page h2{font-size:clamp(1.6rem,2.2vw,2rem);line-height:1.2}
 .only-wide{display:none}
-.today{padding:32px;background:var(--blue);color:var(--white);border-radius:var(--radius)}.today h2{margin:6px 0 12px;font-size:clamp(1.6rem,3vw,2rem);max-width:26ch}.today p{font-size:1.125rem}.today .today-where{font-size:1.0625rem;font-weight:600;color:var(--sky)}
+.today{padding:32px;background:var(--blue);color:var(--white);border-radius:var(--radius)}.today h2{margin:6px 0 12px;font-size:clamp(1.6rem,3vw,2rem);max-width:26ch}.today p{font-size:1.125rem}.today .today-where{font-size:1.0625rem;font-weight:600;color:var(--white)}
 .today .btn{min-width:180px;min-height:56px;margin-top:26px;background:var(--white);border-color:var(--white);color:var(--blue)}.today .btn:hover{background:var(--pale)}.today :focus-visible{outline-color:var(--white)}
 .plan-main>.help-today{margin-top:24px}.help-today{padding:22px 28px;border-left:4px solid var(--stop);background:var(--white);font-size:1.25rem;font-weight:600;line-height:1.45}.help-today p+p{margin-top:10px;font-size:var(--t-body);font-weight:400}.help-today a{font-weight:700}
 .steps{margin-top:18px}
@@ -98,6 +100,7 @@ img[data-art]{display:block;image-rendering:pixelated}img.is-missing{visibility:
 .sample-ask{padding-inline:0;padding-top:0}.sample-ask fieldset{display:grid;gap:12px;margin-top:20px}.sample-ask p{margin-top:16px}.sample-ask p:empty{display:none}.sample-ask .reply{width:100%}.sample-ask .reply[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--white)}
 .sample-group{border-left:4px solid var(--blue);border-radius:0;padding-block:4px}.sample-group p{margin-top:12px}.sample-group .kinds{color:var(--soft);font-size:var(--t-small)}
 .home-get+.pair{margin-top:var(--gap)}
+@media (min-width:600px) and (max-width:1023px){.home-picture{margin-inline:0}.home-picture img{height:auto;max-width:560px}}
 @media (min-width:1024px){
 .home-top .in{grid-template-columns:560px minmax(0,560px);justify-content:space-between;align-items:center;gap:40px;padding-block:56px}
 .home-top h1{font-size:clamp(3rem,4.6vw,4.1rem)}.home-picture{margin:0}.home-picture img{width:560px;max-width:100%;height:460px}
@@ -111,7 +114,7 @@ img[data-art]{display:block;image-rendering:pixelated}img.is-missing{visibility:
 
 /* ---------- 6 Motion ---------- */
 @media (prefers-reduced-motion:no-preference){
-.is-new .imi{animation:wave .8s steps(4) 2}@keyframes wave{to{background-position-x:-192px}}
+.is-new:has(#ask-name) .imi{animation:wave .8s steps(4) 2}@keyframes wave{to{background-position-x:-192px}}
 .reply{transition:background-color .16s ease-out,border-color .16s ease-out}
 .is-going{opacity:0;transition:opacity .3s ease-out}
 }

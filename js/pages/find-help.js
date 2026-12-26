@@ -64,7 +64,7 @@ U.start(() => {
 <section class="finder-list" aria-labelledby="count"><div class="sheet-head" id="sheet-head"><h2 id="count" tabindex="-1">${list.length === 1 ? t('1 group') : t('{n} groups', { n: list.length })}${name ? `: ${esc(name)}` : ''}</h2><button type="button" id="sheet-button" data-do="sheet" aria-controls="sheet-body" aria-expanded="${sheet === 'full'}" aria-label="${t('Show the whole list')}">${arrow}</button></div>
 <div class="sheet-body" id="sheet-body">${filter === 'legal' ? U.LIMIT : ''}<p class="near-line" role="status">${nearLine(list)}</p>
 <ul>${list.map(card).join('')}</ul>${list.length > FIRST && !all ? `<button type="button" class="btn quiet" id="all" data-do="all">${t('Show all {n} groups', { n: list.length })}</button>` : ''}<p class="help">${t('Call before you go. Times can change.')}</p></div></section>
-<section class="finder-map" aria-label="${t('Map of the groups in the list')}">${map ? `<div id="find-map"></div><button type="button" class="btn quiet" id="map-close" data-do="map-close">${t('Close the map')}</button>` : `<div class="map-ask"><h2>${t('Map')}</h2><p>${t('The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP).')}</p>${noPoint ? `<p>${t('Groups with no public address are only in the list ({n}).', { n: noPoint })}</p>` : ''}<button type="button" class="btn" id="map-open" data-do="map">${t('Open the map')}</button></div>`}</section>
+<section class="finder-map" aria-label="${t('Map of the groups in the list')}">${map ? `<div id="find-map"></div><button type="button" class="btn quiet" id="map-close" data-do="map-close">${t('Close the map')}</button>` : `<div class="map-ask"><h2>${t('Map')}</h2><p>${t('The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP).')}</p>${noPoint ? `<p class="map-few">${t('Groups with no public address are only in the list ({n}).', { n: noPoint })}</p>` : ''}<button type="button" class="btn" id="map-open" data-do="map">${t('Open the map')}</button></div>`}</section>
 </div>` + U.reader(`<section id="lines" tabindex="-1"><h2>${t('Help lines by county')}</h2><dl class="lines">${lines()}</dl></section>`,
   `<section class="card"><h2>${t('Your first message')}</h2><p>${t('Call or write before you go. This is enough.')}</p>${U.bubble(HELLO)}<span class="speaker">${ART.person}</span><div class="actions">${U.listen(HELLO)}</div></section>`);
 });
@@ -98,7 +98,7 @@ const popup = ({ marker, list }) => {
   const el = p.getElement(), x = el.querySelector('.leaflet-popup-close-button'); x.setAttribute('aria-label', t('Close')); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', list.map(g => g.name).join(', ')); el.tabIndex = -1; el.focus({ preventScroll: true });
   /* The whole window must be in view: under the button at the top, and above the list on a phone. */
   map.leaflet.stop(); steady();
-  const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(), left = b.left + 12, right = b.right - 12, top = b.top + 72, bottom = b.bottom - covered() - 50;
+  const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(), left = b.left + 12, right = b.right - 12, top = b.top + 72, bottom = b.bottom - covered() - (wide.matches ? 130 : 50);
   map.leaflet.panBy([a.left < left ? a.left - left : a.right > right ? a.right - right : 0, a.top < top ? a.top - top : a.bottom > bottom ? a.bottom - bottom : 0], { animate: !U.calm() });
   el.addEventListener('keydown', ev => { if (ev.key === 'Escape') map.leaflet.closePopup(p); });
   /* Closing it with Escape or the button puts the keyboard back on the marker. */
@@ -122,7 +122,9 @@ const openMap = async () => {
   try { if (!window.L) await Promise.all([load('assets/leaflet/leaflet.css'), load('assets/leaflet/leaflet.js')]); } catch { return U.toast(t('The map did not load. The list above has the same groups.')); }
   if (map) return;
   map = { spots: [] }; sheet = 'half'; U.draw();
-  const move = !U.calm(), leaflet = L.map('find-map', { scrollWheelZoom: false, zoomAnimation: move, fadeAnimation: move, markerZoomAnimation: move, inertia: move }).setView([38.6, -121.4], 10);
+  const move = !U.calm(), leaflet = L.map('find-map', { zoomControl: false, scrollWheelZoom: false, zoomAnimation: move, fadeAnimation: move, markerZoomAnimation: move, inertia: move }).setView([38.6, -121.4], 10);
+  /* On a computer the zoom buttons are at the bottom, so they never cover a group's window. On a phone the list is there. */
+  L.control.zoom({ position: wide.matches ? 'bottomleft' : 'topleft' }).addTo(leaflet);
   leaflet.attributionControl.setPrefix(false); Object.assign(map, { leaflet, layer: L.layerGroup().addTo(leaflet) });
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: `&copy; ${U.out('https://www.openstreetmap.org/copyright', 'OpenStreetMap')}` }).addTo(leaflet);
   /* If the map pictures are blocked, draw the county lines instead. */

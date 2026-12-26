@@ -1,6 +1,7 @@
 /* What a person told Imi. See docs/CONTRACT.md, part 3.
    Saved for this tab only, until the person presses “Keep it on this device”.
-   Two answers are about tonight (sleeping, urgent). They are never kept: they go away when the tab closes. */
+   Two answers are about tonight (sleeping, urgent). They are never kept: they go away when the tab closes.
+   What stays is homeFirst: the housing step keeps its place at the top. It does not say why. */
 Imminent.run(() => {
 'use strict';
 const KEY = 'imminent.answers', TONIGHT = ['sleeping', 'urgent'];
@@ -16,7 +17,7 @@ const cleanPlace = p => {
 };
 /* Old or damaged data must never break a page, so keep only values we know. */
 const clean = raw => {
-  const r = raw && typeof raw === 'object' ? raw : {}, a = { name: text(r.name, 30), place: cleanPlace(r.place), done: r.done === true, madeAt: text(r.madeAt, 40) };
+  const r = raw && typeof raw === 'object' ? raw : {}, a = { name: text(r.name, 30), place: cleanPlace(r.place), done: r.done === true, homeFirst: r.homeFirst === true, madeAt: text(r.madeAt, 40) };
   for (const k in ONE) a[k] = ONE[k].includes(r[k]) ? r[k] : null;
   for (const k in MANY) a[k] = Array.isArray(r[k]) ? [...new Set(r[k].filter(v => MANY[k].includes(v)))] : null;
   if (a.priorities) a.priorities = a.priorities.slice(0, 3);
@@ -34,7 +35,7 @@ const write = () => {
 const tell = () => window.dispatchEvent(new CustomEvent('imminent:answers', { detail: { ...now } }));
 window.ANSWERS = {
   get: () => ({ ...now }),
-  set: some => { now = clean({ ...now, ...some }); write(); tell(); },
+  set: some => { now = clean({ ...now, ...some, ...('sleeping' in some ? { homeFirst: ['shelter', 'none'].includes(some.sleeping) } : {}) }); write(); tell(); },
   any: () => ['arrived', 'place', 'household', 'sleeping', 'work', 'english', 'bank', 'transport', 'doctor', 'priorities', 'urgent'].some(k => Array.isArray(now[k]) ? now[k].length : now[k]),
   done: () => now.done,
   finish: () => { now = clean({ ...now, done: true, madeAt: new Date().toISOString() }); write(); tell(); },

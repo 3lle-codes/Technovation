@@ -12,7 +12,7 @@ const P = {
   '8 no safe place, no one else, looks for work': { arrived: 'week', household: ['me'], sleeping: 'none', work: 'looking', english: 'none', bank: 'no', transport: 'walk', doctor: 'no', priorities: ['home', 'work', 'health'], urgent: 'today' },
   '9 no children, but picks "my child’s school"': { arrived: 'half', household: ['me'], sleeping: 'own', work: 'looking', english: 'daily', bank: 'yes', transport: 'drive', doctor: 'yes', priorities: ['school', 'english'], urgent: 'nothing' },
   '10 drives, only learns English and rights': { arrived: 'more', household: ['partner'], sleeping: 'own', work: 'no', english: 'none', bank: 'yes', transport: 'drive', doctor: 'yes', priorities: ['english', 'rights'], urgent: 'deadline' },
-  '8b the same person the next day (tonight answers gone)': { arrived: 'week', household: ['me'], work: 'looking', english: 'none', bank: 'no', transport: 'walk', doctor: 'no', priorities: ['work', 'health'] },
+  '8b the same person the next day (tonight answers gone)': { arrived: 'week', household: ['me'], work: 'looking', english: 'none', bank: 'no', transport: 'walk', doctor: 'no', priorities: ['work', 'health'], homeFirst: true },
   '1b person 1 the next day': { arrived: 'half', household: ['me'], work: 'job', english: 'daily', bank: 'yes', transport: 'drive', doctor: 'yes', priorities: ['work', 'money'] }
 };
 for (const [n, a] of Object.entries(P)) { const p = PLANNER.plan(a), f = id => id && `${id} [${p.reasons[id]?.key || '-'}]`; console.log(`\n${n}${p.helpToday ? '  HELP TODAY' : ''}\n  today: ${f(p.today)}\n  week:  ${p.week.map(f).join(', ')}\n  month: ${p.month.map(f).join(', ')}\n  later: ${p.later.join(', ')}`); }

@@ -57,7 +57,7 @@ const SCHOOL = {
 const list = [
   Q('understand-area', 'welcome', [20, 45], [], { needs: a => a.arrived !== 'more' }),
   Q('find-services', 'welcome', [20, 60], []),
-  Q('discover-support', 'clinic', [30, 60], ['health'], { needs: a => a.doctor !== 'yes' }),
+  Q('discover-support', 'clinic', [30, 60], ['health'], { needs: a => a.doctor !== 'yes' || (a.priorities || []).includes('health') }),
   Q('first-steps', 'welcome', [10, 15], [], { needs: () => false }),
   Q('understand-documents', 'rights', [20, 45], ['rights']),
   Q('find-reliable-legal', 'rights', [20, 60], ['rights']),
@@ -65,9 +65,10 @@ const list = [
   Q('avoid-scams', 'rights', [15, 30], ['rights']),
   Q('understand-renting', 'home', [30, 60], ['home']),
   Q('find-housing-help', 'home', [20, 60], ['home'], { needs: a => a.sleeping !== 'own' || (a.priorities || []).includes('home') }),
-  Q('utilities-services', 'home', [15, 45], ['home']),
+  /* Not before there is a home to connect. */
+  Q('utilities-services', 'home', [15, 45], ['home'], { needs: a => !['shelter', 'none'].includes(a.sleeping) && !(a.homeFirst && !a.sleeping) }),
   Q('transportation', 'market', [15, 30], []),
-  Q('banking', 'market', [30, 60], ['money'], { needs: a => a.bank !== 'yes' }),
+  Q('banking', 'market', [30, 60], ['money'], { needs: a => a.bank !== 'yes' || (a.priorities || []).includes('money') }),
   Q('school-enrollment', 'school', [20, 20], ['school'], { cost: 'Free.', page: SCHOOL, checked: '2026-12-25', needs: a => !a.household || has(a, 'child') || (a.priorities || []).includes('school') }),
   Q('education-options', 'school', [30, 60], []),
   Q('english-learning', 'cafe', [10, 30], ['english'], { needs: a => a.english !== 'strong' || (a.priorities || []).includes('english') }),
