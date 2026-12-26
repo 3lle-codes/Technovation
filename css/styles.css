@@ -33,7 +33,7 @@ svg{display:block;overflow:visible}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 a{color:var(--blue);text-underline-offset:.2em;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}a[href^="tel:"]{white-space:nowrap}
+a:hover{text-decoration-thickness:2px}a[href^="tel:"],.together{white-space:nowrap}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 [tabindex="-1"]:focus{outline:none}
 [hidden]{display:none!important}

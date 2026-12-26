@@ -36,6 +36,9 @@ Baseline before any change: `npm test` passed all 333 check runs (111 checks, ea
 9. Eight task pages with the new text, sources and "Last checked December 25, 2026". The other 19 tasks are as they were.
 10. New or changed sentences are marked "needs translation". Nothing new was computer translated.
 11. Tests for all of this. The tests now also fail on any error in the browser console.
+12. Screenshots at 1470, 1024, 768 and 390 px were sent to Alessandra. They are not in this repository.
+
+Result: `npm test` passed all 366 check runs (122 checks, each at 360, 768 and 1280 px). The accessibility tool axe found no problems in 38 page views at 1280 and 390 px. Chrome only.
 
 ### Different from the document, on purpose
 

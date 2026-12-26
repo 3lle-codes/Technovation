@@ -21,7 +21,8 @@ const Imminent = window.Imminent = {
   t: (text, values) => { const now = list[text] || (lang !== 'en' && text && !(text in list) && missing.add(text), text); return values ? now.replace(/\{([\w ]+)\}/g, (all, k) => values[k] ?? all) : now; },
   /* The same, for text with [links](page.html) and **bold** words. */
   rich: (text, values) => Imminent.mark(Imminent.t(text, values)),
-  mark: text => text.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (all, name, url) => /^https/.test(url) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}<span class="vh"> ${Imminent.t('(opens another website)')}</span></a>` : `<a href="${url}">${name}</a>`),
+  /* 2-1-1 and 7-1-1 never break at the end of a line. */
+  mark: text => text.replace(/\b[27]-1-1\b/g, '<span class="together">$&</span>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (all, name, url) => /^https/.test(url) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}<span class="vh"> ${Imminent.t('(opens another website)')}</span></a>` : `<a href="${url}">${name}</a>`),
   /* Runs the page code now, or after the language file has loaded. */
   run: page => { if (waiting) waiting.push(page); else page(); },
   setLang: next => {
