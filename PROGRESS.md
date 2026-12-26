@@ -4,7 +4,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Where we are
 
-**Alessandra chose design D, "Your street", on December 24, 2026, and asked for it on every page and pushed to GitHub. That is done on the branch `finish-imminent`. Phases 6 and 7 are done too. Pull request 26, with phases 1 to 6, was merged on December 24, 2026, so that part is on the public website: https://3lle-codes.github.io/Technovation/. Pull request 27, with phases 7 and 8, was merged the same day. All 8 phases are done. STOP here: do not merge or deploy until Alessandra says so.**
+**Alessandra chose design D, "Your street", on December 24, 2026, and asked for it on every page and pushed to GitHub. That is done on the branch `finish-imminent`. Phases 6 and 7 are done too. Pull request 26, with phases 1 to 6, was merged on December 24, 2026, so that part is on the public website: https://3lle-codes.github.io/Technovation/. Pull request 27, with phases 7 and 8, was merged the same day. All 8 phases are done. The newest work is the layout pass below.**
 
 | Phase | State |
 |---|---|
@@ -17,12 +17,34 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 | 7. Languages (Spanish, Korean, Chinese page text) | Done. Every page is translated by computer and says so. Native speakers still need to check `translations/*.csv` |
 | 8. Testing and launch kit, then STOP | Testing is done. Alessandra asked to remove the launch kit on December 24, 2026, because she does not need it now. It is in git history (commit 95093f0) if she wants it back. Nothing was sent or posted |
 
+## Layout pass (December 25, 2026)
+
+Branch `layout-pass`, made from the public version after pull request 28. All 8 steps are done, one commit each. **Not merged and not on the public website. Do not merge or deploy until Alessandra says so.**
+
+| Step | What changed |
+|---|---|
+| 1. Foundations | 56 to 96 px between sections. A slim page header (`U.header`). The Reader layout (`U.reader`): one column of about 680 px, and a rail at the right that stays in view from 1024 px. On smaller screens the rail comes after the column |
+| 2. Task page | The step is the only large heading, with a bar. Time, what you need and why it matters are always in view. The rail lists the tasks of the stage. `journey.html` without a task is a new overview of all 27 tasks, with "Your own tasks" |
+| 3. Home | The street and its labels fit the first screen. Short stage names are `short` in `js/tasks.js`. On phones the street is one row that slides |
+| 4. Menu | Five groups. Build your journey is `journey.html#plan`. Pronunciation Studio is `language.html#speak` |
+| 5. Communities | Community Circle is part of it. Its three lists are `DATA.meet` in `js/places.js`. Old practice-forum posts are on Profile |
+| 6. Language Learning | A route of all 33 lessons from A1 to C2, with a place to continue. One lesson is `language.html#lesson` |
+| 7. Immigration Support and ICE information | "Before you pay anyone" first, the disclaimer once, a Save button on each row |
+| 8. Build your journey | One large question on each screen |
+
+Good to know:
+- `timeline.html`, `pronunciation.html` and `community-circle.html` only send people to the new place, so old links still work.
+- The bar on a task has one part for each step. Most tasks have 3 steps, but some have 2 or 4.
+- 7 of the 25 groups have an event calendar on their website. Only those have a Calendar link.
+- The new Spanish, Korean and Chinese sentences are also translated by computer. A person has not checked them.
+- Tested in Chrome only: `npm test` (333 check runs at 360, 768 and 1280 px) and axe (50 page views, no problems). Not tested: Safari, Firefox, real phones, screen readers, and the real map pictures (the test computer could not reach OpenStreetMap, so it showed the county lines).
+
 ## Needs Alessandra
 
 1. The public name and email. On December 24 she said to leave them blank with a placeholder, because the site is not "officially" published yet. The merge of pull request 26 did put it on the public address, with the placeholder. Put them in `CONTACT` at the top of `js/pages/info.js`.
 2. She has not answered these two, so the recommended choice is live on the branch. She can change it:
    - Profile stays, saved only on the person's device.
-   - Community Circle is now a page of real groups. The practice forum is gone, because nobody else could see the posts.
+   - The practice forum is gone, because nobody else could see the posts. The real groups are on Communities.
 3. Read the English on every page. Find native speakers for the other three languages.
 4. The logo was drawn by a team member (she said so on December 24). Ask that person to agree in writing that Imminent may use it.
 5. Ask a real attorney the questions in `LEGAL-REVIEW.md`. The pages lower the risk but can't guarantee that nobody will sue.
@@ -31,10 +53,10 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 ## How the site is built now
 
 - `css/styles.css`: the only stylesheet. Colors, sizes and spaces are at the top.
-- `js/tasks.js` (27 tasks and their links), `js/lessons.js` (33 lessons), `js/places.js` (25 groups, and the links on Immigration and ICE), `js/areas.js` (cities, ZIP codes and counties with positions, from the US Census), `js/languages.js` (chooses the language, and the menu words), `js/lang/es.js`, `ko.js`, `zh.js` (all page text in that language). **To change text, edit these.**
+- `js/tasks.js` (27 tasks and their links), `js/lessons.js` (33 lessons), `js/places.js` (25 groups, the three ways to meet people, and the links on Immigration and ICE), `js/areas.js` (cities, ZIP codes and counties with positions, from the US Census), `js/languages.js` (chooses the language, and the menu words), `js/lang/es.js`, `ko.js`, `zh.js` (all page text in that language). **To change text, edit these.**
 - `js/art.js`: the drawings, as code.
 - `js/core.js`: saved progress, header, menu, footer and shared parts.
-- `js/pages/`: one file for each page. `language.js` makes two pages (lessons, pronunciation) and `help.js` makes two (immigration, ICE).
+- `js/pages/`: one file for each page. `language.js` makes the lesson route, one lesson, and Pronunciation Studio. `help.js` makes two pages (immigration, ICE). `timeline.js` is Build your journey, inside `journey.html`.
 - `js/pages/info.js`: the six trust pages (privacy, terms, disclaimer, accessibility, about, credits), the contact details and the start date.
 - `assets/leaflet/`: the map code, version 1.9.4, stored here with its license. `data/region-outline.js`: county lines, used if the map pictures don't load.
 - `404.html`, `sitemap.xml`, `assets/share.png`: page not found, list of pages for search engines, picture for shared links.
@@ -42,7 +64,7 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 
 ## Decisions made
 
-- Progress is lost when the tab closes until the person presses "Keep it on this device". Reason: many people use library or shared computers. The button is on My Journey and Profile and needs no name.
+- Progress is lost when the tab closes until the person presses "Keep it on this device". Reason: many people use library or shared computers. The button is on My Journey, Language Learning and Profile and needs no name.
 - A task shows one step at a time. Finished steps are saved.
 - Build your journey still uses the same questions and order rules.
 - "Find local help" no longer sends typed words to Google. It links to our groups, 211 and Findhelp.
@@ -50,9 +72,9 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 - The map loads only after a button, with a note that OpenStreetMap can see the person's IP address.
 - "Listen" uses a voice stored on the device when there is one, so the phrase is not sent anywhere.
 - The short disclaimer shows on Immigration Support, ICE information, the legal tasks and the legal list in Communities.
-- No event dates are copied. The page links to each group's own calendar.
+- No event dates are copied. Groups with a calendar have a link to it.
 - Outside the six counties around Sacramento, people see 211 and Findhelp.
-- Old posts from the practice forum still show at the bottom of Community Circle on the device that has them. They can be read and deleted.
+- Old posts from the practice forum still show on Profile, on the device that has them. They can be read and deleted.
 - A new stage needs a new drawing in `js/art.js`.
 
 ## Local groups: how they were checked
@@ -71,7 +93,7 @@ Left out, because their own website did not confirm enough:
 ## Tested on December 24, 2026
 
 All in Chrome, on a Mac.
-- `npm test`: all 291 check runs pass (97 checks, each at 360, 768 and 1280 px). They cover every page in four languages, all 27 tasks, saving, progress from the older version, damaged data, deleting, lessons, recording, the planner, groups, map and search. If Playwright can't find its browser, run `CHROME=/path/to/chrome npm test`.
+- `npm test`: all 291 check runs pass (97 checks, each at 360, 768 and 1280 px). They cover every page in four languages, all 27 tasks, saving, progress from the older version, damaged data, deleting, lessons, recording, the planner, groups, map and search. To finish sooner, run parts at the same time with `WIDTH=360` or `PART=1/2` before `npm test`. If Playwright can't find its browser, run `CHROME=/path/to/chrome npm test`.
 - Every button, menu and choice was clicked (106), every link between pages was opened (77), and every form got good, empty and strange answers.
 - Every page was used with only the keyboard. An automated accessibility check (axe) found no problems on any page.
 - 320 px wide, 200% zoom, blocked storage, full storage, no microphone, no voices. On slow 3G with a slow phone, a page opens in about 5 seconds (about 180 KB).
@@ -97,7 +119,7 @@ All in Chrome, on a Mac.
 - She dislikes pill shapes, dark outlines on beige, and decoration with no purpose. She likes underlined text links for smaller actions and setting task status from the circle.
 - Never invent listings, events, numbers, quotes or partners. If an official page doesn't confirm it, leave it out and note it here.
 - Never ask for immigration status, A-numbers, passport numbers, case details or exact addresses. Never give case advice.
-- Space, from her "too cramped" feedback: one main thing per screen, about 100 words or fewer on the first screen, body text 18 to 20 px, 80 to 168 px between sections, wide edges, details closed until opened.
+- Space, from her "too cramped" feedback: one main thing per screen, about 100 words or fewer on the first screen, body text 18 to 20 px. Changed on December 25, 2026: 56 to 96 px between sections, no empty left column, and useful content is in view, not closed. Only long notes are closed.
 - No analytics, ads or trackers. Saved progress must survive the update.
 - After the Phase 1 answers, work through Phases 2 to 8 without asking. Stop after Phase 8.
 - The full brief is the first message of the "Finish Imminent" project thread. Ask Alessandra for it if you can't see it.

@@ -2,6 +2,12 @@
    Rule: every fact comes from the group's own website (source). If the page doesn't say it, leave it out.
    checked = the day someone last read that page. at = map point for the public address (U.S. Census geocoder). */
 DATA.kinds = { legal: 'Legal help', newcomer: 'Help for newcomers', english: 'English classes and practice', jobs: 'Job help', housing: 'Housing and food', culture: 'Culture and community', faith: 'Places of worship' };
+/* Three ways to meet people. They are the quick filters on Communities. ids are groups from the list below. */
+DATA.meet = {
+  speak: { name: 'Practice speaking English', ids: ['sac-library', 'yolo-library'] },
+  roots: { name: 'Find your culture', ids: ['vacos', 'latino-center', 'iu-mien', 'ua-house', 'slavic-assistance', 'sccsc'] },
+  neighbors: { name: 'Meet neighbors', ids: ['sierra-2', 'acc', 'salam', 'buddhist-church'] }
+};
 DATA.groups = [
   { id: 'opening-doors', name: 'Opening Doors', city: 'Sacramento', address: '1111 Howe Avenue, Suite 125, Sacramento, CA 95825', at: [38.58554, -121.41539], phone: '(916) 492-2591', kinds: ['legal', 'newcomer', 'housing'], about: 'Free immigration legal services from attorneys and DOJ-accredited representatives. Also helps with food, housing and health care.', site: 'https://openingdoorsinc.org/', source: 'https://openingdoorsinc.org/programs/immigration-legal-services/' },
   { id: 'irc', name: 'International Rescue Committee, Sacramento', city: 'Sacramento', address: '2020 Hurley Way, Suite 420, Sacramento, CA 95825', at: [38.58886, -121.41801], phone: '(916) 482-0120', kinds: ['legal', 'newcomer', 'jobs'], about: 'Helps refugees and other newcomers settle in. Low-cost immigration legal services and citizenship help.', site: 'https://www.rescue.org/united-states/sacramento-ca', source: 'https://www.rescue.org/announcement/immigration-sacramento' },

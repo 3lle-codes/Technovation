@@ -6,7 +6,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 global.window = global;
 ['tasks', 'lessons', 'places'].forEach(f => new Function(read(`js/${f}.js`))());
 const all = new Map(), add = (where, text) => { if (text && !all.has(text)) all.set(text, where); };
-DATA.stages.forEach(s => { add('My Journey', s.title); s.tasks.forEach(t => { const w = `Task: ${t.title}`; [t.title, t.time, t.what, t.why, ...t.how, t.needs].forEach(x => add(w, x)); if (t.hard) [t.hard.title, t.hard.text, ...t.hard.words.map(x => x[1])].forEach(x => add(w, x)); }); });
+DATA.stages.forEach(s => { add('My Journey', s.title); add('My Journey: words under the street', s.short); s.tasks.forEach(t => { const w = `Task: ${t.title}`; [t.title, t.time, t.what, t.why, ...t.how, t.needs].forEach(x => add(w, x)); if (t.hard) [t.hard.title, t.hard.text, ...t.hard.words.map(x => x[1])].forEach(x => add(w, x)); }); });
 Object.values(DATA.links).forEach(l => [l.name, l.kind, l.detail].forEach(x => add('Links', x)));
 const page = (f, where) => { for (const m of read(f).matchAll(/\b(?:t|tr|rich)\('((?:[^'\\]|\\.)*)'/g)) if (/[A-Za-z]/.test(m[1])) add(where, m[1]); };
 [['core', 'Every page'], ['pages/journey', 'My Journey'], ['pages/home', 'Home'], ['pages/help', 'Immigration Support and ICE']].forEach(([f, w]) => page(`js/${f}.js`, w));
@@ -14,8 +14,8 @@ DATA.help.forEach(l => [l.name, l.kind, l.detail].forEach(x => add('Immigration 
 const info = read('js/pages/info.js'), block = info.slice(info.indexOf('const PAGES'), info.indexOf('const [title'));
 for (const m of block.matchAll(/'((?:[^'\\]|\\.)*)'/g)) add('Privacy, terms and similar', m[1]);
 page('js/pages/info.js', 'Privacy, terms and similar');
-[['timeline', 'Build your journey'], ['communities', 'Communities'], ['circle', 'Community Circle'], ['profile', 'Profile'], ['search', 'Search'], ['language', 'Lessons'], ['missing', 'Page not found']].forEach(([f, w]) => page(`js/pages/${f}.js`, w));
-Object.values(DATA.kinds).forEach(x => add('Communities', x)); DATA.groups.forEach(g => { add('Communities', g.about); (g.languages || []).forEach(x => add('Communities', x)); });
+[['timeline', 'Build your journey'], ['communities', 'Communities'], ['profile', 'Profile'], ['search', 'Search'], ['language', 'Lessons'], ['missing', 'Page not found']].forEach(([f, w]) => page(`js/pages/${f}.js`, w));
+Object.values(DATA.kinds).forEach(x => add('Communities', x)); Object.values(DATA.meet).forEach(x => add('Communities', x.name)); DATA.groups.forEach(g => { add('Communities', g.about); (g.languages || []).forEach(x => add('Communities', x)); });
 for (const [topic, list] of Object.entries(DATA.lessons)) { add('Lessons', topic); list.forEach(l => { [l.title, l.question, l.because, l.tip, ...l.words.split(' · ').map(x => x.split(': ')[1])].forEach(x => add(`Lesson: ${l.phrase}`, x)); }); }
 fs.readdirSync(root).filter(f => f.endsWith('.html')).forEach(f => { const title = read(f).match(/<title>(.*?)<\/title>/)[1]; add('Page title', title.replace(' | Imminent', '')); });
 module.exports = { all };

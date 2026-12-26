@@ -12,7 +12,7 @@ const show = x => x === contact ? contact() : Array.isArray(x) ? `<ul class="dot
 /* Each page: title, first sentence, then [heading, text] rows. */
 const PAGES = {
   privacy: ['Privacy', 'Imminent has no accounts, ads or trackers. What you type stays in your browser. We can’t see it.', [
-    ['What your browser saves', ['These things are saved only on the device you use:', ['your tasks, steps, notes and own tasks', 'your answers in Build your journey', 'finished lessons, and your topic, level and voice', 'links you saved', 'your nickname, main language, and city, county or ZIP code, if you type them', 'the language you chose'], 'Your browser forgets your progress when you close the tab, unless you press “Keep it on this device”. The language stays until you delete it.', 'If you wrote posts in our old practice forum, they are still saved on that device. You can see them on [Community Circle](community-circle.html).']],
+    ['What your browser saves', ['These things are saved only on the device you use:', ['your tasks, steps, notes and own tasks', 'your answers in Build your journey', 'finished lessons, and your topic, level and voice', 'links you saved', 'your nickname, main language, and city, county or ZIP code, if you type them', 'the language you chose'], 'Your browser forgets your progress when you close the tab, unless you press “Keep it on this device”. The language stays until you delete it.', 'If you wrote posts in our old practice forum, they are still saved on that device. You can see them on [Profile](profile.html#old).']],
     ['How to delete it', ['Open [Profile](profile.html#data) and press “Delete my data”. We have no copy, so we can’t get it back.', 'Other people who use the same device and browser can see what you saved. On a shared computer, delete it before you leave.']],
     ['What we never ask for', ['We never ask for immigration status, A-numbers, passport numbers, case details or street addresses. Please don’t write them in your notes.']],
     ['Your voice', ['In Pronunciation Studio, your browser asks before it uses the microphone. Your recording stays in the open page. We never receive it. It is gone when you leave.', 'Your browser reads phrases out loud. We use a voice stored on your device if there is one. If not, your browser may send our practice phrase to the company that makes the voice. It never sends your recording.']],
@@ -58,6 +58,9 @@ const PAGES = {
     ['Drawings', ['The street, the people and the small signs were drawn for Imminent. We use no stock pictures.']]
   ]]
 };
+/* One line for the page header. */
+const LINES = { privacy: t('What is saved on your device, data, microphone, tracking'), terms: t('The rules for using Imminent'), disclaimer: t('Not legal advice, not a government website'), accessibility: t('Keyboard, screen reader, large text'), about: t('Who makes Imminent, how we check groups, report an error'), credits: t('Fonts, map and data') };
 const [title, lead, rows] = PAGES[U.page];
-U.start(() => `<section class="plain"><div class="in"><h1>${t(title)}</h1><p class="lead">${t(lead)}</p></div></section>${rows.map(([h, text], i) => `<section class="in read info ${i === rows.length - 1 ? 'last' : ''}"><h2>${t(h)}</h2><div>${text.map(show).join('')}</div></section>`).join('')}`);
+U.start(() => U.header(t(title), LINES[U.page], ART.small(5) + ART.person) + U.reader(`<p class="lead">${t(lead)}</p>${rows.map(([h, text]) => `<section class="info"><h2>${t(h)}</h2>${text.map(show).join('')}</section>`).join('')}`,
+  `<div class="card"><h2>${t('About Imminent')}</h2><ul class="plain-list">${U.RULES.map(k => `<li>${U.link(k)}</li>`).join('')}</ul></div>`));
 });
