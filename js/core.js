@@ -75,7 +75,7 @@ const keep = () => { kept = true; save(); tell('kept'); };
 const forget = async () => {
   try {
     [KEPT, KEPT_DATA, 'immily', LANG, TEXT, LIST, 'imminent.mission'].forEach(k => localStorage.removeItem(k));
-    [TAB_DATA, 'imminent-profile', 'imminent.mission'].forEach(k => sessionStorage.removeItem(k));
+    [TAB_DATA, 'imminent-profile', 'imminent.mission', 'imminent.town'].forEach(k => sessionStorage.removeItem(k));
     indexedDB.deleteDatabase('imminent-community');
   } catch { /* nothing was saved */ }
   kept = false; asList = false; Object.assign(S, blank()); textSize(); tell('forgot');

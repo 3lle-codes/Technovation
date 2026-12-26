@@ -67,15 +67,14 @@ test('plan link: every answer in js/answers.js has a code', () => {
 test('plan link: anything else is refused', () => ['', '2.a0', '1.a9', '1.a01', '1.a0.a1', '1.z1', '1.h9', '1.constructor', '1.a0<script>', '1.__proto__', '1.a0 ', '1.a0\n', '1' + '.a0'.repeat(400), '%E0%A4%A', null, undefined, {}, ['1']].forEach(x => assert.equal(PLANLINK.read(x), null, String(x).slice(0, 20))));
 
 /* ---------- The offline list and the manifest ---------- */
-const worker = () => { const box = { self: { registration: { scope: 'https://x.test/a/' }, addEventListener() {} }, URL, Set }; vm.runInNewContext(read('sw.js') + ';self.lists = { FILES, LATER };', box); return box.self.lists; };
+const worker = () => { const box = { self: { registration: { scope: 'https://x.test/a/' }, addEventListener() {} }, URL, Set }; vm.runInNewContext(read('sw.js') + ';self.lists = { FILES };', box); return box.self.lists; };
 const real = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && read(f).includes('js/core.js'));
 test('every file in sw.js exists', t => {
-  const { FILES, LATER } = worker(); assert.deepEqual([...FILES].filter(f => !fs.existsSync(path.join(ROOT, f))), []); assert.equal(new Set(FILES).size, FILES.length);
+  const { FILES } = worker(); assert.deepEqual([...FILES].filter(f => !fs.existsSync(path.join(ROOT, f))), []); assert.equal(new Set(FILES).size, FILES.length);
   /* Only the files of the town may be missing, until its branch is merged. */
-  assert.deepEqual([...LATER], ['town.html', 'css/town.css', 'js/town.js', 'js/rooms.js']); const gone = [...LATER].filter(f => !fs.existsSync(path.join(ROOT, f))); if (gone.length) t.diagnostic('not here yet: ' + gone.join(', '));
 });
 test('every page, and every file it loads, is in sw.js', () => {
-  const { FILES, LATER } = worker(), have = new Set([...FILES, ...LATER]), need = new Set(real);
+  const { FILES } = worker(), have = new Set(FILES), need = new Set(real);
   real.forEach(f => [...read(f).matchAll(/(?:src|href)="((?:js|css|data|assets)\/[^"]+|manifest\.json)"/g)].forEach(m => need.add(m[1])));
   for (const [dir, end] of [['js/lang', '.js'], ['assets/town', '.png'], ['assets/fonts', '.woff2']]) fs.readdirSync(path.join(ROOT, dir)).filter(f => f.endsWith(end)).forEach(f => need.add(`${dir}/${f}`));
   assert.deepEqual([...need].filter(f => !have.has(f)), [], 'add these to FILES in sw.js, and change VERSION');

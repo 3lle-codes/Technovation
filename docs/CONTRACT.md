@@ -129,7 +129,8 @@ PNG, transparent, drawn at 1x (16 px tiles) and shown at 3x with `image-renderin
 | `helper-<id>.png` | 16 × 24 | the other eight helpers |
 | `portrait-<id>.png` | 24 × 24 | faces for the dialogue; Imi is `portrait-welcome.png` |
 | `avatar.png` | 64 × 64 | 16 × 16 frames; rows down, left, right, up; 4 walking frames |
-| `ground.png` | 64 × 16 | grass, path, path edge, square |
+| `ground.png`, `grass.png` | see the README there | the whole ground in one picture, and grass that repeats |
+| `lamp.png`, `lamp-banner.png` | see the README there | lights that a building gets with stamps |
 | `stamp.png` | 32 × 32 | the stamp for a finished quest |
 | `home-scene.png` | 187 × 154 | Home picture, shown at 560 × 460: the Welcome Hall front, Imi waving at the door, the avatar on the path, two buildings behind, seen from above at an angle |
 
