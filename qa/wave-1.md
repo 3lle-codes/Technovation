@@ -1,3 +1,21 @@
+# After the fixes
+
+December 26, 2026, by the orchestrator, after the report below. The report itself is unchanged.
+
+| Check | Result |
+| --- | --- |
+| `node --test tests/*.test.js` | 41 of 41 pass |
+| Browser checks | 173 of 173 at 360, 768 and 1280 px |
+| axe at 390 and 1470 px | 94 views, no problems. It could not decide about contrast in 19 views |
+| Only the keyboard | 218 stops at each width, all in view and with a focus ring |
+| Motion | nothing moves when a page opens. Less motion: nothing moves at all |
+
+- Fixed: bugs 1 to 13, 17, 18 and 19. For bug 4, only “housing first” is kept on later visits, without the reason.
+- Fixed from “Plans”: steps with a reason come before steps with none; no “Set up water, power and internet” for someone in a shelter; choosing banking or health care always adds that step.
+- Fixed from “How it looks”: the page headers use the pixel buildings on pale blue. The street on My Journey stays until the town replaces it.
+- Still open: 14 (the note about the translation), 15 (no quest exists for a partner or an older family member), 16 (old page names in some sentences), and the two legal steps that look alike.
+- The checks after the fixes were run by the orchestrator, not by the QA agent.
+
 # QA report, wave 1
 
 December 26, 2026. Branch `rebuild-town`, commit 0261793. Chromium only, on Linux. The QA agent built none of it and fixed none of it.
