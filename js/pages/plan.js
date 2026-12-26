@@ -2,7 +2,7 @@
 Imminent.run(() => {
 'use strict';
 const { esc, t, rich, S, URLS } = U;
-const hash = () => decodeURIComponent(location.hash.slice(1));
+const hash = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 /* “Skip to content” adds #main to the address: that must not change the tab. */
 const isAll = h => h === 'all' || ['personal', 'personal-tasks', 'own-new'].includes(h) || h.startsWith('task-personal-');
 let all = isAll(hash());
@@ -16,7 +16,7 @@ const heading = a => { const v = { name: esc(a.name), city: esc(city(a.place)) }
 const greeting = (a, p) => {
   if (!p.today) return '';
   const [x, y] = quest(p.today).minutes, v = { name: esc(a.name), n: x, a: x, b: y, 'quest title': title(p.today) };
-  if (!fresh) return a.name ? t('Welcome back, {name}. Today: {quest title}.', v) : t('Welcome back. Today: {quest title}.', v);
+  if (!fresh && !PLANLINK.came()) return a.name ? t('Welcome back, {name}. Today: {quest title}.', v) : t('Welcome back. Today: {quest title}.', v);
   if (x === y) return a.name ? t('{name}, here’s your plan. Start with step 1. It takes about {n} minutes.', v) : t('Here’s your plan. Start with step 1. It takes about {n} minutes.', v);
   return a.name ? t('{name}, here’s your plan. Start with step 1. It takes about {a} to {b} minutes.', v) : t('Here’s your plan. Start with step 1. It takes about {a} to {b} minutes.', v);
 };
@@ -47,19 +47,23 @@ const local = a => {
   if (p?.kind === 'outside') return `<section id="local"><h2>${esc(p.name)}</h2><p>${t('We don’t have local listings for {place} yet. Call 211 for local help.', { place: esc(p.name) })}</p><p><a class="btn quiet" href="tel:211">${t('Call 211')}</a></p></section>`;
   return `<section id="local"><h2>${t('Help lines by county')}</h2>${line ? `<p><b>${esc(c)} County</b></p>` : ''}<p>${(line || HELPLINES.counties[0]).text}</p><p><a class="go" href="${URLS.lines}">${t('More help lines for your county')}</a></p></section>`;
 };
-const keep = () => `<section id="keep-plan"><h2>${t('Keep this plan')}</h2>${U.isKept() ? `<p>${rich('Your progress is saved on this device. [See or delete it](profile.html)')}</p>` : `<p>${t('Do this only on your own phone or computer. If you don’t, your plan is erased when you close the tab.')}</p>`}<div class="keep-buttons">${U.isKept() ? '' : `<button type="button" class="btn" id="keep" data-do="keep">${t('Keep on this device')}</button>`}<button type="button" class="btn quiet" id="print" data-do="print">${t('Print or save as PDF')}</button><div id="keep-more" hidden></div></div><p><a class="go" id="change" href="${URLS.ask}">${t('Change my answers')}</a></p></section>`;
+/* The browser puts the site on the home screen, so the words fit every browser. Only for a kept plan: another one is not in the new icon. */
+const install = () => U.isKept() && !matchMedia('(display-mode: standalone)').matches ? U.more('install', t('Add Imminent to your home screen'), `<p>${t('Open your browser’s menu or Share button. Choose “Add to Home Screen” or “Install”.')}</p><p>${t('On some phones, the new icon opens without your plan. Then answer Imi’s questions again there.')}</p>`) : '';
+const book = () => `<section id="book"><h2>${t('Journey Book')}</h2><a class="book-card" href="${URLS.book}"><img src="assets/town/stamp.png" alt="" width="64" height="64"><span><b>${t('{n} of {all} done', { n: STAMPS.count(), all: STAMPS.total() })}</b><span>${t('Open my Journey Book')}</span></span></a></section>`;
+const keep = p => `<section id="keep-plan"><h2>${t('Keep this plan')}</h2>${U.isKept() ? `<p>${rich('Your progress is saved on this device. [See or delete it](profile.html)')}</p>` : `<p>${t('Do this only on your own phone or computer. If you don’t, your plan is erased when you close the tab.')}</p>`}<div class="keep-buttons">${U.isKept() ? '' : `<button type="button" class="btn" id="keep" data-do="keep">${t('Keep on this device')}</button>`}<button type="button" class="btn quiet" id="print" data-do="print">${t('Print or save as PDF')}</button><div id="keep-more">${REMINDERS.part(p)}${PLANLINK.part()}</div></div><p><a class="go" id="change" href="${URLS.ask}">${t('Change my answers')}</a></p>${install()}</section>`;
 const planView = () => {
   const a = ANSWERS.get(), p = PLANNER.plan(a, finished), made = a.madeAt && new Date(a.madeAt), c = a.place?.county || '';
   const first = { week: t('Your first 30 days'), month: t('Your first 30 days'), half: t('Your next 3 months'), more: t('Your next 3 months') }[a.arrived];
   const date = made && !isNaN(made) ? t('Made on {date}', { date: made.toLocaleDateString(Imminent.locale, { month: 'long', day: 'numeric', year: 'numeric' }) }) : '';
-  return `${top(heading(a), [first, date].filter(Boolean).map(x => `<span>${x}</span>`).join(''), greeting(a, p))}<div class="in plan-page"><div class="plan-main">
+  return `${top(heading(a), [first, date].filter(Boolean).map(x => `<span>${x}</span>`).join(''), greeting(a, p))}<div class="in plan-page"><div class="plan-main">${PLANLINK.note()}
 ${today(p)}${p.helpToday ? `<section class="help-today" id="help-today">${HELPLINES.today(c).map(x => `<p>${x}</p>`).join('')}</section>` : ''}
+${MISSION.card()}
 ${part('week', t('This week'), p.week, 2, p)}<div class="only-narrow">${town(p)}</div>${part('month', t('This month'), p.month, 5, p)}
 ${p.later.length ? `<section>${U.more('later', t('Next 3 months'), steps(p.later, 9, p))}</section>` : ''}${p.done.length ? `<section id="done"><h2>${t('Done')}</h2>${steps(p.done, 0, p)}</section>` : ''}</div>
-<div class="plan-side"><div class="only-wide">${town(p)}</div>${keep()}${local(a)}</div></div>`;
+<div class="plan-side"><div class="only-wide">${town(p)}</div>${book()}${keep(p)}${local(a)}</div></div>`;
 };
 /* Nobody has answered yet. */
-const noPlan = () => `${top(t('Just arrived? Let’s build your plan.'), '', '')}<div class="in plan-none"><p class="lead">${t('Imi asks a few questions, then gives you a step-by-step plan for your first 30 days. It’s free. You don’t need an account. We never ask about your immigration status.')}</p><p><a class="btn" id="meet" href="${URLS.ask}">${t('Meet Imi')}</a></p></div>`;
+const noPlan = () => `${top(t('Just arrived? Let’s build your plan.'), '', '')}<div class="in plan-none">${PLANLINK.note()}<p class="lead">${t('Imi asks a few questions, then gives you a step-by-step plan for your first 30 days. It’s free. You don’t need an account. We never ask about your immigration status.')}</p><p><a class="btn" id="meet" href="${URLS.ask}">${t('Meet Imi')}</a></p></div>`;
 
 /* ---------- All steps ---------- */
 const notes = x => `<label class="vh" for="notes-${esc(x.id)}">${t('Your notes for {task}', { task: esc(x.title) })}</label><textarea id="notes-${esc(x.id)}" data-notes="${esc(x.id)}" rows="4" maxlength="1200">${esc(S.journey[x.id]?.notes || '')}</textarea><p class="help">${t('Don’t write case or document numbers.')}</p>`;
@@ -85,7 +89,9 @@ addEventListener('hashchange', moved); addEventListener('popstate', moved);
 let shut = false;
 addEventListener('beforeprint', () => { const d = document.getElementById('later'); shut = d && !d.open; if (d) d.open = true; });
 addEventListener('afterprint', () => { if (shut) document.getElementById('later').open = false; });
-U.start(() => all ? allView() : ANSWERS.done() ? planView() : noPlan());
+U.start(() => PLANLINK.ask() || (all ? allView() : ANSWERS.done() ? planView() : noPlan()));
+/* A page the browser kept in memory can show an old day or old stamps. */
+addEventListener('pageshow', ev => { if (ev.persisted) location.reload(); });
 /* An old link to one of the person's own tasks opens it. */
 if (hash().startsWith('task-personal-')) { const el = document.getElementById(hash()); if (el) { el.open = true; el.querySelector('summary').focus({ preventScroll: true }); el.scrollIntoView(); } }
 });
