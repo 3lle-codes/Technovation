@@ -1,10 +1,10 @@
 /* What must keep working. Each check runs inside the page, in a real browser.
    url: the page to open. local / session: what is saved in the browser before it opens. run: returns [passed, label] rows. */
-const PAGES = ['index', 'journey', 'language', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits', '404'];
+const PAGES = ['index', 'journey', 'language', 'immigration', 'ice', 'communities', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits', '404'];
 /* Parts of a page that have their own address. */
 const VIEWS = [['one task', 'journey.html', '#task-find-legal-help'], ['build your journey, first question', 'journey.html', '#plan'], ['Pronunciation Studio', 'language.html', '#speak']];
 /* Pages that moved: old address, new page, new part. */
-const MOVED = [['timeline.html', 'journey.html', '#plan'], ['pronunciation.html', 'language.html', '#speak']];
+const MOVED = [['timeline.html', 'journey.html', '#plan'], ['pronunciation.html', 'language.html', '#speak'], ['community-circle.html', 'communities.html', '']];
 /* Progress exactly as the first version of Imminent saved it, with some damaged parts. */
 const OLD = { v: 1, p: { name: 'Mina', pref: 'Korean', lang: 'en', goal: 'work', lv: 'B1', done: { level: true, english: true }, ld: { 'Everyday lifeA1': 1 }, saved: { rights: true, eng: true }, county: 'Sacramento County, CA', plan: { arrival: 'new', needs: ['work', 'wrong'], children: 'no', builtAt: '2026-12-01' }, journey: { banking: { status: 'completed', notes: 'Bring ID', date: '' }, 'find-services': { status: 'odd', notes: 5 }, transportation: null }, customTasks: [{ id: 'personal-abc', title: 'Call my cousin', what: 'Ask about the bus' }, { id: 'bad', title: 'x' }], cx: 'Workplace', voice: '' } };
 const kept = { 'imminent-demo-profile': '1', imminent: JSON.stringify(OLD) };
@@ -30,7 +30,7 @@ const everyPage = async () => {
   ok(!bad.length, 'links between pages work ' + bad);
   ok($$('.top > *').map(e => e.innerText.trim()).join() === 'Menu,Imminent,Profile', 'header is Menu, Imminent, Profile');
   document.querySelector('#menu-button').click();
-  ok(document.querySelector('#menu').open && $$('.menu nav h2').length === 5 && $$('.menu nav a').length === 8, 'the menu opens with five groups');
+  ok(document.querySelector('#menu').open && $$('.menu nav h2').length === 5 && $$('.menu nav a').length === 7, 'the menu opens with five groups');
   document.querySelector('#menu-close').click(); await new Promise(r => setTimeout(r, 60));
   ok(document.activeElement.id === 'menu-button', 'closing the menu goes back to the Menu button');
   return rows;
@@ -129,15 +129,19 @@ const CHECKS = [
     rows.push([DATA.groups.every(g => g.site.startsWith('https://') && g.source.startsWith('https://') && g.checked), 'every group has a website, a source and a date']);
     near('Davis'); rows.push([/miles? away/.test(q('.groups').innerText), 'distance is shown for Davis: ' + first()]);
     near('95678'); rows.push([/Closest to 95678/.test(q('.results').innerText), 'ZIP codes work: ' + first()]);
-    near('Chicago'); rows.push([/don’t know that place/.test(q('.finder').innerText), 'other places get 211 and Findhelp']);
-    near(''); q('#kind').value = 'legal'; q('#kind').dispatchEvent(new Event('change', { bubbles: true })); q('#all')?.click(); const n = DATA.groups.filter(g => g.kinds.includes('legal')); rows.push([document.querySelectorAll('.groups li').length === n.length, 'legal help list']);
+    near('Chicago'); rows.push([/don’t know that place/.test(q('.results .limit').innerText), 'other places get 211 and Findhelp']);
+    near(''); for (const k in DATA.meet) { q('#chip-' + k).click(); const got = [...document.querySelectorAll('.groups li')].map(x => x.id.slice(6)).sort().join(); rows.push([got === [...DATA.meet[k].ids].sort().join() && q('#chip-' + k).getAttribute('aria-pressed') === 'true', 'quick filter: ' + DATA.meet[k].name]); }
+    q('#chip-all').click(); q('#all').click(); rows.push([document.querySelectorAll('.calendar a').length === DATA.groups.filter(g => g.events).length, 'every group with a calendar has a Calendar link']);
+    rows.push([!!q('.rail #say') && q('.slim #near') && q('.slim #kind'), 'the filters are in the header, and “Your first message” has Listen']);
+    q('#kind').value = 'legal'; q('#kind').dispatchEvent(new Event('change', { bubbles: true })); q('#all')?.click(); const n = DATA.groups.filter(g => g.kinds.includes('legal')); rows.push([document.querySelectorAll('.groups li').length === n.length, 'legal help list']);
     rows.push([!performance.getEntriesByType('resource').some(e => /openstreetmap|leaflet/.test(e.name)), 'no map files before asking']);
+    q('#view-map').click(); rows.push([!q('.groups').offsetParent && q('#map-open').offsetParent && /OpenStreetMap/.test(q('#map-part').innerText) && !performance.getEntriesByType('resource').some(e => /leaflet/.test(e.name)), 'the Map button shows the note first, and no map yet']);
     q('#map-open').click(); await new Promise(r => setTimeout(r, 1200)); const spots = new Set(n.filter(g => g.at).map(g => g.at.join())).size; rows.push([document.querySelectorAll('.pin').length === spots, 'the map has the same groups as the list']);
-    q('#kind').value = 'faith'; q('#kind').dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 300)); rows.push([document.querySelectorAll('.pin').length === new Set(DATA.groups.filter(g => g.kinds.includes('faith') && g.at).map(g => g.at.join())).size, 'the map follows the filter']);
+    q('#kind').value = 'faith'; q('#kind').dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 300)); rows.push([document.querySelectorAll('.pin').length === new Set(DATA.groups.filter(g => g.kinds.includes('faith') && g.at).map(g => g.at.join())).size, 'the map follows the filter']); q('#view-list').click(); q('#view-map').click(); rows.push([!!q('#map .pin') && q('#map').offsetHeight > 200, 'the map is still there after List and Map']);
     return rows; } },
-  { name: 'old forum posts', url: 'community-circle.html', run: async () => {
+  { name: 'old forum posts', url: 'profile.html', run: async () => {
     const db = await new Promise(ok => { const r = indexedDB.open('imminent-community', 1); r.onupgradeneeded = () => r.result.createObjectStore('posts', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); }); await new Promise(ok => { const tx = db.transaction('posts', 'readwrite'); tx.objectStore('posts').put({ id: 'p1', h: 'Hello', b: 'My old post' }); tx.oncomplete = ok; }); db.close();
-    const f = document.createElement('iframe'); f.src = 'community-circle.html?again'; document.body.append(f); await new Promise(r => setTimeout(r, 1200)); const d = f.contentDocument, shown = /Your old posts/.test(d.body.textContent) && /My old post/.test(d.body.textContent); f.contentWindow.confirm = () => true; d.querySelector('[data-do=old-delete]')?.click(); await new Promise(r => setTimeout(r, 400));
+    const f = document.createElement('iframe'); f.src = 'profile.html?again'; document.body.append(f); await new Promise(r => setTimeout(r, 1200)); const d = f.contentDocument, shown = /Your old posts/.test(d.body.textContent) && /My old post/.test(d.body.textContent); f.contentWindow.confirm = () => true; d.querySelector('[data-do=old-delete]')?.click(); await new Promise(r => setTimeout(r, 400));
     return [[shown, 'old posts can still be read'], [!/My old post/.test(d.body.textContent), 'and deleted']]; } },
   { name: 'search', url: 'search.html', run: async () => {
     const rows = [], ask = async w => { location.hash = encodeURIComponent(w); await new Promise(r => setTimeout(r, 60)); return document.querySelector('main').innerText; };

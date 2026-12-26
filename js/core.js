@@ -4,7 +4,7 @@ Imminent.run(() => {
 'use strict';
 const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', circle: 'community-circle.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html' };
+const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html' };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Saved progress ----------
@@ -69,6 +69,7 @@ if (S.lang !== 'en') {
   [...Object.values(DATA.links), ...DATA.help].forEach(l => local(l, ['name', 'kind', 'detail']));
   DATA.groups.forEach(g => local(g, ['about']));
   for (const k in DATA.kinds) DATA.kinds[k] = t(DATA.kinds[k]);
+  for (const k in DATA.meet) DATA.meet[k].name = t(DATA.meet[k].name);
   DATA.stages.forEach(s => { s.title = t(s.title); s.short = t(s.short); s.tasks.forEach(x => { local(x, ['title', 'time', 'what', 'why', 'how', 'needs']); if (x.hard) { local(x.hard, ['title', 'text']); x.hard.words = x.hard.words.map(([a, b]) => [a, t(b)]); } }); });
   Object.values(DATA.lessons).flat().forEach(l => local(l, ['title', 'question', 'because', 'tip']));
 }
@@ -157,7 +158,7 @@ const words = list => `<dl class="words">${list.map(([a, b]) => `<div><dt lang="
 /* The short disclaimer. It goes on every page about immigration. */
 const LIMIT = `<p class="limit">${rich('This is general information, not legal advice. We can’t tell you which form to file, if you qualify, or what to do in your case. A licensed attorney or a DOJ-accredited representative can. [Read the disclaimer](disclaimer.html)')}</p>`;
 /* The slim blue header of every page except Home: title and one line at the left, a small drawing at the right. */
-const header = (title, line, art, above = '') => `<section class="scene slim"><div class="in"><div class="slim-text">${above}<h1 id="page-title" tabindex="-1">${title}</h1>${line ? `<p>${line}</p>` : ''}</div><div class="slim-art">${art}</div></div></section>`;
+const header = (title, line, art, above = '', below = '') => `<section class="scene slim"><div class="in"><div class="slim-text">${above}<h1 id="page-title" tabindex="-1">${title}</h1>${line ? `<p>${line}</p>` : ''}</div><div class="slim-art">${art}</div></div>${below ? `<div class="in slim-below">${below}</div>` : ''}</section>`;
 /* The Reader layout: one column to read, and a rail at the right that stays in view. On small screens the rail comes after the column. */
 const reader = (column, rail) => `<div class="in reader"><div class="column">${column}</div><div class="rail">${rail}</div></div>`;
 /* The street with the six stages. here = the stage where the person stands. */
@@ -175,8 +176,8 @@ const keepBar = () => kept
 const w = k => DATA.words[S.lang][k] || DATA.words.en[k] || '';
 const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { search: t('Search'), pron: t('Pronunciation Studio'), privacy: t('Privacy'), terms: t('Terms of use'), disclaimer: t('Disclaimer'), accessibility: t('Accessibility'), about: t('About and contact'), credits: t('Credits') }[k];
 /* The menu in five groups, and the footer in three. */
-const MENU = [[t('Your journey'), ['home', 'journey']], [t('Get help'), ['imm', 'ice']], [t('Learn English'), ['lang']], [t('Find people'), ['com', 'circle']], [t('You'), ['acc']]];
-const FOOT = [[t('Your journey'), ['home', 'journey', 'timeline', 'acc']], [t('Get help'), ['imm', 'ice', 'search']], [t('Learn and meet people'), ['lang', 'pron', 'com', 'circle']]];
+const MENU = [[t('Your journey'), ['home', 'journey']], [t('Get help'), ['imm', 'ice']], [t('Learn English'), ['lang']], [t('Find people'), ['com']], [t('You'), ['acc']]];
+const FOOT = [[t('Your journey'), ['home', 'journey', 'timeline', 'acc']], [t('Get help'), ['imm', 'ice', 'search']], [t('Learn and meet people'), ['lang', 'pron', 'com']]];
 const RULES = ['about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
 const link = k => `<a href="${URLS[k]}" ${k === page ? 'aria-current="page"' : ''}>${esc(pageName(k))}</a>`;
 const frame = () => {
