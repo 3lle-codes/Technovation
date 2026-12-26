@@ -402,8 +402,7 @@ Imminent.add({
 'Your own tasks': 'Sus propias tareas',
 'Add something only you need to do': 'Agregue algo que solo usted necesita hacer',
 'Add task': 'Agregar tarea',
-'Your next task follows [your plan](timeline.html).': 'Su próxima tarea sigue [su plan](timeline.html).',
-'Not sure where to go? [Build your journey](timeline.html) with five questions.': '¿No sabe a dónde ir? [Arme su recorrido](timeline.html) con cinco preguntas.',
+'Your next task follows [your plan](journey.html#plan).': 'Su próxima tarea sigue [su plan](journey.html#plan).',
 'Delete “{task}” and its notes?': '¿Borrar “{task}” y sus notas?',
 'Task deleted.': 'Tarea borrada.',
 'Added: {task}': 'Agregada: {task}',
@@ -1014,5 +1013,13 @@ Imminent.add({
 'Community': 'Comunidad',
 'Get help': 'Obtener ayuda',
 'Learn and meet people': 'Aprender y conocer gente',
-'See the phrases for “{task}”': 'Ver las frases para “{task}”'
+'See the phrases for “{task}”': 'Ver las frases para “{task}”',
+
+/* Menu */
+'Learn English': 'Aprender inglés',
+'Find people': 'Conocer gente',
+'You': 'Usted',
+'First step': 'Primer paso',
+'Answer the questions': 'Responder las preguntas',
+'Or start with this task': 'O empiece con esta tarea'
 });

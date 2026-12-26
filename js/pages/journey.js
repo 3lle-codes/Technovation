@@ -7,6 +7,7 @@ const hash = () => decodeURIComponent(location.hash.slice(1));
 let place = hash() === 'main' ? '' : hash();
 /* No task in the address, or something about the person's own tasks: the overview. Anything else: one task. */
 const isOwn = h => ['personal', 'personal-tasks', 'own-new'].includes(h) || h.startsWith('task-personal-');
+const isPlan = () => place === 'plan';
 const isOverview = () => !place || isOwn(place);
 /* The open task stays open until the address changes, also after it is finished. */
 let shown = {};
@@ -39,8 +40,9 @@ const row = (x, now, next) => `<li class="${x === next ? 'is-next' : ''}">${U.st
 
 const overview = () => {
   const next = U.nextTask(), started = U.TASKS.some(x => U.status(x) !== 'not-started');
-  return U.header(tr('My Journey'), tr('27 tasks in six places'), ART.small(0) + ART.person) + U.reader(`
-<section class="up-next">${next ? `<p class="step-count">${tr('Next')}</p><h2>${esc(next.title)}</h2><p>${esc(next.what)}</p><p class="after"><a class="btn" id="go-next" href="${U.taskUrl(next)}">${started ? tr('Continue') : tr('Start')}</a></p>` : `<h2>${tr('You finished every task.')}</h2>`}<p class="order">${S.plan ? rich('Your next task follows [your plan](timeline.html).') : rich('Not sure where to go? [Build your journey](timeline.html) with five questions.')}</p></section>
+  return U.header(tr('My Journey'), tr('27 tasks in six places'), ART.small(0) + ART.person) + U.reader(`${S.plan ? '' : `
+<section class="card first-step"><p class="step-count">${tr('First step')}</p><h2>${tr('Build your journey')}</h2><p>${tr('Answer five questions. We put the tasks in your order.')}</p><p class="after"><a class="btn" id="go-plan" href="journey.html#plan">${tr('Answer the questions')}</a></p></section>`}
+<section class="up-next">${next ? `<p class="step-count">${S.plan ? tr('Next') : tr('Or start with this task')}</p><h2>${esc(next.title)}</h2><p>${esc(next.what)}</p><p class="after"><a class="btn ${S.plan ? '' : 'quiet'}" id="go-next" href="${U.taskUrl(next)}">${started ? tr('Continue') : tr('Start')}</a></p>` : `<h2>${tr('You finished every task.')}</h2>`}${S.plan ? `<p class="order">${rich('Your next task follows [your plan](journey.html#plan).')}</p>` : ''}</section>
 ${DATA.stages.map((s, i) => { const l = U.stageTasks(i); return `<section class="block" id="stage-${s.id}"><div class="block-head">${ART.small(i)}<h2>${esc(s.title)}</h2><span>${tr('{n} of {all} done', { n: U.count(l), all: l.length })}</span></div><ul class="floors">${l.map(x => row(x, null, next)).join('')}</ul></section>`; }).join('')}`,
 `<section class="card" id="personal"><h2 id="own-title" tabindex="-1">${tr('Your own tasks')}</h2>${S.customTasks.length ? `<ul class="floors">${S.customTasks.map(own).join('')}</ul>` : ''}<form data-form="own" class="one-line"><label for="own-new">${tr('Add something only you need to do')}</label><div><input id="own-new" name="title" maxlength="100" required autocomplete="off"><button type="submit" class="btn">${tr('Add task')}</button></div></form></section>${U.keepBar()}`);
 };
@@ -55,20 +57,21 @@ ${t.hard ? `<section class="card say-card" id="say-${t.id}"><h2>${tr('What you c
 <section>${t.hard ? U.more('hard', esc(t.hard.title), `<p>${esc(t.hard.text)}</p>${t.hard.say[1] ? `<p>${tr('You can also say:')} <b lang="en">“${esc(t.hard.say[1])}”</b></p>` : ''}${U.words(t.hard.words)}`) : ''}${U.more('mine', tr('Your notes'), notes(t))}</section>`,
 `<section><h2>${tr('In this building')}</h2><ul class="floors">${l.map(x => row(x, t, next)).join('')}</ul>${next && next.s !== t.s ? `<p class="near"><b>${tr('Next')}</b> <a href="${U.taskUrl(next)}">${esc(next.title)}</a></p>` : ''}${near.length ? `<p class="near">${tr('Close to this task:')} ${near.map(x => `<a href="${U.taskUrl(x)}">${esc(x.title)}</a>`).join(', ')}</p>` : ''}</section>`);
 };
-U.start(() => isOverview() ? overview() : taskPage());
+if (isPlan()) U.plan.open();
+U.start(() => isPlan() ? U.plan.view() : isOverview() ? overview() : taskPage());
 
 /* After the page is drawn: go to the part that the address asks for. */
 const reveal = () => {
   const own = place.startsWith('task-personal-') && document.getElementById(place);
   if (own) { own.open = true; own.querySelector('summary').focus({ preventScroll: true }); own.scrollIntoView(); return; }
   if (isOwn(place)) { document.getElementById('personal').scrollIntoView(); return; }
-  if (!place) { scrollTo(0, 0); return; }
+  if (!place || isPlan()) { scrollTo(0, 0); document.getElementById('page-title')?.focus({ preventScroll: true }); return; }
   const title = document.getElementById('task-title'), part = document.getElementById({ 'local-help': 'resource-finder' }[place] || place);
   title.focus({ preventScroll: true });
   (part && !/^(task|stage)-/.test(place) ? part : document.querySelector('.slim')).scrollIntoView();
 };
 /* Opening another task draws the page again from the top, with everything closed. */
-addEventListener('hashchange', () => { if (hash() === 'main') return; place = hash(); document.getElementById('main').innerHTML = ''; U.draw(); reveal(); });
+addEventListener('hashchange', () => { if (hash() === 'main') return; place = hash(); if (isPlan()) U.plan.open(); document.getElementById('main').innerHTML = ''; U.draw(); reveal(); });
 if (place) requestAnimationFrame(reveal);
 
 U.act['step-go'] = b => { at.step = +b.dataset.value; U.draw(document.getElementById('step-next') ? 'step-next' : 'finish'); if (document.activeElement === document.body) document.getElementById('finish')?.focus({ preventScroll: true }); };

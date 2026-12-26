@@ -402,8 +402,7 @@ Imminent.add({
 'Your own tasks': '你自己的任务',
 'Add something only you need to do': '添加一件只有你需要做的事',
 'Add task': '添加任务',
-'Your next task follows [your plan](timeline.html).': '你的下一项任务按照[你的计划](timeline.html)安排。',
-'Not sure where to go? [Build your journey](timeline.html) with five questions.': '不知道去哪里？回答五个问题，[规划你的旅程](timeline.html)。',
+'Your next task follows [your plan](journey.html#plan).': '你的下一项任务按照[你的计划](journey.html#plan)安排。',
 'Delete “{task}” and its notes?': '删除“{task}”和它的笔记？',
 'Task deleted.': '任务已删除。',
 'Added: {task}': '已添加：{task}',
@@ -1014,5 +1013,13 @@ Imminent.add({
 'Community': '社区',
 'Get help': '获得帮助',
 'Learn and meet people': '学习与结识朋友',
-'See the phrases for “{task}”': '查看“{task}”的常用句子'
+'See the phrases for “{task}”': '查看“{task}”的常用句子',
+
+/* Menu */
+'Learn English': '学英语',
+'Find people': '认识朋友',
+'You': '我',
+'First step': '第一步',
+'Answer the questions': '回答问题',
+'Or start with this task': '或者从这项任务开始'
 });

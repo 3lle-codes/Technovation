@@ -4,7 +4,7 @@ Imminent.run(() => {
 'use strict';
 const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'timeline.html', lang: 'language.html', pron: 'pronunciation.html', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', circle: 'community-circle.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html' };
+const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', circle: 'community-circle.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html' };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Saved progress ----------
@@ -174,8 +174,9 @@ const keepBar = () => kept
 /* ---------- Header, menu and footer ---------- */
 const w = k => DATA.words[S.lang][k] || DATA.words.en[k] || '';
 const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { search: t('Search'), pron: t('Pronunciation Studio'), privacy: t('Privacy'), terms: t('Terms of use'), disclaimer: t('Disclaimer'), accessibility: t('Accessibility'), about: t('About and contact'), credits: t('Credits') }[k];
-const MENU = ['home', 'journey', 'lang', 'imm', 'ice', 'com', 'circle', 'timeline'];
-const FOOT = [[t('Your journey'), ['journey', 'timeline', 'acc', 'search']], [t('Get help'), ['imm', 'ice', 'com']], [t('Learn and meet people'), ['lang', 'pron', 'circle']]];
+/* The menu in five groups, and the footer in three. */
+const MENU = [[t('Your journey'), ['home', 'journey']], [t('Get help'), ['imm', 'ice']], [t('Learn English'), ['lang']], [t('Find people'), ['com', 'circle']], [t('You'), ['acc']]];
+const FOOT = [[t('Your journey'), ['home', 'journey', 'timeline', 'acc']], [t('Get help'), ['imm', 'ice', 'search']], [t('Learn and meet people'), ['lang', 'pron', 'com', 'circle']]];
 const RULES = ['about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
 const link = k => `<a href="${URLS[k]}" ${k === page ? 'aria-current="page"' : ''}>${esc(pageName(k))}</a>`;
 const frame = () => {
@@ -183,7 +184,7 @@ const frame = () => {
 <a class="brand" href="index.html" aria-label="${t('Imminent, home')}"><img src="assets/imminent-heart-logo.png" alt="" width="44" height="42"><span>Imminent</span></a><a class="account" href="profile.html">${esc(pageName('acc'))}</a>`;
   document.getElementById('menu').innerHTML = `<div class="menu-in"><button type="button" class="menu-close" id="menu-close"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${esc(w('close'))}</button>
 <form class="find" data-form="find" role="search"><label for="menu-q">${t('Search Imminent')}</label><div><input id="menu-q" name="q" type="search" autocomplete="off" maxlength="80"><button type="submit" class="btn">${t('Search')}</button></div></form>
-<nav aria-label="${t('Pages')}"><ul>${MENU.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>
+<nav aria-label="${t('Pages')}">${MENU.map(([title, list]) => `<h2>${title}</h2><ul>${list.map(k => `<li>${link(k)}</li>`).join('')}</ul>`).join('')}</nav>
 <div class="menu-lang"><p id="lang-label">${esc(w('language'))}</p><ul aria-labelledby="lang-label">${Object.entries(DATA.words).map(([k, v]) => `<li><button type="button" id="lang-${k}" lang="${k === 'zh' ? 'zh-Hans' : k}" data-do="lang" data-value="${k}" ${k === S.lang ? 'aria-current="true"' : ''}>${v.n}</button></li>`).join('')}</ul></div></div>`;
   document.getElementById('foot').innerHTML = `<div class="foot-groups">${FOOT.map(([title, list]) => `<nav aria-label="${title}"><h2>${title}</h2><ul>${list.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>`).join('')}</div><div class="foot-legal"><p>${esc(w('proto'))}</p><nav aria-label="${t('About Imminent')}"><ul>${RULES.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav></div>`;
   const legal = ['privacy', 'terms', 'disclaimer'].includes(page), note = document.getElementById('lang-note'); note.hidden = S.lang === 'en';

@@ -1,4 +1,4 @@
-/* Build your journey: five questions, then the tasks in a new order. */
+/* Build your journey: five questions, then the tasks in a new order. It is a part of My Journey (journey.html#plan). */
 Imminent.run(() => {
 'use strict';
 const { esc, S, t, ARRIVAL, NEEDS, CHILDREN, LEVELS } = U;
@@ -8,7 +8,6 @@ const HINT = { needs: t('Choose up to three. Start with the most important.'), c
 const ENGLISH = { A1: t('Just starting'), A2: t('Simple everyday phrases'), B1: t('Most daily conversations'), B2: t('Comfortable in most situations'), C1: t('Very comfortable'), C2: t('Fluent') };
 let at = 0, problem = '', d = null;
 const begin = () => { d = { arrival: S.plan?.arrival || '', needs: [...(S.plan?.needs || [])], children: S.plan?.children || 'skip', lv: S.done.level ? S.lv : '', county: S.county }; at = 0; problem = ''; };
-if (!S.plan) begin();
 const row = (type, name, value, label, on, off, mark = '') => `<label class="pick"><input type="${type}" id="${name}-${value}" name="${name}" value="${value}" data-do="answer" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><span class="pick-mark" aria-hidden="true">${mark}</span><span>${esc(label)}</span></label>`;
 const answers = {
   arrival: () => Object.entries(ARRIVAL).map(([k, v]) => row('radio', 'arrival', k, v, d.arrival === k)).join(''),
@@ -25,7 +24,8 @@ const result = () => {
 <section><h2 id="plan-title" tabindex="-1">${t('Your first {n} tasks', { n: top.length })}</h2><ol class="plan">${top.map(r => `<li><a href="${U.taskUrl(r.task)}">${esc(r.task.title)}</a><span>${esc([...new Set(r.reasons)].join(' · ') || r.task.stage.title)}</span></li>`).join('')}</ol>${late.length ? `<p class="help">${t('We moved “{task}” to the end.', { task: late.map(r => esc(r.task.title)).join('”, “') })}</p>` : ''}</section>`,
 `<div class="card">${top.length ? `<a class="btn" href="${U.taskUrl(top[0].task)}">${t('Start the first task')}</a>` : `<a class="btn" href="journey.html">${t('Go to My Journey')}</a>`}<p class="after"><button type="button" class="link" data-do="plan-edit">${t('Change my answers')}</button></p></div>${U.keepBar()}`);
 };
-U.start(() => d ? wizard() : result());
+/* My Journey shows this when the address ends in #plan. */
+U.plan = { open: () => { if (S.plan) d = null; else begin(); }, view: () => d ? wizard() : result() };
 
 const read = () => { const f = document.querySelector('[data-form="plan"]'), v = new FormData(f); for (const k of ['arrival', 'children', 'lv', 'county']) if (v.has(k)) d[k] = v.get(k).trim(); };
 const show = () => { document.getElementById('main').innerHTML = ''; U.draw(); scrollTo({ top: 0 }); document.getElementById(d ? 'where' : 'plan-title')?.focus({ preventScroll: true }); };

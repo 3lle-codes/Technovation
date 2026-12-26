@@ -1,6 +1,10 @@
 /* What must keep working. Each check runs inside the page, in a real browser.
    url: the page to open. local / session: what is saved in the browser before it opens. run: returns [passed, label] rows. */
-const PAGES = ['index', 'journey', 'timeline', 'language', 'pronunciation', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits', '404'];
+const PAGES = ['index', 'journey', 'language', 'immigration', 'ice', 'communities', 'community-circle', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits', '404'];
+/* Parts of a page that have their own address. */
+const VIEWS = [['one task', 'journey.html', '#task-find-legal-help'], ['build your journey, first question', 'journey.html', '#plan'], ['Pronunciation Studio', 'language.html', '#speak']];
+/* Pages that moved: old address, new page, new part. */
+const MOVED = [['timeline.html', 'journey.html', '#plan'], ['pronunciation.html', 'language.html', '#speak']];
 /* Progress exactly as the first version of Imminent saved it, with some damaged parts. */
 const OLD = { v: 1, p: { name: 'Mina', pref: 'Korean', lang: 'en', goal: 'work', lv: 'B1', done: { level: true, english: true }, ld: { 'Everyday lifeA1': 1 }, saved: { rights: true, eng: true }, county: 'Sacramento County, CA', plan: { arrival: 'new', needs: ['work', 'wrong'], children: 'no', builtAt: '2026-12-01' }, journey: { banking: { status: 'completed', notes: 'Bring ID', date: '' }, 'find-services': { status: 'odd', notes: 5 }, transportation: null }, customTasks: [{ id: 'personal-abc', title: 'Call my cousin', what: 'Ask about the bus' }, { id: 'bad', title: 'x' }], cx: 'Workplace', voice: '' } };
 const kept = { 'imminent-demo-profile': '1', imminent: JSON.stringify(OLD) };
@@ -26,7 +30,7 @@ const everyPage = async () => {
   ok(!bad.length, 'links between pages work ' + bad);
   ok($$('.top > *').map(e => e.innerText.trim()).join() === 'Menu,Imminent,Profile', 'header is Menu, Imminent, Profile');
   document.querySelector('#menu-button').click();
-  ok(document.querySelector('#menu').open && $$('.menu nav a').length === 8, 'the menu opens with 8 pages');
+  ok(document.querySelector('#menu').open && $$('.menu nav h2').length === 5 && $$('.menu nav a').length === 8, 'the menu opens with five groups');
   document.querySelector('#menu-close').click(); await new Promise(r => setTimeout(r, 60));
   ok(document.activeElement.id === 'menu-button', 'closing the menu goes back to the Menu button');
   return rows;
@@ -52,6 +56,8 @@ const LANGS = ['es', 'ko', 'zh'];
 
 const CHECKS = [
   ...PAGES.map(p => ({ name: p, url: p + '.html', run: everyPage })),
+  ...VIEWS.map(([name, page, hash]) => ({ name, url: page + hash, run: everyPage })),
+  ...MOVED.map(([old, now, hash]) => ({ name: `old address ${old}`, url: old + '?lang=es', run: `[[location.pathname.endsWith('/${now}') && location.hash === '${hash}' && Imminent.lang === 'es', 'opens the new place and keeps the language: ' + location.href]]` })),
   { name: 'every task opens from its link', url: 'journey.html', run: async () => {
     const rows = [], wait = () => new Promise(r => setTimeout(r, 25));
     let good = 0; for (const t of U.TASKS) { location.hash = 'task-' + t.id; await wait(); const h = document.querySelector('#task-title'); if (h.textContent === t.title && document.activeElement === h && Math.abs(document.querySelector('.slim').getBoundingClientRect().top) < 5) good++; }
@@ -86,6 +92,7 @@ const CHECKS = [
     const wait = () => new Promise(r => setTimeout(r, 25)), q = s => document.querySelector(s), side = () => q('.rail').innerText; q('#step-next').click(); const going = /In progress/.test(side()) && /Not started/.test(side());
     q('#st-transportation').click(); q('#st-transportation-menu [data-value=completed]').click(); const done = /Done/.test(side()); location.hash = 'task-understand-renting'; await wait();
     return [[going && done, 'the rail says Not started, In progress and Done'], [document.querySelectorAll('.rail .is-next').length === 1 && q('.rail .is-next a').textContent.includes('Next') && q('.rail .is-next a').getAttribute('href') === U.taskUrl(U.after(U.taskById('understand-renting'))), 'one task has the Next mark']]; } },
+  { name: 'first step in My Journey', url: 'journey.html', run: async () => { const wait = () => new Promise(r => setTimeout(r, 60)), q = s => document.querySelector(s), first = q('.column > section').contains(q('#go-plan')); q('#go-plan').click(); await wait(); const asks = !!q('[data-form=plan]'); U.S.plan = { arrival: 'new', needs: ['work'], children: 'no', builtAt: '' }; location.hash = 'personal'; await wait(); return [[first && asks, 'without a plan, the questions come first'], [!q('#go-plan') && /follows/.test(q('.order').textContent), 'with a plan, the next task comes first']]; } },
   { name: 'very long words', url: 'journey.html', run: () => { const q = s => document.querySelector(s); q('#own-new').value = 'x'.repeat(100); q('[data-form=own] button').click(); return [[document.documentElement.scrollWidth <= innerWidth, 'a long word does not make the page wider']]; } },
   { name: 'old progress', url: 'profile.html', local: kept, run: () => {
     const t = document.body.innerText;
@@ -107,8 +114,8 @@ const CHECKS = [
     const before = q('#lesson-title').textContent; q('#next-lesson').click(); rows.push([q('#lesson-title').textContent !== before, 'the next lesson opens']);
     let good = 0; for (const c of U.TOPICS) for (const v of U.LEVELS) { q('#topic').value = c; q('#topic').dispatchEvent(new Event('change', { bubbles: true })); q('#level').value = v; q('#level').dispatchEvent(new Event('change', { bubbles: true })); if (q('.big p').textContent === U.lessonAt(c, v).phrase) good++; }
     rows.push([good === 54, `every topic and level works (${good} of 54)`]); return rows; } },
-  { name: 'recording', url: 'pronunciation.html', run: async () => { const q = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms)); q('#rec').click(); for (let i = 0; i < 40 && !/Stop/.test(q('#rec').textContent) && !q('.problem'); i++) await wait(100); await wait(300); const on = /Stop/.test(q('#rec').textContent); if (on) { q('#rec').click(); await wait(500); } return [[on ? !!q('#clip') : !!q('.problem'), on ? 'records and plays back' : 'explains why the microphone did not start']]; } },
-  { name: 'build your journey', url: 'timeline.html', run: async () => {
+  { name: 'recording', url: 'language.html#speak', run: async () => { const q = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms)); q('#rec').click(); for (let i = 0; i < 40 && !/Stop/.test(q('#rec').textContent) && !q('.problem'); i++) await wait(100); await wait(300); const on = /Stop/.test(q('#rec').textContent); if (on) { q('#rec').click(); await wait(500); } return [[on ? !!q('#clip') : !!q('.problem'), on ? 'records and plays back' : 'explains why the microphone did not start']]; } },
+  { name: 'build your journey', url: 'journey.html#plan', run: async () => {
     const q = s => document.querySelector(s), next = () => q('[data-form=plan] .btn').click(), rows = [];
     next(); rows.push([!!q('.problem'), 'an empty answer is explained']);
     q('#arrival-new').click(); next(); ['housing', 'work', 'english'].forEach(n => q('#needs-' + n).click()); rows.push([q('#needs-legal').disabled, 'three needs at most']); next();
@@ -150,6 +157,7 @@ const CHECKS = [
     f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close(); await wait(900);
     const b = f.contentDocument.querySelector('#lang-note button'); return [[document.querySelector('#lang-note').hidden, 'English browsers see no offer'], [b && b.textContent === 'Leer en español' && b.lang === 'es', 'a Spanish browser gets a link to Spanish']]; } },
   ...LANGS.flatMap(l => PAGES.map(p => ({ name: `${p} (${l})`, url: `${p}.html?lang=${l}`, run: translated }))),
+  ...LANGS.flatMap(l => VIEWS.map(([name, page, hash]) => ({ name: `${name} (${l})`, url: `${page}?lang=${l}${hash}`, run: translated }))),
   ...LANGS.map(l => ({ name: `every task and lesson (${l})`, url: `journey.html?lang=${l}`, run: async () => {
     const wide = []; for (const x of U.TASKS) { location.hash = 'task-' + x.id; await new Promise(r => setTimeout(r, 25)); document.querySelectorAll('details').forEach(d => { d.open = true; }); if (document.documentElement.scrollWidth > innerWidth) wide.push(x.id); }
     return [[!wide.length, 'no task is wider than the screen ' + wide], [!Imminent.missing.size, 'every sentence is translated ' + [...Imminent.missing].slice(0, 4).join(' / ')]]; } })),

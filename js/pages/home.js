@@ -8,7 +8,7 @@ const WAYS = [
   ['ice.html', ART.paper, t('ICE information'), t('Official pages and guides to your rights.')],
   ['language.html', ART.counter, t('Language Learning'), t('Phrases for the store, the bus and the doctor.')],
   ['communities.html', ART.small(5), t('Communities'), t('{n} real groups around Sacramento.', { n: DATA.groups.length })],
-  ['timeline.html', ART.small(0), t('Build your journey'), t('Answer five questions. We put the tasks in your order.')]
+  ['journey.html#plan', ART.small(0), t('Build your journey'), t('Answer five questions. We put the tasks in your order.')]
 ];
 const arrow = '<svg class="arrow" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 U.start(() => {

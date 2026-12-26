@@ -402,8 +402,7 @@ Imminent.add({
 'Your own tasks': '내가 만든 할 일',
 'Add something only you need to do': '나에게만 필요한 할 일을 추가하세요',
 'Add task': '할 일 추가',
-'Your next task follows [your plan](timeline.html).': '다음 할 일은 [내 계획](timeline.html) 순서대로 나옵니다.',
-'Not sure where to go? [Build your journey](timeline.html) with five questions.': '어디로 갈지 모르겠나요? 질문 다섯 개로 [내 여정을 만들어 보세요](timeline.html).',
+'Your next task follows [your plan](journey.html#plan).': '다음 할 일은 [내 계획](journey.html#plan) 순서대로 나옵니다.',
 'Delete “{task}” and its notes?': '“{task}” 할 일과 메모를 삭제할까요?',
 'Task deleted.': '할 일을 삭제했습니다.',
 'Added: {task}': '추가됨: {task}',
@@ -1014,5 +1013,13 @@ Imminent.add({
 'Community': '커뮤니티',
 'Get help': '도움 받기',
 'Learn and meet people': '배우고 사람 만나기',
-'See the phrases for “{task}”': '“{task}”에 쓰는 표현 보기'
+'See the phrases for “{task}”': '“{task}”에 쓰는 표현 보기',
+
+/* Menu */
+'Learn English': '영어 배우기',
+'Find people': '사람 만나기',
+'You': '나',
+'First step': '첫 단계',
+'Answer the questions': '질문에 답하기',
+'Or start with this task': '아니면 이 할 일부터 시작하세요'
 });
