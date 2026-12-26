@@ -4,9 +4,18 @@ Imminent.run(() => {
 'use strict';
 const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich, mark = Imminent.mark;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'help.html',
+const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'find-help.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'find-help.html#lines',
   /* The new addresses, docs/CONTRACT.md part 8. town, learn and rights point to the present pages until the new ones are ready. */
   ask: 'ask.html', plan: 'plan.html', town: 'journey.html', learn: 'language.html', find: 'find-help.html', rights: 'immigration.html', settings: 'settings.html' };
+/* Text size. It is remembered on this device, like the language, and set here before anything is drawn, so the text never jumps. */
+const TEXT = 'imminent-text', SIZES = ['normal', 'large', 'largest'];
+const textSize = next => {
+  const root = document.documentElement;
+  if (next) { try { if (next === 'normal') localStorage.removeItem(TEXT); else localStorage.setItem(TEXT, next); } catch { /* storage is blocked: the size stays for this page */ } }
+  let size = next; if (!size) { try { size = localStorage.getItem(TEXT); } catch { /* the normal size */ } }
+  if (SIZES.includes(size) && size !== 'normal') root.dataset.text = size; else delete root.dataset.text;
+};
+textSize();
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Saved progress ----------
@@ -57,11 +66,11 @@ const tell = name => window.dispatchEvent(new CustomEvent('imminent:' + name));
 const keep = () => { kept = true; save(); tell('kept'); };
 const forget = async () => {
   try {
-    [KEPT, KEPT_DATA, 'immily', LANG].forEach(k => localStorage.removeItem(k));
+    [KEPT, KEPT_DATA, 'immily', LANG, TEXT].forEach(k => localStorage.removeItem(k));
     [TAB_DATA, 'imminent-profile'].forEach(k => sessionStorage.removeItem(k));
     indexedDB.deleteDatabase('imminent-community');
   } catch { /* nothing was saved */ }
-  kept = false; Object.assign(S, blank()); tell('forgot');
+  kept = false; Object.assign(S, blank()); textSize(); tell('forgot');
 };
 /* Looks for things people should not type here: A-numbers, Social Security numbers, emails, phone numbers. */
 const PRIVATE = /\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w+|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|passport|alien registration|receipt number|case number/i;
@@ -173,7 +182,7 @@ const header = (title, line, art, above = '', below = '') => `<section class="sc
 /* The Reader layout: one column to read, and a rail at the right that stays in view. On small screens the rail comes after the column. */
 const reader = (column, rail) => `<div class="in reader"><div class="column">${column}</div><div class="rail">${rail}</div></div>`;
 /* Three places to start, for Search and for the page people see when an address is wrong. */
-const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="journey.html">${t('My Journey')}</a><p>${t('All 27 tasks')}</p></li><li><a href="immigration.html#legal">${t('Find legal help')}</a><p>${t('Immigration Support')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
+const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="journey.html">${t('My Journey')}</a><p>${t('All 27 tasks')}</p></li><li><a href="${URLS.find}#legal">${t('Find legal help')}</a><p>${t('Find help near me')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
 const keepBar = () => kept
   ? `<p class="keep">${rich('Your progress is saved on this device. [See or delete it](profile.html)')}</p>`
   : `<p class="keep">${t('Your progress will be lost when you close this tab.')} <button type="button" class="link" id="keep" data-do="keep">${t('Keep it on this device')}</button></p>`;
@@ -181,18 +190,28 @@ const keepBar = () => kept
 /* ---------- Header, menu and footer ---------- */
 const w = k => DATA.words[S.lang][k] || DATA.words.en[k] || '';
 const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { search: t('Search'), pron: t('Pronunciation Studio'), privacy: t('Privacy'), terms: t('Terms of use'), disclaimer: t('Disclaimer'), accessibility: t('Accessibility'), about: t('About and contact'), credits: t('Credits'), lines: t('Help lines by county') }[k];
-/* The menu in five groups, and the footer in three. */
-const MENU = [[t('Your journey'), ['home', 'journey']], [t('Get help'), ['imm', 'ice', 'lines']], [t('Learn English'), ['lang']], [t('Find people'), ['com']], [t('You'), ['acc']]];
-const FOOT = [[t('Your journey'), ['home', 'journey', 'timeline', 'acc']], [t('Get help'), ['imm', 'ice', 'lines', 'search']], [t('Learn and meet people'), ['lang', 'pron', 'com']]];
+/* The six places of the site: name, one line, drawing, and the pages that belong to it (data-page). The first page is the one the row opens. */
+const MENU = [
+  ['plan', t('My Plan'), t('Today, this week, and all steps'), '<path d="M10 5.5h11M10 12h11M10 18.5h11M3 5.5l1.5 1.5L7 4M3 12l1.5 1.5L7 10.5M3 18.5l1.5 1.5L7 17"/>', ['plan', 'ask']],
+  ['town', t('The Town'), t('Walk the town and visit its buildings'), '<path d="M2.5 21h19M4.5 21v-9l5-4 5 4v9M8 21v-4.5h3V21M14.5 21V3h5v18M17 7v.01M17 11v.01M17 15v.01"/>', ['journey', 'town']],
+  ['learn', t('Learn English'), t('Lessons and pronunciation'), '<path d="M3 4.5h18v12.5h-9L7 21v-4H3zM8.5 13.5l3.5-6 3.5 6M9.7 11.5h4.6"/>', ['lang', 'english', 'learn']],
+  ['find', t('Find help near me'), t('Groups, a map, and help lines by county'), '<path d="M12 21.5s7.5-7 7.5-12.2a7.5 7.5 0 0 0-15 0c0 5.2 7.5 12.2 7.5 12.2z"/><circle cx="12" cy="9.3" r="2.7"/>', ['find']],
+  ['rights', t('Know your rights'), t('Legal help, scam warnings, and what to do if ICE comes'), '<path d="M12 3v18M7.5 21h9M4 6.5h16M4 6.5l-2.5 7h5zM20 6.5l-2.5 7h5zM1.5 13.5a2.5 2.5 0 0 0 5 0M17.5 13.5a2.5 2.5 0 0 0 5 0"/>', ['imm', 'rights', 'ice']],
+  ['settings', t('Settings'), t('Language, text size, your data, and Profile'), '<path d="M3 7h9.5M18.5 7H21M3 17h3.5M12.5 17H21"/><circle cx="15.5" cy="7" r="3"/><circle cx="9.5" cy="17" r="3"/>', ['settings']]
+];
+const NAMES = Object.fromEntries(MENU);
+const FOOT = [[t('Your journey'), ['home', 'plan', 'town', 'acc', 'settings']], [t('Get help'), ['find', 'lines', 'rights', 'ice', 'search']], [t('Learn English'), ['learn', 'pron']]];
 const RULES = ['about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
-const link = k => `<a href="${URLS[k]}" ${k === page ? 'aria-current="page"' : ''}>${esc(pageName(k))}</a>`;
+const isHere = k => k === page || MENU.find(([id]) => id === k)?.[4][0] === page;
+const link = k => `<a href="${URLS[k]}" ${isHere(k) ? 'aria-current="page"' : ''}>${esc(NAMES[k] || pageName(k))}</a>`;
+const LENS = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>', CROSS = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const frame = () => {
   document.getElementById('top').innerHTML = `<button type="button" class="menu-button" id="menu-button" aria-haspopup="dialog" aria-controls="menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${esc(w('menu'))}</span></button>
-<a class="brand" href="index.html" aria-label="${t('Imminent, home')}"><img src="assets/imminent-heart-logo.png" alt="" width="44" height="42"><span>Imminent</span></a><a class="account" href="profile.html">${esc(pageName('acc'))}</a>`;
-  document.getElementById('menu').innerHTML = `<div class="menu-in"><button type="button" class="menu-close" id="menu-close"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${esc(w('close'))}</button>
-<form class="find" data-form="find" role="search"><label for="menu-q">${t('Search Imminent')}</label><div><input id="menu-q" name="q" type="search" autocomplete="off" maxlength="80"><button type="submit" class="btn">${t('Search')}</button></div></form>
-<nav aria-label="${t('Pages')}">${MENU.map(([title, list]) => `<h2>${title}</h2><ul>${list.map(k => `<li>${link(k)}</li>`).join('')}</ul>`).join('')}</nav>
-<div class="menu-lang"><p id="lang-label">${esc(w('language'))}</p><ul aria-labelledby="lang-label">${Object.entries(DATA.words).map(([k, v]) => `<li><button type="button" id="lang-${k}" lang="${k === 'zh' ? 'zh-Hans' : k}" data-do="lang" data-value="${k}" ${k === S.lang ? 'aria-current="true"' : ''}>${v.n}</button></li>`).join('')}</ul></div></div>`;
+<a class="brand" href="${URLS.home}" aria-label="${t('Imminent, home')}"><img src="assets/imminent-heart-logo.png" alt="" width="44" height="42"><span>Imminent</span></a><div class="top-side"><button type="button" class="find-button" id="find-button" aria-haspopup="dialog" aria-controls="find-box" aria-label="${t('Search')}">${LENS}</button><a class="account" href="${URLS.acc}" ${page === 'acc' ? 'aria-current="page"' : ''}>${esc(pageName('acc'))}</a></div>`;
+  /* aria-current is "page" on the page itself, and "true" on another page of the same place (ICE information is part of Know your rights). */
+  document.getElementById('menu').innerHTML = `<div class="menu-head"><p>${esc(w('menu'))}</p><button type="button" class="menu-close" id="menu-close" aria-label="${esc(w('close'))}">${CROSS}</button></div>
+<nav aria-label="${t('Pages')}"><ul>${MENU.map(([k, name, about, drawing, pages]) => `<li><a href="${URLS[k]}" ${pages.includes(page) ? `aria-current="${isHere(k) ? 'page' : 'true'}"` : ''}><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${drawing}</svg><span><b>${name}</b><small>${about}</small></span></a></li>`).join('')}</ul></nav>`;
+  document.getElementById('find-box').innerHTML = `<form class="find" data-form="find" role="search"><label for="find-q">${t('What do you need? Try “rent”, “lawyer” or “bus”.')}</label><div><input id="find-q" name="q" type="search" autocomplete="off" maxlength="80"><button type="submit" class="btn">${t('Search')}</button></div></form><button type="button" class="menu-close" id="find-close" aria-label="${t('Close search')}">${CROSS}</button>`;
   document.getElementById('foot').innerHTML = `<div class="foot-groups">${FOOT.map(([title, list]) => `<nav aria-label="${title}"><h2>${title}</h2><ul>${list.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>`).join('')}</div><div class="foot-legal"><p>${esc(w('proto'))}</p><nav aria-label="${t('About Imminent')}"><ul>${RULES.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav></div>`;
   const legal = ['privacy', 'terms', 'disclaimer'].includes(page), note = document.getElementById('lang-note'); note.hidden = S.lang === 'en';
   /* First visit, and the browser is in one of our languages: offer it. */
@@ -200,12 +219,20 @@ const frame = () => {
   if (offer && offer !== 'en') { note.hidden = false; note.innerHTML = `<button type="button" class="link" lang="${offer === 'zh' ? 'zh-Hans' : offer}" data-do="lang" data-value="${offer}">${{ es: 'Leer en español', ko: '한국어로 보기', zh: '查看简体中文' }[offer]}</button>`; }
   if (S.lang !== 'en') note.innerHTML = `${t('A computer translated this page. A person has not checked it yet.')} ${legal ? t('The English page is the official one.') + ' ' : ''}<button type="button" class="link" lang="en" data-do="lang" data-value="en">Read it in English</button>`;
 };
-document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">${t('Skip to content')}</a><header class="top" id="top"></header><dialog class="menu" id="menu" aria-label="${t('Menu')}"></dialog><aside aria-label="${t('Notes about this page')}"><p class="note-bar" id="lang-note" hidden></p><p class="note-bar" id="trouble" role="status"></p></aside>`);
+document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">${t('Skip to content')}</a><header class="top" id="top"></header><dialog class="menu" id="menu" aria-label="${t('Menu')}"></dialog><dialog class="find-box" id="find-box" aria-label="${t('Search Imminent')}"></dialog><aside aria-label="${t('Notes about this page')}"><p class="note-bar" id="lang-note" hidden></p><p class="note-bar" id="trouble" role="status"></p></aside>`);
 document.body.insertAdjacentHTML('beforeend', '<footer class="foot" id="foot"></footer><p class="toast" id="toast" role="status"></p>');
-const main = document.getElementById('main'), menu = document.getElementById('menu');
+const main = document.getElementById('main'), menu = document.getElementById('menu'), findBox = document.getElementById('find-box');
 frame();
 document.getElementById('trouble').textContent = trouble;
-menu.addEventListener('close', () => document.getElementById('menu-button').focus());
+/* The focus goes back to the button that opened the menu or the search box. Inside, Tab goes around and never leaves. */
+[[menu, 'menu-button'], [findBox, 'find-button']].forEach(([box, button]) => {
+  box.addEventListener('close', () => { if (document.activeElement === document.body || box.contains(document.activeElement)) document.getElementById(button).focus(); });
+  box.addEventListener('keydown', ev => {
+    if (ev.key !== 'Tab') return;
+    const all = [...box.querySelectorAll('a[href],button,input')], edge = ev.shiftKey ? all[0] : all.at(-1);
+    if (document.activeElement === edge || !box.contains(document.activeElement)) { ev.preventDefault(); (ev.shiftKey ? all.at(-1) : all[0]).focus(); }
+  });
+});
 let toastTimer;
 const toast = text => { const el = document.getElementById('toast'); el.textContent = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.textContent = ''; }, 6000); };
 
@@ -231,11 +258,15 @@ const act = {
   'save-link': b => { S.saved[b.dataset.value] = !S.saved[b.dataset.value]; save(); draw(b.id); },
   lang: b => { S.lang = b.dataset.value; save(); Imminent.setLang(S.lang); }
 };
-const forms = { find: d => { menu.close(); location.href = 'search.html#' + encodeURIComponent((d.q || '').trim()); } };
+const forms = { find: d => { findBox.close(); location.href = URLS.search + '#' + encodeURIComponent((d.q || '').trim()); } };
 document.addEventListener('click', ev => {
   if (!ev.target.closest('.st')) closeStatus();
+  /* The button gets the focus first, so the browser gives it back when the box closes. */
+  const opener = ev.target.closest('#menu-button,#find-button'); if (opener) opener.focus({ preventScroll: true });
   if (ev.target.closest('#menu-button')) { menu.showModal(); return; }
+  if (ev.target.closest('#find-button')) { findBox.showModal(); document.getElementById('find-q').focus(); return; }
   if (ev.target === menu || ev.target.closest('#menu-close')) { menu.close(); return; }
+  if (ev.target === findBox || ev.target.closest('#find-close')) { findBox.close(); return; }
   if (ev.target.closest('.menu nav a')) menu.close();
   const b = ev.target.closest('button[data-do]'); if (b) act[b.dataset.do]?.(b);
 });
@@ -249,7 +280,7 @@ document.addEventListener('keydown', ev => {
 });
 
 window.U = {
-  page, S, esc, t, rich, mark, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
+  page, S, esc, t, rich, mark, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, textSize, draw, go, toast, calm,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
   lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, starts, keepBar, link, RULES,
   start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = decodeURIComponent(location.hash.slice(1)); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
