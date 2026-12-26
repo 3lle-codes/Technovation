@@ -47,7 +47,7 @@ test('the town in a browser', { timeout: 170000 }, async t => {
           const [key, far] = Math.abs(dx) > Math.abs(dy) ? [dx > 0 ? i % 2 ? 'd' : 'ArrowRight' : i % 2 ? 'a' : 'ArrowLeft', Math.abs(dx)] : [dy > 0 ? i % 2 ? 's' : 'ArrowDown' : i % 2 ? 'w' : 'ArrowUp', Math.abs(dy)];
           await page.keyboard.down(key); await page.waitForTimeout(Math.max(20, far / 240 * 1000 - 25)); await page.keyboard.up(key); await page.waitForTimeout(40);
         }
-        assert.equal(await page.locator('#enter').getAttribute('href'), '#' + b.id); assert.match(await page.locator('#town-says').textContent(), /Press Enter to go in/);
+        assert.equal(await page.locator('#enter').getAttribute('href'), '#' + b.id, JSON.stringify([way, await where(page)])); assert.match(await page.locator('#town-says').textContent(), /Press Enter to go in/);
         await page.keyboard.press('Enter'); await page.waitForSelector('#leave'); assert.equal(await page.locator('h1').textContent(), b.name); assert.equal(await page.locator('.quest').count(), b.quests.length);
         await page.keyboard.press('Escape'); await page.waitForSelector('#you'); assert.deepEqual(await where(page), { x: b.door.x, y: b.door.y + 18 }, 'comes back to the same door');
       }

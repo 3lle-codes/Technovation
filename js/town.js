@@ -34,7 +34,7 @@ const route = (from, to) => {
     if (i === end[0] && j === end[1]) { const way = []; for (let at = k; at; at = before.get(at)) { const [x, y] = at.split(','); way.unshift({ x: xs[x], y: ys[y] }); } return way.filter((p, n) => !n || n === way.length - 1 || !(way[n - 1].x === p.x && p.x === way[n + 1].x) && !(way[n - 1].y === p.y && p.y === way[n + 1].y)); }
     [[1, 0, 'h'], [-1, 0, 'h'], [0, 1, 'v'], [0, -1, 'v']].forEach(([x, y, turn]) => {
       const p = i + x, q = j + y; if (p < 0 || q < 0 || p >= xs.length || q >= ys.length || !clear({ x: xs[i], y: ys[j] }, { x: xs[p], y: ys[q] })) return;
-      const middle = turn === 'h' ? flat.includes(ys[j]) : upright.includes(xs[i]), next = c + (Math.abs(xs[p] - xs[i]) + Math.abs(ys[q] - ys[j])) * (middle ? 1 : 1.3) + (d && d !== turn ? 24 : 0), to = key(p, q, turn);
+      const middle = turn === 'h' ? flat.includes(ys[j]) : upright.includes(xs[i]), next = c + (Math.abs(xs[p] - xs[i]) + Math.abs(ys[q] - ys[j])) * (middle ? 1 : 2) + (d && d !== turn ? 24 : 0), to = key(p, q, turn);
       if (next < (cost.get(to) ?? Infinity)) { cost.set(to, next); before.set(to, k); open.push([next, p, q, turn]); }
     });
   }
@@ -119,8 +119,11 @@ const step = now => {
   if (keys.size) {
     let x = 0, y = 0; keys.forEach(k => { x += k[0]; y += k[1]; }); x = Math.sign(x); y = Math.sign(y);
     const d = WALK.SPEED * dt / (x && y ? Math.SQRT2 : 1);
-    if (x && WALK.free(you.x + x * d, you.y)) you.x += x * d;
-    if (y && WALK.free(you.x, you.y + y * d)) you.y += y * d;
+    const { x: a, y: b } = you;
+    if (x && WALK.free(a + x * d, b)) you.x += x * d;
+    if (y && WALK.free(you.x, b + y * d)) you.y += y * d;
+    /* Stopped by a corner: go around it. */
+    if (you.x === a && you.y === b && !(x && y)) { const side = [1, -1].find(s => [8, 16, 24].some(k => x ? WALK.free(a + x * 8, b + s * k) && WALK.free(a, b + s * k) : WALK.free(a + s * k, b + y * 8) && WALK.free(a + s * k, b))) || 0; if (x) you.y += side * d; else you.x += side * d; if (!WALK.free(you.x, you.y)) you = { x: a, y: b }; }
     if (x || y) face = y ? y > 0 ? ROW.down : ROW.up : x > 0 ? ROW.right : ROW.left;
   } else if (way.length) {
     let left = pace * dt;
