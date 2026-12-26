@@ -139,7 +139,7 @@ DATA.stages = [
     links: ['consumer', 'fdic'], related: ['understand-renting', 'utilities-services'] }
 ] },
 { id: 'education', title: 'Education', short: 'School', tasks: [
-  { id: 'school-enrollment', title: 'Enroll your child in school', time: '30 to 60 minutes', checked: '2026-12-25',
+  { id: 'school-enrollment', title: 'Enroll your child in school', time: '20 minutes to prepare', checked: '2026-12-25',
     what: 'Enroll a child in a public school in your district.',
     why: 'In California, children from 6 to 18 years old must be enrolled in school, unless an exemption applies. Every child has the right to a free public education, whatever the child’s or the parents’ immigration status.',
     how: ['Find your school district with your home address.', 'Call or visit the district office. Ask which papers they accept as proof of age and proof of address, and whether they need vaccine records.', 'Bring what you have. If you are missing a paper, say so and ask what else is accepted.'],

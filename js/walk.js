@@ -5,7 +5,7 @@ Imminent.run(() => {
 'use strict';
 const { esc, t, TASKS } = U;
 const PLACES = [
-  { name: t('Start here'), line: t('Answer five questions and get your plan.'), url: U.URLS.timeline, art: () => ART.start() },
+  { name: t('Start here'), line: t('Answer Imi’s questions and get your plan.'), url: U.URLS.timeline, art: () => ART.start() },
   ...[t('Find services near you and learn the basics.'), t('Find real legal help and avoid scams.'), t('Housing, money and getting around.'), t('School for children and English classes.'), t('Resumes, interviews and your rights at work.'), t('Meet people, groups and events near you.')]
     .map((line, i) => ({ name: DATA.stages[i].short, line, url: `journey.html#stage-${DATA.stages[i].id}`, art: () => ART.place(i), stage: i }))
 ];

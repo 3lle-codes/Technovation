@@ -59,7 +59,10 @@ const person = `<svg viewBox="62 58 736 626" aria-hidden="true" focusable="false
 const counter = `<svg viewBox="0 0 300 260" aria-hidden="true" focusable="false">${ring(206, 62, 34, WHITE, 5)}<circle cx="194" cy="58" r="4.5"/><circle cx="216" cy="58" r="4.5"/>${line([[192, 74], [205, 80], [219, 73]], 4)}${line([[172, 50], [186, 32], [214, 27], [238, 42]], 9)}${shape([[160, 150], [170, 106], [206, 98], [246, 108], [256, 150]], BLUE)}${line([[172, 128], [140, 148]], 6)}${box(20, 150, 266, 100, WHITE)}${box(10, 140, 284, 16, TEAL, 5, 2)}${box(44, 98, 66, 42, WHITE, 5, 3)}${box(54, 106, 30, 13, SKY, 3, 1)}${box(96, 84, 24, 18, WHITE, 4, 2)}${word(150, 212, 'PAY HERE', 26, INK, 0)}</svg>`;
 /* The same places without the empty sky above them, for page headers and lists. */
 const TOPS = [104, 104, 18, 32, 126, 136];
-const small = i => PLACES[i]().replace('viewBox="0 0 200 340"', `viewBox="-8 ${TOPS[i]} 216 ${338 - TOPS[i]}"`);
+/* A small building for the header of a page and for a stage: the same buildings as in the town. */
+const HOUSES = ['welcome', 'rights', 'home', 'school', 'workshop', 'center'];
+const small = i => `<img class="house" src="assets/town/building-${HOUSES[i]}.png" alt="" width="112" height="80">`;
+const OLD = i => PLACES[i]().replace('viewBox="0 0 200 340"', `viewBox="-8 ${TOPS[i]} 216 ${338 - TOPS[i]}"`);
 /* A sheet of paper with your rights, for ICE information. */
 const paper = `<svg viewBox="-8 0 216 212" aria-hidden="true" focusable="false"><g transform="rotate(-4 100 106)">${box(34, 14, 132, 180, WHITE)}${box(34, 14, 132, 46, BLUE, 5, 3)}${word(100, 47, 'RIGHTS', 27, '#fff', 0)}${[86, 112, 138, 164].map((y, i) => line([[56, y], [i === 3 ? 108 : 144, y]], 6)).join('')}</g></svg>`;
 window.ART = { place: i => PLACES[i](), start, small, paper, person, counter, heart };

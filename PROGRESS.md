@@ -17,6 +17,28 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 | 7. Languages (Spanish, Korean, Chinese page text) | Done. Every page is translated by computer and says so, except the sentences marked "needs translation". Native speakers still need to check `translations/*.csv` |
 | 8. Testing and launch kit, then STOP | Testing is done. Alessandra asked to remove the launch kit on December 24, 2026, because she does not need it now. It is in git history (commit 95093f0) if she wants it back. Nothing was sent or posted |
 
+## Town rebuild (December 26, 2026)
+
+Branch `rebuild-town`, made from the public version `81672e2` (after pull request 30). The brief is a document Alessandra keeps; it is not in this repository. **Wave 1 is done. Waiting for her answer before Wave 2. Not merged and not on the public website. Do not merge or deploy until she says so.**
+
+Read `docs/CONTRACT.md` first: it has the shared data, the addresses, and who owns which file. `docs/CHECK.md` lists facts to check and words that are still missing. `qa/wave-1.md` is the test report.
+
+Done in Wave 1: Imi's 12 questions (`ask.html`), the planner, My Plan (`plan.html`), the new Home, the menu with six rows, search in the header, Settings, the place box with a city on every ZIP code, Find help near me (`find-help.html`), the town drawings (`assets/town/`), and the text of the School quest.
+Next: Wave 2 is the walkable town and the return loop (stamps, daily mission, reminders, plan link, offline). Wave 3 is the quest pages, Know your rights, and languages.
+
+Where this is different from the older notes below: the street is no longer on Home, Build your journey is now `ask.html`, Communities is now `find-help.html`, and the language choice is in Settings, not in the menu.
+
+Different from the brief, on purpose:
+- **Text keys** stay the English sentences, as before. No second system of keys.
+- **2-1-1** works only during disasters in El Dorado and Sutter, so the site shows Findhelp there.
+- **ZIP codes** show the city that covers them, not the nearest point. The nearest point gave wrong names, for example Vineyard for Elk Grove.
+- **Three tasks had no building** in the brief (Understand your local area, Find help near you, Choose your first priorities). They are in the Welcome Hall.
+- **Where someone sleeps and what is urgent** are never kept on the device. Only “housing first” stays.
+- **The map** still opens only after a press, because OpenStreetMap can see the visitor's internet address.
+- **Times** are the ranges we already had (“About 20 to 60 minutes”), because one number would be invented. School is 20 minutes, from the brief.
+- **Town drawings** are all original. Kenney's site could not be reached.
+- **The rule of 5 outside links** does not count the buttons of the groups in Find help, and waits for Know your rights on the Immigration and ICE pages.
+
 ## Content and journey (December 25, 2026)
 
 Branch `content-and-journey`, made from the public version `617ce9d` (after pull request 29). One commit for each step. **Not merged and not on the public website. Do not merge or deploy until Alessandra says so.**

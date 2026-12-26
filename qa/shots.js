@@ -1,0 +1,15 @@
+/* The screenshots of the QA report. WIDTH=390 node qa/shots.js (or 1470). OUT is the folder. */
+const { start, wait, OUT, ANA } = require('./lib.js'), W = +(process.env.WIDTH || 390), path = require('path');
+start(async ({ base, visit }) => {
+  const shot = async (p, n, full = false) => { await p.mouse.move(2, 2); await p.evaluate(() => document.fonts.ready); await wait(350); await p.screenshot({ path: path.join(OUT, `${n}-${W}.png`), fullPage: full }); console.log(n, W, p.errors.join(' | ')); };
+  let p = await visit(W, { deviceScaleFactor: 2 }); await p.goto(base + 'index.html'); await shot(p, '01-home'); await shot(p, '02-home-full', true);
+  await p.goto(base + 'ask.html'); await shot(p, '03-imi-opening'); await p.fill('#ask-name', 'Ana'); await p.click('#ask-next'); await p.waitForSelector('#ask-lang-en'); await shot(p, '04-question-1');
+  for (const [n, name, pick] of [[3, '05-question-3-place'], [4, '06-question-4', ['partner', 'child']], [6, '07-question-6', ['looking']], [11, '08-question-11', ['school', 'work', 'health']], [12, '09-question-12', ['today']]]) { await p.evaluate(h => { location.hash = h; }, n); await wait(100); const key = { 4: 'household', 6: 'work', 11: 'priorities', 12: 'urgent' }[n]; if (n === 3) await p.fill('#ask-place', '957'); for (const v of pick || []) await p.locator(`label:has(#ask-${key}-${v})`).click(); await shot(p, name, false); if (n === 12) await shot(p, name + '-full', true); }
+  await p.click('#ask-next'); await wait(100); await shot(p, '10-stop-message');
+  p = await visit(W, { deviceScaleFactor: 2, reducedMotion: 'no-preference', answers: { ...ANA, done: false } }); await p.goto(base + 'ask.html#12'); await wait(400); await p.click('#ask-next'); await wait(1200); await shot(p, '11-plan-reveal'); await p.waitForURL(/plan\.html/); await shot(p, '12-plan-after-reveal');
+  p = await visit(W, { deviceScaleFactor: 2, answers: ANA }); await p.goto(base + 'plan.html'); await shot(p, '13-my-plan'); await shot(p, '14-my-plan-full', true); await p.goto(base + 'plan.html#all'); await p.reload(); await shot(p, '15-all-steps'); await shot(p, '16-all-steps-full', true);
+  await p.goto(base + 'plan.html'); await p.click('#menu-button'); await shot(p, '17-menu'); await p.keyboard.press('Escape'); await p.click('#find-button'); await shot(p, '18-search'); await p.goto(base + 'settings.html'); await shot(p, '19-settings', true);
+  p = await visit(W, { deviceScaleFactor: 2 }); await p.goto(base + 'find-help.html'); await p.fill('#near', '957'); await shot(p, '20-type-ahead-957'); await p.fill('#near', '95758'); await p.keyboard.press('Enter'); await wait(200); await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); }); await shot(p, '21-find-help-list'); await shot(p, '22-find-help-full', true);
+  await p.click('#map-open'); await wait(1500); await p.locator('.pin').first().click({ force: true }); await wait(700); await shot(p, '23-find-help-map-pop-up');
+  await p.goto(base + 'journey.html?look=1'); await shot(p, '24-look-around'); await p.goto(base + 'journey.html#task-school-enrollment'); await p.reload(); await shot(p, '25-task-school', true);
+});

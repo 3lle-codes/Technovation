@@ -1,0 +1,15 @@
+/* A first visit at reading pace, from Home to today's quest. RUN=es-390 node qa/record.js. The browser speaks the language of the visitor, so Home offers it. */
+const { start, wait, OUT } = require('./lib.js'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const [L, W] = (process.env.RUN || 'en-390').split('-'), w = +W, NAME = { en: 'Ana', es: 'Ana', ko: '민지', zh: '小丽' }[L], PICK = { 2: 'arrived-week', 4: ['household-partner', 'household-child'], 5: 'sleeping-family', 6: 'work-looking', 7: 'english-few', 8: 'bank-no', 9: 'transport-transit', 10: 'doctor-no', 11: ['priorities-school', 'priorities-work', 'priorities-health'], 12: 'urgent-nothing' };
+start(async ({ base, visit }) => {
+  const size = { width: w, height: w < 600 ? 844 : 830 }, dir = path.join('/tmp', 'rec-' + L + W), p = await visit(w, { height: size.height, reducedMotion: 'no-preference', locale: { en: 'en-US', es: 'es-MX', ko: 'ko-KR', zh: 'zh-CN' }[L], recordVideo: { dir, size } }), began = Date.now();
+  await p.goto(base + 'index.html'); await wait(4000); if (L !== 'en') { await p.click('#lang-note button'); await p.waitForFunction(l => window.Imminent?.lang === l && document.querySelector('#meet'), L); await wait(2500); }
+  await p.click('#meet'); await p.waitForSelector('#ask-name'); await wait(6000); await p.locator('#ask-name').pressSequentially(NAME, { delay: 180 }); await wait(700); await p.click('#ask-next');
+  for (let i = 1; i <= 12; i++) { await p.waitForFunction(i => location.hash === '#' + i && document.querySelector('#ask-title') && !!document.querySelector('.ask-count')?.innerText.match(new RegExp('\\b' + i + '\\b|' + i)), i); await wait(1900);
+    if (i === 3) { await p.locator('#ask-place').pressSequentially('957', { delay: 250 }); await wait(1500); await p.locator('#ask-place').pressSequentially('58', { delay: 250 }); await wait(900); await p.locator('[role=option]').first().click(); await wait(900); }
+    else for (const k of [].concat(i === 1 ? 'lang-' + L : PICK[i])) { await p.locator(`label:has(#ask-${k})`).click(); await wait(600); }
+    await wait(500); await p.click('#ask-next'); }
+  await p.waitForURL(/plan\.html/); await p.waitForSelector('#today'); await wait(5000); for (let i = 0; i < 4; i++) { await p.evaluate(() => scrollBy({ top: 380, behavior: 'smooth' })); await wait(1700); } await p.evaluate(() => scrollTo({ top: 0, behavior: 'smooth' })); await wait(1500); await p.click('#start'); await p.waitForSelector('#task-title'); await wait(4500);
+  console.log(L, w, Math.round((Date.now() - began) / 1000) + ' s', p.errors); const v = p.video(); await p.context().close(); const from = await v.path(), to = path.join(OUT, `first-visit-${L}-${w}`);
+  try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', from, '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-movflags', '+faststart', to + '.mp4']); } catch (e) { console.log('no mp4:', String(e).slice(0, 200)); fs.copyFileSync(from, to + '.webm'); }
+});
