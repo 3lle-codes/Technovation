@@ -18,7 +18,7 @@ const Imminent = window.Imminent = {
   lang, missing, chosen: !!(asked || saved), locale: { en: 'en-US', es: 'es-US', ko: 'ko-KR', zh: 'zh-CN' }[lang],
   add: x => { list = x; },
   /* t('Step {k} of {n}', { k: 1, n: 3 }) gives the sentence in the chosen language. */
-  t: (text, values) => { const now = list[text] || (lang !== 'en' && text && !(text in list) && missing.add(text), text); return values ? now.replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all) : now; },
+  t: (text, values) => { const now = list[text] || (lang !== 'en' && text && !(text in list) && missing.add(text), text); return values ? now.replace(/\{([\w ]+)\}/g, (all, k) => values[k] ?? all) : now; },
   /* The same, for text with [links](page.html) and **bold** words. */
   rich: (text, values) => Imminent.mark(Imminent.t(text, values)),
   mark: text => text.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (all, name, url) => /^https/.test(url) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}<span class="vh"> ${Imminent.t('(opens another website)')}</span></a>` : `<a href="${url}">${name}</a>`),

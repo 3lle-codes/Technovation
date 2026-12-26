@@ -9,7 +9,7 @@ const all = new Map(), add = (where, text) => { if (text && !all.has(text)) all.
 DATA.stages.forEach(s => { add('My Journey', s.title); add('My Journey: words under the street', s.short); s.tasks.forEach(t => { const w = `Task: ${t.title}`; [t.title, t.time, t.what, t.why, ...t.how, t.needs].forEach(x => add(w, x)); if (t.hard) [t.hard.title, t.hard.text, ...t.hard.words.map(x => x[1])].forEach(x => add(w, x)); }); });
 Object.values(DATA.links).forEach(l => [l.name, l.kind, l.detail].forEach(x => add('Links', x)));
 const page = (f, where) => { for (const m of read(f).matchAll(/\b(?:t|tr|rich)\('((?:[^'\\]|\\.)*)'/g)) if (/[A-Za-z]/.test(m[1])) add(where, m[1]); };
-[['core', 'Every page'], ['placebox', 'Place box'], ['pages/journey', 'My Journey'], ['pages/home', 'Home'], ['pages/help', 'Immigration Support and ICE']].forEach(([f, w]) => page(`js/${f}.js`, w));
+[['core', 'Every page'], ['walk', 'The street'], ['placebox', 'Place box'], ['pages/journey', 'My Journey'], ['pages/home', 'Home'], ['pages/help', 'Immigration Support and ICE']].forEach(([f, w]) => page(`js/${f}.js`, w));
 DATA.help.forEach(l => [l.name, l.kind, l.detail].forEach(x => add('Immigration Support and ICE', x)));
 const info = read('js/pages/info.js'), block = info.slice(info.indexOf('const PAGES'), info.indexOf('const [title'));
 for (const m of block.matchAll(/'((?:[^'\\]|\\.)*)'/g)) add('Privacy, terms and similar', m[1]);
@@ -22,7 +22,7 @@ module.exports = { all };
 
 if (require.main === module) {
   const cell = x => `"${String(x).replace(/"/g, '""')}"`; let problems = 0;
-  const marks = s => (s.match(/\{\w+\}|\]\([^)]+\)|\*\*/g) || []).sort().join();
+  const marks = s => (s.match(/\{[\w ]+\}|\]\([^)]+\)|\*\*/g) || []).sort().join();
   for (const lang of ['es', 'ko', 'zh']) {
     let list = {}, waiting = 0; new Function('Imminent', read(`js/lang/${lang}.js`))({ add: x => { list = x; } });
     for (const text of all.keys()) { if (list[text] === '') waiting++; else if (!list[text]) { problems++; console.log(`${lang}: not in the list "${text}"`); } else if (marks(text) !== marks(list[text])) { problems++; console.log(`${lang}: a link or {word} is different in "${text}"`); } }
