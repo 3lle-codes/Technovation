@@ -20,10 +20,12 @@ const server = http.createServer((req, res) => {
     for (const width of process.env.WIDTH ? [+process.env.WIDTH] : [360, 768, 1280]) for (const c of CHECKS.filter((_, i) => i % of === part - 1)) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: c.motion || 'reduce' }), page = await context.newPage(), errors = [];
       page.on('pageerror', e => errors.push(e.message));
+      /* Anything the console shows in red counts too. Map pictures are the only exception, because some networks block them. */
+      page.on('console', m => { if (m.type() === 'error' && !/tile\.openstreetmap\.org/.test(m.location().url + m.text())) errors.push(m.text() + ' ' + m.location().url); });
       if (c.local) await context.addInitScript(d => { for (const k in d) localStorage.setItem(k, d[k]); }, c.local);
       await page.goto(base + c.url); await page.waitForSelector('h1');
       const rows = await page.evaluate(c.run).catch(e => [[false, e.message]]);
-      rows.push([!errors.length, 'no script errors ' + errors.join(' | ')]);
+      rows.push([!errors.length, 'no errors in the console ' + errors.join(' | ')]);
       for (const [ok, label] of rows) if (!ok) { failed++; console.log(`FAIL ${width} ${c.name}: ${label}`); }
       console.log(`${rows.every(r => r[0]) ? 'ok  ' : 'FAIL'} ${width} ${c.name}`);
       await context.close();
