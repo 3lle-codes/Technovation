@@ -1023,5 +1023,8 @@ Imminent.add({
 'Lessons from A1 to C2': '从 A1 到 C2 的课程',
 'Lesson or Pronunciation Studio': '课程或发音练习室',
 'Lesson': '课程',
-'More in this topic': '本主题的更多课程'
+'More in this topic': '本主题的更多课程',
+
+/* Immigration and ICE */
+'Immigration Support →': '移民支持 →'
 });

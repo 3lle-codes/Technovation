@@ -1023,5 +1023,8 @@ Imminent.add({
 'Lessons from A1 to C2': 'A1부터 C2까지의 수업',
 'Lesson or Pronunciation Studio': '수업 또는 발음 연습실',
 'Lesson': '수업',
-'More in this topic': '이 주제의 다른 수업'
+'More in this topic': '이 주제의 다른 수업',
+
+/* Immigration and ICE */
+'Immigration Support →': '이민 지원 →'
 });

@@ -1023,5 +1023,8 @@ Imminent.add({
 'Lessons from A1 to C2': 'Lecciones de A1 a C2',
 'Lesson or Pronunciation Studio': 'Lección o Estudio de pronunciación',
 'Lesson': 'Lección',
-'More in this topic': 'Más de este tema'
+'More in this topic': 'Más de este tema',
+
+/* Immigration and ICE */
+'Immigration Support →': 'Apoyo migratorio →'
 });
