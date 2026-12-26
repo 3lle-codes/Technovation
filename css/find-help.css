@@ -39,7 +39,7 @@
 @media (max-width:1023px){
 .finder-map{order:-1}#find-map .leaflet-control-zoom{display:flex}#find-map .leaflet-control-zoom a{border-bottom:0}#find-map .leaflet-control-zoom-in{border-right:var(--line)}
 /* The map is open: it fills most of the screen and the list lies over it. Some of the page stays free below, so a finger can always go on. */
-.finder.is-open{position:relative;display:block;height:calc(100svh - 72px);min-height:480px;padding:0;overflow:hidden;border-block:var(--line);scroll-margin:0}
+.finder.is-open{position:relative;display:block;height:calc(100svh - 72px);min-height:480px;padding:0;overflow:clip;border-block:var(--line);scroll-margin:0}
 .is-open .finder-map{position:absolute;inset:0}.is-open #find-map{border:0;border-radius:0}
 .is-open .finder-list{position:absolute;z-index:2;inset:auto 0 0;height:var(--pull,46%);display:flex;flex-direction:column;background:var(--white);border-top:1px solid var(--field)}
 .is-open[data-sheet=low] .finder-list{height:var(--pull,64px)}.is-open[data-sheet=full] .finder-list{height:var(--pull,calc(100% - 72px))}

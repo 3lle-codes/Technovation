@@ -226,7 +226,7 @@ frame();
 document.getElementById('trouble').textContent = trouble;
 /* The focus goes back to the button that opened the menu or the search box. Inside, Tab goes around and never leaves. */
 [[menu, 'menu-button'], [findBox, 'find-button']].forEach(([box, button]) => {
-  box.addEventListener('close', () => document.getElementById(button).focus());
+  box.addEventListener('close', () => { if (document.activeElement === document.body || box.contains(document.activeElement)) document.getElementById(button).focus(); });
   box.addEventListener('keydown', ev => {
     if (ev.key !== 'Tab') return;
     const all = [...box.querySelectorAll('a[href],button,input')], edge = ev.shiftKey ? all[0] : all.at(-1);

@@ -88,12 +88,19 @@ const reveal = id => {
   const body = document.getElementById('sheet-body'), behavior = U.calm() ? 'auto' : 'smooth';
   if (wide.matches || !map) li.scrollIntoView({ block: 'center', behavior }); else body.scrollTo({ top: body.scrollTop + li.getBoundingClientRect().top - body.getBoundingClientRect().top - 8, behavior });
 };
+/* A marker that gets the focus can be outside the map's frame. The browser then moves the frame and the page: put both back, and move the map. */
+const steady = () => { document.getElementById('find-map').scrollTo(0, 0); if (!wide.matches && Math.abs(document.getElementById('finder').getBoundingClientRect().top) > 24) document.getElementById('finder').scrollIntoView({ block: 'start' }); };
 const popup = ({ marker, list }) => {
   chosen = list[0].id; if (!wide.matches) setSheet('half');
   const box = document.getElementById('find-map'), free = box.offsetHeight - covered();
-  const p = L.popup({ offset: [0, -36], maxWidth: Math.min(340, box.offsetWidth - 76), minWidth: Math.min(280, box.offsetWidth - 76), maxHeight: Math.max(170, free - 180), autoPanPaddingTopLeft: [16, 72], autoPanPaddingBottomRight: [16, 16 + covered()] })
+  const p = L.popup({ offset: [0, -36], maxWidth: Math.min(340, box.offsetWidth - 76), minWidth: Math.min(280, box.offsetWidth - 76), maxHeight: Math.max(150, free - 190), autoPan: false })
     .setLatLng(marker.getLatLng()).setContent(list.map(g => `<div class="group-pop"><p class="group-name">${esc(g.name)}</p>${kinds(g)}<p>${esc(g.about)}</p>${buttons(g)}</div>`).join('')).openOn(map.leaflet);
   const el = p.getElement(), x = el.querySelector('.leaflet-popup-close-button'); x.setAttribute('aria-label', t('Close')); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', list.map(g => g.name).join(', ')); el.tabIndex = -1; el.focus({ preventScroll: true });
+  /* The whole window must be in view: under the button at the top, and above the list on a phone. */
+  map.leaflet.stop(); steady();
+  const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(), left = b.left + 12, right = b.right - 12, top = b.top + 72, bottom = b.bottom - covered() - 50;
+  map.leaflet.panBy([a.left < left ? a.left - left : a.right > right ? a.right - right : 0, a.top < top ? a.top - top : a.bottom > bottom ? a.bottom - bottom : 0], { animate: !U.calm() });
+  el.addEventListener('keydown', ev => { if (ev.key === 'Escape') map.leaflet.closePopup(p); });
   /* Closing it with Escape or the button puts the keyboard back on the marker. */
   p.on('remove', () => { if (el.contains(document.activeElement) || document.activeElement === document.body) marker.getElement()?.focus({ preventScroll: true }); });
   mark(); reveal(chosen);
@@ -102,8 +109,9 @@ const pins = () => {
   map.leaflet.closePopup(); map.layer.clearLayers();
   const spots = new Map(); results().forEach(({ g }) => { if (g.at) spots.set(g.at.join(), [...(spots.get(g.at.join()) || []), g]); });
   map.spots = [...spots.values()].map(list => {
-    const names = list.map(g => g.name).join(', '), marker = L.marker(list[0].at, { title: names, icon: L.divIcon({ className: 'pin', iconSize: [36, 46], iconAnchor: [18, 45], html: PIN }) }).addTo(map.layer), one = { marker, list }, el = marker.getElement();
+    const names = list.map(g => g.name).join(', '), marker = L.marker(list[0].at, { title: names, autoPanOnFocus: false, icon: L.divIcon({ className: 'pin', iconSize: [36, 46], iconAnchor: [18, 45], html: PIN }) }).addTo(map.layer), one = { marker, list }, el = marker.getElement();
     el.setAttribute('aria-label', names); marker.on('click', () => popup(one));
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) { steady(); map.leaflet.panInside(marker.getLatLng(), { ...room(), animate: !U.calm() }); } });
     el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); popup(one); } });
     return one;
   });
