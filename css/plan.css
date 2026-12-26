@@ -37,7 +37,7 @@ img[data-art]{display:block;image-rendering:pixelated}img.is-missing{visibility:
 .ask-card .field{min-height:64px;margin-top:24px;font-size:1.25rem}.ask-card .problem{margin-block:12px 0}.ask-card .problem:empty{display:none}
 .ask-card .actions{margin-top:28px;gap:12px 32px}.ask-card .actions .btn{min-height:56px;min-width:180px}.look{display:inline-flex;align-items:center;min-height:48px;font-weight:600}
 .ask-place{margin:28px 0 20px}.ask-place .field{margin-top:0}.ask-place [role=option]{min-height:56px}.is-far .place-note{display:none}#far:not(:empty){margin-top:14px;font-size:1.0625rem}#far p+p{margin-top:14px}#far .btn{min-height:48px;padding:8px 20px}
-.is-stop h1{font-size:clamp(1.7rem,2.6vw,2.2rem);line-height:1.3;letter-spacing:-.015em}.is-stop .ask-buttons{margin-top:32px}.is-stop .ask-imi{grid-template-columns:72px}
+.is-stop h1{font-size:clamp(1.7rem,2.6vw,2.2rem);line-height:1.3;letter-spacing:-.015em}.is-stop .ask-buttons{margin-top:32px}
 .ask.is-last{grid-template-rows:auto auto;justify-items:center;align-content:center;gap:24px;min-height:calc(100svh - 72px);background:var(--pale);cursor:pointer}.is-last .ask-imi{max-width:640px}.is-last .says{font-size:1.25rem}
 @media (min-width:1024px){
 .ask{grid-template:auto/1fr 1fr;min-height:calc(100svh - var(--bar-top,92px))}
@@ -47,7 +47,6 @@ img[data-art]{display:block;image-rendering:pixelated}img.is-missing{visibility:
 .ask-imi .says::after{left:50%;top:calc(100% - 1px);width:26px;height:16px;margin-left:-13px;clip-path:polygon(0 0,100% 0,50% 100%)}
 .room{position:relative;display:block;width:480px;height:336px;background:var(--town-path);border-radius:var(--radius);overflow:hidden}
 .imi{position:absolute;left:216px;top:97px;width:48px;height:72px;background:url(../assets/town/imi.png) 0 0/192px 72px no-repeat;image-rendering:pixelated}
-.is-stop .ask-imi{grid-template-columns:480px}
 .ask-side{padding:40px clamp(32px,4vw,72px) 0}.ask-card{margin-block:auto;padding-bottom:24px}
 .ask.is-last{grid-template:auto auto/1fr;min-height:calc(100svh - var(--bar-top,92px))}.is-last .ask-scene{height:auto;min-height:0;position:static;padding:0}
 }

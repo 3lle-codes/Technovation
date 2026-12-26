@@ -28,7 +28,7 @@ const read = () => { const [, n, help] = hash().match(/^(\d+)(-help)?$/) || []; 
 /* ---------- Drawing ---------- */
 const CHECK = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* The Welcome Hall. Imi's words are shown here too. They are hidden from screen readers when the page title says the same. */
-const scene = (words, repeats) => `<div class="ask-scene"><div class="ask-imi">${words ? `<div class="says" ${repeats ? 'aria-hidden="true"' : ''}><p>${words}</p></div>` : ''}<div class="room" aria-hidden="true"><img src="assets/town/room-welcome.png" alt="" width="480" height="336" data-art><span class="imi"></span></div><img class="face" src="assets/town/portrait-welcome.png" alt="" width="72" height="72" data-art></div></div>`;
+const scene = (words, repeats) => `<div class="ask-scene"><div class="ask-imi"><div class="says" ${repeats ? 'aria-hidden="true"' : ''}><p>${words}</p></div><div class="room" aria-hidden="true"><img src="assets/town/room-welcome.png" alt="" width="480" height="336" data-art><span class="imi"></span></div><img class="face" src="assets/town/portrait-welcome.png" alt="" width="72" height="72" data-art></div></div>`;
 const answer = (q, [value, label], given) => {
   const on = q.many ? (given || []).includes(value) : given === value, rank = q.key === 'priorities' && on ? given.indexOf(value) + 1 : 0;
   return `<label class="reply"><input type="${q.many ? 'checkbox' : 'radio'}" id="ask-${q.key}-${value}" name="${q.key}" value="${value}" data-do="reply" autocomplete="off" ${on ? 'checked' : ''} ${q.key === 'priorities' && !on && given?.length > 2 ? 'disabled' : ''}><span class="reply-mark" aria-hidden="true">${rank || CHECK}</span><span ${q.key === 'lang' && WORDS[value] ? `lang="${value === 'zh' ? 'zh-Hans' : value}"` : ''}>${esc(label)}</span></label>`;
@@ -53,8 +53,9 @@ const question = () => {
 ${q.key === 'place' ? placeBox() : `<fieldset class="replies" aria-labelledby="ask-title" aria-describedby="ask-why${q.key === 'household' ? ' ask-all' : ''}">${q.choices.map(c => answer(q, c, given(q))).join('')}</fieldset><p class="ask-note" id="ask-note" role="status">${note(q)}</p>`}
 ${buttons(t('Next'))}</form></div></section>`;
 };
-const stop = () => `<section class="ask is-stop">${scene('')}<div class="ask-side"><form class="ask-card" data-form="ask-go">
-<h1 id="ask-title" tabindex="-1">${HELPLINES.stop(ANSWERS.get().place?.county || '')}</h1>${buttons(t('Keep going'), false)}</form></div></section>`;
+const help = () => HELPLINES.stop(ANSWERS.get().place?.county || '');
+const stop = () => `<section class="ask is-stop">${scene(help().replace(/<span class="vh">.*?<\/span>|<[^>]+>/g, ''), true)}<div class="ask-side"><form class="ask-card" data-form="ask-go">
+<h1 id="ask-title" tabindex="-1">${help()}</h1>${buttons(t('Keep going'), false)}</form></div></section>`;
 const goodbye = () => `<section class="ask is-last" id="ask-last">${scene(`<span role="heading" aria-level="1" id="ask-title" tabindex="-1">${NAME() ? t('Thanks, {name}. Give me a moment. I’m walking your plan through town.', { name: esc(NAME()) }) : t('Thanks. Give me a moment. I’m walking your plan through town.')}</span>`)}<button type="button" class="link" data-do="ask-plan">${t('Skip')}</button></section>`;
 const view = () => leaving ? goodbye() : !at ? opening() : stopped ? stop() : question();
 /* A new screen starts at the top, with the keyboard on its title. */
