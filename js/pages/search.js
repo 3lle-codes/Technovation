@@ -9,7 +9,7 @@ const TYPES = { task: t('Tasks'), lesson: t('English lessons'), group: t('Groups
 const all = o => o ? Object.values(o).filter(v => typeof v === 'string').join(' ') : '';
 const items = [
   ...U.TASKS.map(x => ({ type: 'task', url: U.taskUrl(x), name: x.title, note: x.what, more: [x.stage.title, ...x.how, ...(x.hard?.words.flat() || []), all(x.en), x.en?.how.join(' ')].join(' ') })),
-  ...U.TOPICS.flatMap(c => DATA.lessons[c].map((l, i) => ({ type: 'lesson', lesson: [c, U.LEVELS[DATA.lessons[c].length === 6 ? i : i * 2]], url: 'language.html', name: l.title, note: `“${l.phrase}”`, more: [c, t(c), l.words, all(l.en)].join(' ') }))),
+  ...U.TOPICS.flatMap(c => DATA.lessons[c].map((l, i) => ({ type: 'lesson', lesson: [c, U.LEVELS[DATA.lessons[c].length === 6 ? i : i * 2]], url: 'language.html#lesson', name: l.title, note: `“${l.phrase}”`, more: [c, t(c), l.words, all(l.en)].join(' ') }))),
   ...DATA.groups.map(g => ({ type: 'group', url: g.site, out: true, name: g.name, note: g.about, more: [g.city, ...(g.languages || []).flatMap(x => [x, t(x)]), ...g.kinds.map(k => DATA.kinds[k]), g.en?.about].join(' ') })),
   ...[...new Map([...DATA.help, ...Object.values(DATA.links)].map(l => [l.url, l])).values()].map(l => ({ type: 'link', url: l.url, out: true, name: l.name, note: l.detail, more: [l.kind, all(l.en)].join(' ') })),
   ...PAGES.map(([url, name, note, en]) => ({ type: 'page', url, name, note, more: en }))

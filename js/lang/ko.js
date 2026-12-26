@@ -684,11 +684,9 @@ Imminent.add({
 'Daily talk': '일상 대화',
 'Most situations': '대부분의 상황',
 'Topic': '주제',
-'Level': '수준',
 'Correct.': '맞았습니다.',
 'Not quite.': '아쉽지만 아닙니다.',
 'Pick another answer.': '다른 답을 골라 보세요.',
-'Change the voice': '목소리 바꾸기',
 'American English voices in this browser': '이 브라우저의 미국 영어 목소리',
 'Record yourself': '녹음해 보기',
 'Check yourself': '확인해 보기',
@@ -709,7 +707,6 @@ Imminent.add({
 'Your recording stays in this tab. We never send it anywhere. It is gone when you leave the page.': '녹음은 이 탭에만 있습니다. 어디로도 보내지 않습니다. 페이지를 떠나면 사라집니다.',
 'Practice marked done. Undo': '연습 완료로 표시했습니다. 취소',
 'Mark practice done': '연습 완료로 표시',
-'Back to the lesson': '레슨으로 돌아가기',
 'This browser can’t record. You can still listen and say it out loud.': '이 브라우저는 녹음할 수 없습니다. 그래도 듣고 소리 내어 말해 볼 수 있습니다.',
 'Nothing was recorded. Check that your microphone is on, then try again.': '녹음된 것이 없습니다. 마이크가 켜져 있는지 확인하고 다시 해 보세요.',
 'Your microphone is blocked. Allow it for this site in your browser settings, then try again.': '마이크가 차단되어 있습니다. 브라우저 설정에서 이 사이트에 허용한 다음 다시 해 보세요.',
@@ -1017,5 +1014,14 @@ Imminent.add({
 'All groups': '모든 단체',
 'List or map': '목록 또는 지도',
 'List': '목록',
-'Real groups around Sacramento, event calendars and a map': '새크라멘토 주변의 실제 단체, 행사 달력, 지도'
+'Real groups around Sacramento, event calendars and a map': '새크라멘토 주변의 실제 단체, 행사 달력, 지도',
+
+/* Lessons */
+'Continue here': '여기서 계속하세요',
+'All topics': '모든 주제',
+'You finished this topic.': '이 주제를 마쳤습니다.',
+'Lessons from A1 to C2': 'A1부터 C2까지의 수업',
+'Lesson or Pronunciation Studio': '수업 또는 발음 연습실',
+'Lesson': '수업',
+'More in this topic': '이 주제의 다른 수업'
 });

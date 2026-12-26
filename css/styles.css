@@ -134,7 +134,7 @@ label{font-weight:700}
 .street a{display:flex;flex-direction:column;justify-content:flex-end;height:100%;color:var(--ink);text-decoration:none}
 .street a>svg{width:100%;height:auto;pointer-events:none}
 .sidewalk{height:84px;padding:14px 4px 0;line-height:1.3}.sidewalk b{display:block;font-size:1.1rem}.sidewalk span{color:var(--soft);font-size:var(--t-small)}
-.street a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}.here b{color:var(--blue)}
+.street a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}.street .here b{color:var(--blue)}
 .street .you{position:absolute;z-index:2;width:50%;left:-31%;bottom:82px}
 
 /* ---------- 7 Pages ---------- */
@@ -159,11 +159,14 @@ label{font-weight:700}
 .floors .own{display:block}.floor{display:flex;gap:14px;align-items:flex-start}.floor .st{margin-top:12px}.floor .more{flex:1;border:0;min-width:0;overflow-wrap:anywhere}.rail .more summary{min-height:72px;font-size:1.1rem}
 .one-line{margin-top:20px;max-width:640px}.rail .one-line div{flex-wrap:wrap}.rail .one-line input{flex-basis:100%}
 /* Lessons */
-.book{display:flex;flex-wrap:wrap;gap:16px 36px;align-items:center;padding-block:12px 32px}.book h1{font-size:1.7rem;margin-right:auto}.book p{display:flex;gap:12px;align-items:center}.book select{width:auto;min-height:52px;padding-block:10px}
-.lesson .in{padding-top:56px}.lesson h2{font-size:1.4rem;letter-spacing:0;margin-bottom:24px}
-.big{padding:48px 60px 56px}.big p{font-size:clamp(2.2rem,5.6vw,4.8rem);line-height:1.06;letter-spacing:-.035em}.big>svg{left:150px}.big::after{left:160px}
-.cast{display:flex;justify-content:space-between;align-items:flex-end;padding-top:60px;border-bottom:6px solid var(--ink)}.cast .you{width:300px;margin:0 0 -4px 24px}.cast .clerk{width:360px;margin-bottom:-10px}.cast .clerk svg{width:100%;max-height:300px}
-.listenbar{padding-top:40px}.listenbar+section.in{margin-top:var(--gap-in)}
+/* The route is a blue road with one sign for each level. */
+.route{margin-top:8px}.station{position:relative;padding:0 0 32px 76px}.station::before{content:"";position:absolute;left:25px;top:8px;bottom:-8px;width:8px;background:var(--sky);border-radius:4px}.station:last-child::before{bottom:0}
+.sign{display:flex;align-items:center;gap:16px;min-height:56px}.sign>b{position:absolute;left:0;z-index:1;display:grid;place-items:center;min-width:58px;height:48px;padding:0 6px;background:var(--white);border:4px solid var(--ink);border-radius:10px 13px 9px 12px;font-size:1.15rem;font-weight:800;white-space:nowrap}.here .sign>b{background:var(--blue);color:var(--white)}
+.sign h3{font-size:1.35rem;font-weight:800;letter-spacing:-.01em}.sign .you{width:64px;margin:-12px 0 -4px}
+.station ul{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.stop{display:flex;gap:12px;align-items:center;width:100%;height:100%;min-height:68px;padding:10px;border-top:var(--line);line-height:1.35}.stop:hover b{text-decoration:underline;text-underline-offset:.2em}.stop b{display:block;font-weight:700}.stop small{display:block;font-size:var(--t-small);color:var(--soft)}.stop em{font-style:normal;font-weight:700;color:var(--blue)}.stop[aria-current] b{color:var(--blue)}
+.stops li:last-child{border-bottom:var(--line)}
+.modes{width:max-content;max-width:100%;margin-bottom:20px}.modes a{display:grid;place-items:center;min-height:46px;padding:6px 20px;font-weight:700;text-align:center;text-decoration:none}.modes [aria-current]{background:var(--blue);color:var(--white)}
+.big{padding:36px 44px 42px}.big p{font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.1;letter-spacing:-.03em}
 .quiz legend{font-size:1.2rem;margin-bottom:20px}.choice{display:flex;gap:22px;align-items:center;width:100%;min-height:88px;border-top:var(--line);font-size:var(--t-row);font-weight:600}.choice:last-of-type{border-bottom:var(--line)}.choice:hover{background:var(--pale)}
 .letter{flex:none;display:grid;place-items:center;width:46px;height:46px;border:3px solid var(--ink);border-radius:48% 52% 50% 46%;font-weight:800}.is-right .letter{background:var(--blue);color:var(--white)}.is-wrong{color:var(--soft);text-decoration:line-through}.answer{margin:24px 0}.answer:empty{margin:0}
 .tip{padding-top:28px;border-top:var(--line)}.rec{margin-top:28px}.clip{margin-top:32px}.clip audio{width:100%;margin-top:12px}
@@ -191,20 +194,19 @@ label{font-weight:700}
 @media (max-width:860px){
 :root{--t-body:1.125rem}
 .top{height:72px;gap:6px}.brand{font-size:1.2rem;gap:8px}.brand img{width:36px;height:34px}.menu-button{gap:7px}.menu-in{padding:12px 20px 32px}
-.talk,.fields,.near-form{grid-template-columns:1fr}
+.talk,.fields{grid-template-columns:1fr}
 .links li{grid-template-columns:1fr;gap:8px}.links-side{flex-direction:row;align-items:center;justify-content:space-between;text-align:left;max-width:none}
 .ways li{grid-template-columns:72px 1fr auto;gap:16px;padding-right:0}.way-art svg{height:60px}.ways li a{font-size:1.2rem}
 .bubble{padding:26px 26px 30px}.bubble>svg{left:34px}.bubble::after{left:44px}.speaker{width:150px}
 .slim .in{min-height:104px;gap:12px}.slim p{font-size:1rem;line-height:1.35}.slim-art svg{height:72px}.slim-art svg[viewBox^="62"]{display:none}.slim-art svg:only-child{display:block}
 .more summary{min-height:72px;font-size:1.15rem}
-.book h1{width:100%}.book p{display:grid;gap:4px;flex:1 1 0;min-width:0}.book p:last-child{flex-grow:1.3}.book select{width:100%;min-width:0;padding-left:12px;text-overflow:ellipsis}.lesson .in{padding-top:32px}.big{padding:28px 26px 34px}
-.cast{margin-inline:-8px}.cast .you{width:44%;margin-left:0}.cast .clerk{width:50%}.cast .clerk svg{max-height:180px}
+.big{padding:28px 26px 34px}
 .ask .in{padding-top:32px}.ask h1{margin-bottom:24px}.ask-row{grid-template-columns:1fr 130px}.ask .bubble{grid-area:1/1/2/3;margin-bottom:172px}.ask .speaker{grid-area:1/2;width:130px}.ask .bubble>svg{right:44px}.ask .bubble::after{right:54px}
 .plan li{padding-left:52px}.plan li::before{font-size:2rem;top:20px}.floors .side{white-space:normal;text-align:right}
 }
 /* Phones: the street is one row, about 300 px tall. It slides sideways and stops at each place. */
 @media (max-width:700px){
-.foot-groups{grid-template-columns:1fr 1fr}
+.foot-groups{grid-template-columns:1fr 1fr}.near-form,.station ul{grid-template-columns:1fr}.station{padding-left:70px}
 .hero{min-height:0}.hero>.in{padding-bottom:8px}.street ol{display:flex;gap:0 10px;max-width:none;padding:0 20px 0 48px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:46px;scrollbar-width:none}
 .street li{flex:0 0 132px;scroll-snap-align:start}.street .you{width:62px;left:-34px}
 }

@@ -684,11 +684,9 @@ Imminent.add({
 'Daily talk': '日常对话',
 'Most situations': '大多数情况',
 'Topic': '主题',
-'Level': '水平',
 'Correct.': '正确。',
 'Not quite.': '不太对。',
 'Pick another answer.': '请选另一个答案。',
-'Change the voice': '更换声音',
 'American English voices in this browser': '这个浏览器里的美式英语声音',
 'Record yourself': '给自己录音',
 'Check yourself': '检查一下',
@@ -709,7 +707,6 @@ Imminent.add({
 'Your recording stays in this tab. We never send it anywhere. It is gone when you leave the page.': '录音只留在这个标签页里。我们从不把它发到任何地方。你离开页面后，它就消失了。',
 'Practice marked done. Undo': '练习已标为完成。撤销',
 'Mark practice done': '把练习标为完成',
-'Back to the lesson': '返回课程',
 'This browser can’t record. You can still listen and say it out loud.': '这个浏览器不能录音。你仍然可以听，并大声说出来。',
 'Nothing was recorded. Check that your microphone is on, then try again.': '没有录到声音。请检查麦克风是否打开，然后再试一次。',
 'Your microphone is blocked. Allow it for this site in your browser settings, then try again.': '你的麦克风被阻止了。请在浏览器设置中允许本网站使用，然后再试一次。',
@@ -1017,5 +1014,14 @@ Imminent.add({
 'All groups': '所有团体',
 'List or map': '列表或地图',
 'List': '列表',
-'Real groups around Sacramento, event calendars and a map': '萨克拉门托周边的真实团体、活动日历和地图'
+'Real groups around Sacramento, event calendars and a map': '萨克拉门托周边的真实团体、活动日历和地图',
+
+/* Lessons */
+'Continue here': '从这里继续',
+'All topics': '所有主题',
+'You finished this topic.': '你完成了这个主题。',
+'Lessons from A1 to C2': '从 A1 到 C2 的课程',
+'Lesson or Pronunciation Studio': '课程或发音练习室',
+'Lesson': '课程',
+'More in this topic': '本主题的更多课程'
 });

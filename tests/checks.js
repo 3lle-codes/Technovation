@@ -2,7 +2,7 @@
    url: the page to open. local / session: what is saved in the browser before it opens. run: returns [passed, label] rows. */
 const PAGES = ['index', 'journey', 'language', 'immigration', 'ice', 'communities', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits', '404'];
 /* Parts of a page that have their own address. */
-const VIEWS = [['one task', 'journey.html', '#task-find-legal-help'], ['build your journey, first question', 'journey.html', '#plan'], ['Pronunciation Studio', 'language.html', '#speak']];
+const VIEWS = [['one task', 'journey.html', '#task-find-legal-help'], ['build your journey, first question', 'journey.html', '#plan'], ['Pronunciation Studio', 'language.html', '#speak'], ['one lesson', 'language.html', '#lesson']];
 /* Pages that moved: old address, new page, new part. */
 const MOVED = [['timeline.html', 'journey.html', '#plan'], ['pronunciation.html', 'language.html', '#speak'], ['community-circle.html', 'communities.html', '']];
 /* Progress exactly as the first version of Imminent saved it, with some damaged parts. */
@@ -107,13 +107,21 @@ const CHECKS = [
     rows.push([low <= innerHeight + 1, `the street and its labels are in the first screen (${low} of ${innerHeight})`]);
     if (innerWidth < 700) { const h = street.offsetHeight; rows.push([row.scrollWidth > row.clientWidth && getComputedStyle(row).scrollSnapType.startsWith('x') && h > 270 && h < 330, 'on a phone the street is one row that slides, about 300 pixels tall: ' + h]); }
     rows.push([!!document.querySelector('#say') && $$('main a').some(a => a.hash.startsWith('#say-')), 'Listen, and a link to the phrases']); rows.push([$$('.foot-groups h2').length === 3 && $$('.foot-legal a').length === 6, 'three labelled columns and one legal row']); return rows; } },
-  { name: 'lessons', url: 'language.html', run: () => {
-    const q = s => document.querySelector(s), l = U.lessonAt(U.S.cx, U.S.lv), rows = [];
+  { name: 'lessons', url: 'language.html', run: async () => {
+    const q = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], wait = () => new Promise(r => setTimeout(r, 40)), rows = [], open = async b => { b.click(); await wait(); };
+    rows.push([$$('.route .stop').length === 33 && !$$('details .stop').length && $$('.route .stop').every(b => b.offsetParent), 'all 33 lessons are in view on the route, none in a closed part']);
+    rows.push([$$('.station .sign > b').map(b => b.textContent).join() === U.LEVELS.join() && $$('.route .is-next').length === 1, 'the route goes from A1 to C2 and has one place to continue']);
+    rows.push([$$('.chip').length === 10 && q('.chips').getBoundingClientRect().top < q('.route').getBoundingClientRect().top, 'the topics are above the route']);
+    q('#chip-shopping').click(); rows.push([$$('.route .stop').length === 3 && q('#chip-shopping').getAttribute('aria-pressed') === 'true', 'a topic shows only its lessons']); q('#chip-all').click();
+    await open(q('#continue')); const l = U.lessonAt(U.S.cx, U.S.lv); rows.push([q('.big p').textContent === l.phrase && document.activeElement.id === 'lesson-title', 'Start opens the lesson']);
     q('#pick-' + (l.answer + 1) % 3).click(); rows.push([/Not quite/.test(q('.answer').textContent), 'a wrong answer can be tried again']);
     q('#pick-' + l.answer).click(); rows.push([/Correct/.test(q('.answer').textContent) && U.lessonsDone() === 1, 'the right answer is saved']);
-    const before = q('#lesson-title').textContent; q('#next-lesson').click(); rows.push([q('#lesson-title').textContent !== before, 'the next lesson opens']);
-    let good = 0; for (const c of U.TOPICS) for (const v of U.LEVELS) { q('#topic').value = c; q('#topic').dispatchEvent(new Event('change', { bubbles: true })); q('#level').value = v; q('#level').dispatchEvent(new Event('change', { bubbles: true })); if (q('.big p').textContent === U.lessonAt(c, v).phrase) good++; }
-    rows.push([good === 54, `every topic and level works (${good} of 54)`]); return rows; } },
+    const before = q('#lesson-title').textContent; await open(q('#next-lesson')); rows.push([q('#lesson-title').textContent !== before, 'the next lesson opens']);
+    let good = 0; const all = Object.values(DATA.lessons).flat(); for (let i = 0; i < 33; i++) { location.hash = ''; await wait(); const name = $$('.route .stop')[i].querySelector('b').textContent; await open($$('.route .stop')[i]); if (q('#lesson-title').textContent === name && all.some(x => x.phrase === q('.big p').textContent)) good++; }
+    rows.push([good === 33, `every lesson opens (${good} of 33)`]);
+    U.S.lv = 'B1'; location.hash = ''; await wait(); rows.push([/B1/.test(q('.here .sign').textContent), 'the place to continue follows the person’s level']);
+    speechSynthesis.getVoices = () => ['One', 'Two with a very long name that would not fit on a small phone screen'].map(name => ({ name, voiceURI: name, lang: 'en-US', localService: true })); location.hash = 'lesson'; await wait(); const s = q('#voice').getBoundingClientRect(); rows.push([s.left >= 0 && s.right <= innerWidth, 'the voice list fits the screen']);
+    return rows; } },
   { name: 'recording', url: 'language.html#speak', run: async () => { const q = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms)); q('#rec').click(); for (let i = 0; i < 40 && !/Stop/.test(q('#rec').textContent) && !q('.problem'); i++) await wait(100); await wait(300); const on = /Stop/.test(q('#rec').textContent); if (on) { q('#rec').click(); await wait(500); } return [[on ? !!q('#clip') : !!q('.problem'), on ? 'records and plays back' : 'explains why the microphone did not start']]; } },
   { name: 'build your journey', url: 'journey.html#plan', run: async () => {
     const q = s => document.querySelector(s), next = () => q('[data-form=plan] .btn').click(), rows = [];

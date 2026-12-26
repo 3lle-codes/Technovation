@@ -684,11 +684,9 @@ Imminent.add({
 'Daily talk': 'Conversación diaria',
 'Most situations': 'La mayoría de las situaciones',
 'Topic': 'Tema',
-'Level': 'Nivel',
 'Correct.': 'Correcto.',
 'Not quite.': 'No exactamente.',
 'Pick another answer.': 'Elija otra respuesta.',
-'Change the voice': 'Cambiar la voz',
 'American English voices in this browser': 'Voces en inglés estadounidense de este navegador',
 'Record yourself': 'Grábese',
 'Check yourself': 'Compruebe lo que aprendió',
@@ -709,7 +707,6 @@ Imminent.add({
 'Your recording stays in this tab. We never send it anywhere. It is gone when you leave the page.': 'Su grabación se queda en esta pestaña. Nunca la enviamos a ningún lado. Desaparece cuando sale de la página.',
 'Practice marked done. Undo': 'Práctica marcada como hecha. Deshacer',
 'Mark practice done': 'Marcar práctica como hecha',
-'Back to the lesson': 'Volver a la lección',
 'This browser can’t record. You can still listen and say it out loud.': 'Este navegador no puede grabar. Aun así puede escuchar y decirlo en voz alta.',
 'Nothing was recorded. Check that your microphone is on, then try again.': 'No se grabó nada. Revise que su micrófono esté encendido e inténtelo otra vez.',
 'Your microphone is blocked. Allow it for this site in your browser settings, then try again.': 'Su micrófono está bloqueado. Permítalo para este sitio en la configuración del navegador e inténtelo otra vez.',
@@ -1017,5 +1014,14 @@ Imminent.add({
 'All groups': 'Todos los grupos',
 'List or map': 'Lista o mapa',
 'List': 'Lista',
-'Real groups around Sacramento, event calendars and a map': 'Grupos reales cerca de Sacramento, calendarios de eventos y un mapa'
+'Real groups around Sacramento, event calendars and a map': 'Grupos reales cerca de Sacramento, calendarios de eventos y un mapa',
+
+/* Lessons */
+'Continue here': 'Continúe aquí',
+'All topics': 'Todos los temas',
+'You finished this topic.': 'Terminó este tema.',
+'Lessons from A1 to C2': 'Lecciones de A1 a C2',
+'Lesson or Pronunciation Studio': 'Lección o Estudio de pronunciación',
+'Lesson': 'Lección',
+'More in this topic': 'Más de este tema'
 });
