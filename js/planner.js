@@ -52,7 +52,7 @@ const reason = r => {
   return {
     'sleeping-none': t('Because you don’t have a safe place tonight.'), 'sleeping-shelter': t('Because you’re in a shelter or hotel.'), 'sleeping-family': t('Because you’re staying with family or friends.'),
     'urgent-letter': t('Because you got a letter you don’t understand.'), 'urgent-deadline': t('Because a deadline is coming up.'),
-    'household-child': t('Because you have a child age 5 to 17.'), 'household-under5': t('Because you have a child under 5.'),
+    'household-child': t('Because you have a child age 6 to 18.'), 'household-under5': t('Because you have a child under 6.'),
     'doctor-no': t('Because you don’t have a way to see a doctor.'), 'doctor-unsure': t('Because you’re not sure you have a way to see a doctor.'),
     'bank-no': t('Because you don’t have a bank account in the U.S.'), 'bank-unsure': t('Because you’re not sure if you have a bank account.'),
     'transport-transit': t('Because you take the bus or train.'), 'transport-rides': t('Because you get rides from others.'), 'transport-walk': t('Because you mostly walk.'),

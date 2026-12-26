@@ -8,7 +8,7 @@
      1. Palette     every colour, from dark to light
      2. Canvas      a small grid of pixels with shapes: rect, poly, ellipse, map
      3. Parts       windows, doors, steps, trees and other things used more than once
-     4. Buildings   5. Imi and the people   6. Rooms   7. Ground, stamp and the Home picture
+     4. Buildings   5. Imi and the player   6. Rooms   7. Ground, stamp and the Home picture
      8. PNG files and the check
    The light comes from the top left. So left and top edges are lighter, right and bottom edges are darker. */
 'use strict';
@@ -30,10 +30,6 @@ const LEAF = ['#1f5c4b', '#32795d', '#539c77', '#8cc6a0'];         // green is f
 const HEART = ['#b64646', '#e0635d', '#f2958f'];                   // red is for the heart only (and see IMI)
 const GRASS = ['#b4d2bf', '#cbe0d1', '#dcebe0', '#e8f3ea'];
 const PATH = ['#c3cfdd', '#dfe7f0', '#f3f6fa', '#ffffff'];
-/* Skin and hair are the only warm colours. The check at the end allows them by name. */
-const SKIN = { deep: ['#4e2f22', '#6d4431', '#87583f'], brown: ['#7d4e35', '#a06a49', '#b98260'], tan: ['#a8734f', '#cf9a72', '#e2b48d'], olive: ['#b98864', '#dcae88', '#ecc7a5'], light: ['#cf9b83', '#f0c8b0', '#fadccb'] };
-const HAIR = { black: ['#17171f', '#2b2a35', '#474655'], brown: ['#3a261c', '#56392a', '#745040'], grey: ['#77828f', '#a3adb8', '#cbd3db'], white: ['#a9b4c0', '#d5dce3', '#f1f4f7'] };
-
 /* Imi, the blue bird: outline and wing, body, heart, eye white, pupil, cheeks, beak, feet. Heart and cheeks are only for Imi. */
 const IMI = { D: '#1857a4', B: '#2f78c9', H: '#d6455d', W: '#ffffff', P: '#103f7a', C: '#f6b8c4', K: '#103f7a', F: '#103f7a' };
 
@@ -384,78 +380,9 @@ const BUILDINGS = {
 };
 const building = id => { const c = new Canvas(112, 80); BUILDINGS[id](c); return c.outline(); };
 
-/* ---------- 5. Imi and the people ---------- */
-/* Each helper is 16 by 24. The body is one drawing of letters; hair and clothes are laid on top.
-   S skin, s its shadow, h its light; H hair (d dark, l light); T top (t dark, u light); P trousers (p dark); B shoes; E eyes; M mouth. */
-const BODY = [
-  '................', '................', '................',
-  '....SSSSSSSS....',
-  '....hSSSSSSS....',
-  '....hSSSSSSS....',
-  '...ShESSSSESs...',
-  '...ShESSSSESs...',
-  '....SSMSSMSs....',
-  '....SSSMMSSs....',
-  '.....SSSSSs.....',
-  '......ssss......',
-  '....uTTssTTt....',
-  '...uTTTTTTTTt...',
-  '..uTqTTTTTTqTt..',
-  '..uTqTTTTTTqTt..',
-  '..uTqTTTTTTqTt..',
-  '..hSqTTTTTTqSs..',
-  '..SsqTTTTTTqss..',
-  '....PPPPPPPp....',
-  '....PPPppPPp....',
-  '....PPP..PPp....',
-  '....BBB..BBB....', '................'];
-const hairstyles = {
-  bun: ['.....HllHH......', '.....HHHHd......', '....HllHHHHH....', '...HlHHHHHHHd...', '...HHHHHHHHHd...', '...Hd......dd...', '...H........d...'],
-  crop: ['................', '................', '....HHHHHHHH....', '...HlHHHHHHHd...', '...Hd......dd...', '...H........d...'],
-  bob: ['................', '....HllHHHHH....', '...HlHHHHHHHd...', '..HlHHHHHHHHHd..', '..HHHHHHHHHHHd..', '..HHHHH...HHHd..', '..HH........Hd..', '..HH........Hd..', '..HH........Hd..', '..HHd......dHd..', '...dd......dd...'],
-  side: ['................', '....HHHHHHHH....', '...HlllHHHHHd...', '...HHHHHHHHHd...', '...HHHHHHd.dd...', '...Hd.......d...'],
-  puff: ['....HHlHHHHH....', '...HllHHHHHHd...', '..HlHHHHHHHHHd..', '..HHHHHHHHHHHd..', '...CCCCCCCCCc...', '...Hd......dd...', '...H........d...'],
-  scarf: ['................', '....HllHHHHH....', '...HlHHHHHHHd...', '..HlHHHHHHHHHd..', '..HHHd....dHHd..', '..HHd......dHd..', '..HH........Hd..', '..HH........Hd..', '..HHd......dHd..', '..HHHd....dHHd..', '...HHHddddHHd...', '...HHHHHHHHHd...', '...HHHHHHHHdd...', '....HHHHHHdd....'],
-  thin: ['................', '................', '.....HHHHHH.....', '....lHHHHHHd....', '...HH......dd...', '...H........d...', '...H........d...'],
-};
-const beard = ['...H........d...', '....H......d....', '....HHH..HHd....', '....HHHHHHHd....', '.....HHHHHd.....'];
-const PEOPLE = {
-  home: { skin: 'olive', hair: ['bun', 'grey'], top: ROOF3, legs: ['#34465f', '#4d6179'] },
-  rights: { skin: 'deep', hair: ['crop', 'black'], top: ['#0b2f5f', '#103f7a', '#3a6fae'], legs: ['#34465f', '#4d6179'] },
-  workshop: { skin: 'light', hair: ['bob', 'black'], top: ['#92a3b8', '#dde6ef', '#ffffff'], legs: ['#34465f', '#4d6179'] },
-  school: { skin: 'tan', hair: ['side', 'black'], top: ['#6a9fd6', '#a1cdfb', '#e9f4ff'], legs: ['#0b2f5f', '#1b4e8d'] },
-  clinic: { skin: 'olive', hair: ['scarf', null], top: ['#a9bdd4', '#ffffff', '#ffffff'], legs: ['#3a6ca9', '#4f86c6'] },
-  market: { skin: 'light', hair: ['side', 'brown'], top: ['#a9bdd4', '#ffffff', '#ffffff'], legs: ['#0b2f5f', '#103f7a'] },
-  bea: { skin: 'tan', hair: ['bob', 'black'], top: ROOF2.slice(0, 3), legs: ['#34465f', '#4d6179'] },
-  cafe: { skin: 'deep', hair: ['puff', 'black'], top: ['#6a9fd6', '#c3e0fd', '#e9f4ff'], legs: ['#0b2f5f', '#103f7a'] },
-  center: { skin: 'tan', hair: ['thin', 'white'], top: ROOF1, legs: ['#4d6179', '#6b8099'] }
-};
-const inks = p => {                                                 // letters to colours, for one person
-  const k = SKIN[p.skin], h = p.hair[1] ? HAIR[p.hair[1]] : [ROOF3[0], ROOF3[1], ROOF3[3]];
-  return { S: k[1], s: k[0], h: k[2], H: h[1], d: h[0], l: h[2], T: p.top[1], t: p.top[0], u: p.top[2], q: p.top[0], P: p.legs[1], p: p.legs[0], B: SLATE[0], E: INK, C: SKY[1], c: SKY[0], M: p.skin === 'deep' ? HAIR.brown[0] : SKIN.brown[0], W: WHITE };
-};
-/* A driver's cap: a crown, a light band and a brim. */
-const cap = (c, x, y, w) => { const h = w > 10 ? 4 : 2; c.rect(x, y, w, h, ROOF1[1]).rect(x + 1, y - 1, w - 2, 1, ROOF1[1]).rect(x + 1, y, w - 3, 1, ROOF1[3]).rect(x, y + h, w, 1, SKY[1]).rect(x - 1, y + h + 1, w + 2, 1, ROOF1[0]); };
-/* What each person wears or holds, on top of the body. */
-const WEAR = {
-  home(c) { c.rect(7, 13, 2, 6, WHITE).rect(6, 12, 1, 2, WHITE).rect(9, 12, 1, 2, WHITE).set(9, 15, ROOF3[0]).set(9, 17, ROOF3[0]); },
-  rights(c) { c.rect(6, 12, 4, 2, WHITE).rect(7, 14, 2, 3, WHITE).rect(7, 13, 2, 1, SKY[0]).rect(7, 14, 1, 3, SKY[0]).rect(8, 14, 1, 2, SKY[1]).set(4, 14, SKY[2]).set(5, 14, SKY[2]).rect(7, 17, 2, 2, ROOF2[0]); glasses(c); },
-  workshop(c) { c.rect(5, 14, 6, 6, ROOF1[1]).rect(5, 14, 6, 1, ROOF1[3]).set(5, 13, ROOF1[1]).set(10, 13, ROOF1[1]).set(5, 12, ROOF1[1]).set(10, 12, ROOF1[1]).rect(6, 17, 4, 2, ROOF1[0]).set(8, 16, STONE[3]); },
-  school(c) { c.map(0, 6, beard, inks(PEOPLE.school)); c.rect(5, 13, 6, 6, ROOF2[1]).rect(5, 13, 1, 6, ROOF2[2]).rect(7, 12, 2, 3, WHITE).set(7, 13, SKY[0]).set(6, 12, WHITE).set(9, 12, WHITE); },
-  clinic(c) { c.rect(7, 14, 2, 5, ROOF1[1]).rect(6, 14, 1, 5, WALL[0]).rect(9, 14, 1, 5, WALL[0]).rect(10, 15, 1, 2, SKY[0]).set(5, 17, WALL[1]); },
-  bea(c) { cap(c, 4, 1, 8); c.rect(7, 12, 2, 3, WHITE).rect(7, 13, 1, 4, SKY[1]).set(8, 13, SKY[0]).rect(4, 14, 2, 1, SKY[2]).set(10, 15, STONE[3]); },
-  market(c) { c.rect(5, 13, 6, 6, ROOF1[1]).rect(7, 12, 2, 4, WHITE).rect(5, 13, 1, 6, ROOF1[2]).rect(7, 13, 1, 3, ROOF3[0]).rect(8, 13, 1, 2, ROOF3[1]).set(9, 16, SKY[2]); },
-  cafe(c) { c.rect(5, 14, 6, 6, ROOF2[1]).rect(5, 14, 6, 1, ROOF2[3]).set(5, 13, ROOF2[1]).set(10, 13, ROOF2[1]).set(5, 12, ROOF2[1]).set(10, 12, ROOF2[1]); c.rect(3, 9, 1, 1, SKY[1]).rect(12, 9, 1, 1, SKY[1]); c.rect(6, 15, 3, 3, WHITE).set(9, 15, WHITE).set(10, 16, WHITE).set(9, 17, WHITE); },
-  center(c) { c.rect(6, 12, 4, 1, SKY[1]).rect(4, 15, 8, 1, SKY[1]).rect(4, 16, 8, 1, SKY[2]).set(5, 5, WHITE).set(10, 5, WHITE); c.rect(6, 9, 4, 1, HAIR.white[1]); }
-};
-const glasses = c => c.rect(4, 5, 3, 1, STONE[3]).rect(9, 5, 3, 1, STONE[3]).rect(6, 6, 1, 2, SKY[2]).rect(9, 6, 1, 2, SKY[2]).rect(7, 6, 2, 1, STONE[3]).set(4, 6, STONE[3]).set(11, 6, STONE[3]);
-const person = id => {
-  const c = new Canvas(16, 24), p = PEOPLE[id], k = inks(p);
-  c.map(0, 0, BODY, k).map(0, 0, hairstyles[p.hair[0]], k);
-  WEAR[id](c);
-  return c.outline();
-};
-
+/* ---------- 5. Imi and the player ---------- */
+/* The rule for every new shape: rounded, no pointed spikes. A character is 1 or 2 basic shapes and a few details.
+   Imi is the only one with a face. There are no people in the pictures. */
 /* Imi is a small round blue bird with a heart on top of the head. The bird has its own outline, so it does not get another one. */
 const BIRD = [
   '.....HH..HH.....',
@@ -482,87 +409,25 @@ const bird = (pose = 0) => { const c = new Canvas(16, 24).map(0, 8, BIRD, IMI); 
 const imi = () => { const c = new Canvas(64, 24); [0, 1, 2, 3].forEach(i => c.paste(bird(i), i * 16, 0)); return c; };
 const imiFace = () => new Canvas(24, 24).map(4, 4, BIRD, IMI);
 
-/* The avatar: 16 by 16. A sky-blue hat hides the hair, so the visitor can be anyone. */
-const AV = { C: SKY[1], c: SKY[0], w: SKY[3], S: SKIN.tan[1], s: SKIN.tan[0], h: SKIN.tan[2], E: INK, J: ROOF1[1], j: ROOF1[0], i: ROOF1[3], P: SLATE[1], p: SLATE[0], B: WHITE, R: STONE[3], r: STONE[1], b: SLATE[3], k: ROOF2[0] };
-const HEADS = {
-  down: ['......wCCC......', '....wCCCCCCc....', '...wCCCCCCCCc...', '...cccccccccc...', '...ShSSSSSSSs...', '...ShESSSSESs...', '....SESSSSEs....', '....SSSSSSSs....'],
-  up: ['......wCCC......', '....wCCCCCCc....', '...wCCCCCCCCc...', '...wCCCCCCCCc...', '...CCCCCCCCcc...', '...cccccccccc...', '....sSSSSSSs....', '.....ssssss.....'],
-  side: ['......wCCC......', '....wCCCCCCc....', '...wCCCCCCCCc...', '...cccccccccc...', '...SSSSSSsSss...', '...SESSSSsSs....', '...SESSSSSSs....', '....SSSSSSs.....']
-};
-const TRUNKS = {
-  down: [
-    ['...iJRJJJJRJj...', '..iJJRJJJJRJJj..', '..iJJJJJJJJJJj..', '..SjJJJJJJJJjS..'],
-    ['...iJRJJJJRJj...', '..iJJRJJJJRJJj..', '..iJJJJJJJJJjS..', '..SjJJJJJJJJj...'],
-    ['...iJRJJJJRJj...', '..iJJRJJJJRJJj..', '..iJJJJJJJJJJj..', '..SjJJJJJJJJjS..'],
-    ['...iJRJJJJRJj...', '..iJJRJJJJRJJj..', '..SjJJJJJJJJJj..', '...jJJJJJJJJjS..']],
-  up: [
-    ['...iJRRRRRRJj...', '..iJRRRRRRRrJj..', '..iJRbbbbbbrJj..', '..SjRRRRRRRrjS..'],
-    ['...iJRRRRRRJj...', '..iJRRRRRRRrJj..', '..iJRbbbbbbrjS..', '..SjRRRRRRRrj...'],
-    ['...iJRRRRRRJj...', '..iJRRRRRRRrJj..', '..iJRbbbbbbrJj..', '..SjRRRRRRRrjS..'],
-    ['...iJRRRRRRJj...', '..iJRRRRRRRrJj..', '..SjRbbbbbbrJj..', '...jRRRRRRRrjS..']],
-  side: [
-    ['....iJJJJRRr....', '....iJjJJRRRr...', '....iJjJJRRRr...', '....JJSJJrrr....'],
-    ['....iJJJJRRr....', '....JjJJJRRRr...', '...SjJJJJRRRr...', '....JJJJJrrr....'],
-    ['....iJJJJRRr....', '....iJjJJRRRr...', '....iJjJJRRRr...', '....JJSJJrrr....'],
-    ['....iJJJJRRr....', '....iJJjJRRRr...', '....iJJJjSRRr...', '....JJJJJrrr....']]
-};
-const FEET = {
-  down: [['....PPPppPPp....', '....BBB..BBB....', '................'], ['....PPPppPpp....', '....PPp..BBB....', '....BBB.........'], ['....PPPppPPp....', '....BBB..BBB....', '................'], ['....PPPppPPp....', '....BBB..PPp....', '.........BBB....']],
-  side: [['.....PPPPp......', '....BBBBB.......', '................'], ['....PPPPPPp.....', '...PPp..ppB.....', '...BB....B......'], ['.....PPPPp......', '....BBBBB.......', '................'], ['....PPPPPPp.....', '...ppP..PPB.....', '...BB....B......']]
-};
+/* The player: a round blue marker with two little feet, 16 by 16. It has no face, no skin, no hair and no clothes, so it can be anyone.
+   The light spot is on the side where the player walks to. Each step lifts one foot. */
+const MARKER = ['.....oooooo.....', '...oobbbbbboo...', '...obbbbbbbbo...', ...Array(6).fill('..obbbbbbbbbbo..'), '...obbbbbbddo...', '...oobbbbddoo...', '.....oooooo.....'];
+const SPOT = { down: [5, 3], left: [4, 4], right: [9, 4], up: [7, 2] };
+/* Where the two feet are in each picture, and how long: [x, height]. */
+const STEP = { front: [[[5, 2], [9, 2]], [[5, 1], [9, 3]], [[5, 2], [9, 2]], [[5, 3], [9, 1]]], side: [[[5, 2], [9, 2]], [[4, 3], [10, 3]], [[5, 2], [9, 2]], [[6, 3], [8, 3]]] };
 const avatarFrame = (way, i) => {
-  const c = new Canvas(16, 16), kind = way === 'left' || way === 'right' ? 'side' : way, bob = i % 2 ? 0 : 1;   // a small rise with each step
-  const rows = [...HEADS[kind], ...TRUNKS[kind][i], ...FEET[kind === 'up' ? 'down' : kind][i]];
-  c.map(0, bob, rows, AV, way === 'right');
-  return c.outline();
+  const c = new Canvas(16, 16), side = way === 'left' || way === 'right', y = i % 2 ? 0 : 1, [x, top] = SPOT[way];   // a small rise with each step
+  c.map(0, y, MARKER, { o: INK, b: ROOF3[1], d: ROOF3[0] }).rect(x, top + y, 3, 2, ROOF3[3]).set(x, top + y + 2, ROOF3[3]);
+  STEP[side ? 'side' : 'front'][i].forEach(([at, tall]) => c.rect(at, 12 + y, 2, tall, INK));
+  return c;
 };
+/* Two small pictures for “How it works” on Home: the plan is a sheet with three checks, the town is a house. */
+const iconPlan = () => { const c = new Canvas(24, 24).rect(4, 2, 16, 20, INK).rect(5, 3, 14, 18, WHITE).rect(5, 3, 14, 3, ROOF1[2]); [[4, 2], [19, 2], [4, 21], [19, 21]].forEach(([x, y]) => c.rect(x, y, 1, 1, null)); [9, 13, 17].forEach(y => c.set(7, y, ROOF1[1]).set(8, y + 1, ROOF1[1]).set(9, y, ROOF1[1]).set(10, y - 1, ROOF1[1]).rect(12, y, 5, 1, STONE[1])); return c; };
+const iconTown = () => new Canvas(24, 24).map(2, 3, ['.......oooooo.......', '.....oorrrrrroo.....', '...oorrrrrrrrrroo...', '..orrrrrrrrrrrrrro..', '.orrrrrrrrrrrrrrrro.', 'orrrrrrrrrrrrrrrrrro', 'oooooooooooooooooooo', '..owwwwwwwwwwwwwwo..', '..owwwwwwwwwwwwwwo..', '..owggwwoooowwggwo..', '..owggwwosdowwggwo..', '..owggwwosdowwggwo..', '..owwwwwosdowwwwwo..', '..owwwwwosdowwwwwo..', '..owwwwwosdowwwwwo..', '..oooooooooooooooo..'], { o: INK, r: ROOF1[2], w: WHITE, g: SKY[1], s: SKY[1], d: SKY[0] });
 const avatar = () => { const c = new Canvas(64, 64); ['down', 'left', 'right', 'up'].forEach((way, r) => [0, 1, 2, 3].forEach(i => c.paste(avatarFrame(way, i), i * 16, r * 16))); return c; };
 
-/* The faces for the dialogue: 24 by 24. The same people, seen closer. */
-const FACE = { x: 6, y: 5, w: 12, h: 13 };
-const HAIRCUT = {                                                   // back(c, k) goes behind the head, front(c, k) on top of it
-  bun: { back(c, k) { c.ellipse(11.5, 3, 4, 2.6, k.H).rect(9, 1, 4, 1, k.l).rect(13, 4, 2, 1, k.d).ellipse(11.5, 9, 7.5, 5.5, k.H); },
-    front(c, k) { c.rect(7, 5, 10, 2, k.H).rect(6, 6, 3, 2, k.H).rect(15, 6, 3, 2, k.H).rect(5, 7, 2, 4, k.H).rect(17, 7, 2, 4, k.d).rect(8, 5, 4, 1, k.l).rect(6, 6, 2, 1, k.l).rect(11, 6, 2, 1, k.d).set(8, 7, k.d).set(15, 7, k.d); } },
-  crop: { back() {}, front(c, k) { c.rect(7, 3, 10, 3, k.H).rect(6, 4, 12, 3, k.H).rect(5, 6, 2, 4, k.H).rect(17, 6, 2, 4, k.d).rect(8, 3, 5, 1, k.l).rect(7, 6, 10, 1, k.d); } },
-  bob: { back(c, k) { c.rect(4, 6, 16, 12, k.H).rect(5, 4, 14, 3, k.H).rect(7, 2, 10, 3, k.H).rect(18, 7, 2, 11, k.d).rect(5, 18, 4, 1, k.d).rect(15, 18, 4, 1, k.d).rect(5, 6, 1, 6, k.l); },
-    front(c, k) { c.rect(6, 4, 12, 4, k.H).rect(5, 7, 2, 10, k.H).rect(17, 7, 2, 10, k.d).rect(7, 8, 8, 1, k.d).rect(8, 3, 5, 1, k.l).rect(7, 4, 2, 1, k.l).set(17, 17, k.d).set(6, 17, k.d); } },
-  side: { back() {}, front(c, k) { c.rect(7, 2, 10, 2, k.H).rect(6, 3, 12, 3, k.H).rect(5, 5, 9, 3, k.H).rect(14, 5, 4, 2, k.H).rect(5, 7, 1, 3, k.H).rect(17, 5, 2, 5, k.d).rect(6, 8, 5, 1, k.d).rect(13, 6, 1, 1, k.d).rect(8, 3, 6, 1, k.l).rect(7, 4, 3, 1, k.l); } },
-  puff: { back(c, k) { c.ellipse(11.5, 6, 9, 6, k.H); }, front(c, k) { c.ellipse(11.5, 4, 7, 3, k.H).rect(5, 5, 14, 2, k.H).rect(5, 7, 1, 3, k.H).rect(18, 7, 1, 3, k.d).rect(6, 7, 12, 1, SKY[1]).rect(5, 8, 1, 1, SKY[0]).rect(18, 8, 1, 1, SKY[0]).rect(15, 7, 3, 1, SKY[0]); c.dots([[6, 2], [7, 1], [9, 1], [5, 4], [8, 3], [11, 2], [4, 6], [13, 3], [10, 4]], k.l).dots([[17, 4], [18, 6], [15, 5], [19, 8], [12, 5], [16, 2]], k.d); } },
-  scarf: { back(c, k) { c.ellipse(11.5, 10, 8.5, 8.5, k.H).rect(4, 10, 16, 10, k.H).rect(18, 8, 2, 12, k.d); },
-    front(c, k) { c.rect(6, 4, 12, 3, k.H).rect(5, 6, 3, 2, k.H).rect(16, 6, 3, 2, k.H).rect(5, 7, 2, 11, k.H).rect(17, 7, 2, 11, k.d).rect(8, 7, 8, 1, k.d).set(7, 8, k.d).set(16, 8, k.d).rect(7, 16, 1, 2, k.H).rect(16, 16, 1, 2, k.d).rect(6, 18, 12, 2, k.H).rect(8, 18, 8, 1, k.d).rect(4, 20, 16, 2, k.H).rect(7, 21, 9, 1, k.d).rect(6, 22, 11, 1, k.H).rect(7, 3, 5, 1, k.l).rect(5, 5, 2, 2, k.l).rect(5, 19, 5, 1, k.l); } },
-  thin: { back(c, k) { c.rect(4, 7, 16, 5, k.H).rect(18, 7, 2, 5, k.d); }, front(c, k) { c.rect(7, 3, 10, 2, k.H).rect(6, 4, 3, 2, k.H).rect(15, 4, 3, 2, k.d).rect(5, 5, 2, 6, k.H).rect(17, 5, 2, 6, k.d).rect(8, 3, 5, 1, k.l); } }
-};
-const portrait = id => {
-  const c = new Canvas(24, 24), p = PEOPLE[id], k = inks(p), cut = HAIRCUT[p.hair[0]];
-  cut.back(c, k);
-  // shoulders and neck
-  c.rect(4, 20, 16, 4, k.T).rect(2, 21, 20, 3, k.T).rect(1, 22, 22, 2, k.T).rect(4, 20, 3, 1, k.u).rect(2, 21, 3, 1, k.u).rect(1, 22, 2, 2, k.u).rect(20, 21, 2, 3, k.t).rect(22, 22, 1, 2, k.t);
-  c.rect(9, 17, 6, 4, k.s).rect(10, 20, 4, 1, k.s);
-  // face
-  c.rect(6, 6, 12, 9, k.S).rect(7, 5, 10, 12, k.S).rect(8, 17, 8, 1, k.S).rect(4, 10, 2, 3, k.S).rect(18, 10, 2, 3, k.s).set(5, 11, k.s).rect(17, 7, 1, 8, k.s).rect(16, 15, 1, 2, k.s).rect(9, 17, 7, 1, k.s).rect(6, 7, 1, 6, k.h).rect(7, 13, 2, 1, k.h);
-  c.rect(11, 12, 2, 1, k.h).rect(11, 13, 2, 1, k.s);
-  [8, 14].forEach(x => c.rect(x, 10, 2, 3, INK).set(x, 10, WHITE).rect(x, 12, 2, 1, k.d === HAIR.grey[0] || id === 'center' ? SLATE[1] : INK));
-  c.dots([[9, 14], [14, 14]], k.M).rect(10, 15, 4, 1, k.M).rect(10, 14, 0, 0, k.M);
-  const brow = p.hair[1] ? (p.hair[1] === 'white' ? HAIR.grey[1] : k.d) : HAIR.black[1]; c.rect(8, 8, 2, 1, brow).rect(14, 8, 2, 1, brow);
-  cut.front(c, k);
-  CLOSE[id](c, k);
-  return c.outline();
-};
-const CLOSE = {
-  home(c, k) { c.poly([[8, 20], [16, 20], [12, 24]], WHITE); c.rect(10, 19, 4, 2, k.s).set(7, 20, ROOF3[0]).set(8, 21, ROOF3[0]).set(9, 22, ROOF3[0]).set(16, 20, ROOF3[0]).set(15, 21, ROOF3[0]).set(14, 22, ROOF3[0]); c.dots([[4, 13], [19, 13]], WHITE); },
-  rights(c, k) { c.rect(8, 19, 8, 1, WHITE).rect(9, 20, 6, 2, WHITE).rect(10, 22, 4, 2, WHITE).rect(10, 18, 4, 1, k.s).rect(11, 20, 2, 4, SKY[0]).set(11, 20, SKY[1]).set(12, 21, ROOF3[0]).set(6, 22, SKY[1]).set(5, 22, SKY[1]);
-    [[7, 9], [13, 9]].forEach(([x, y]) => { c.rect(x, y, 4, 1, STONE[3]).rect(x, y + 4, 4, 1, STONE[3]).rect(x, y, 1, 5, STONE[3]).rect(x + 3, y, 1, 5, STONE[3]); }); c.rect(11, 10, 2, 1, STONE[3]); },
-  workshop(c, k) { c.rect(4, 9, 2, 5, k.H).rect(18, 9, 2, 5, k.d).rect(7, 20, 2, 4, ROOF1[1]).rect(15, 20, 2, 4, ROOF1[1]).rect(7, 20, 1, 4, ROOF1[3]).rect(8, 22, 8, 2, ROOF1[1]).rect(9, 22, 6, 1, ROOF1[3]); },
-  school(c, k) { c.rect(6, 12, 1, 3, k.H).rect(17, 12, 1, 3, k.d).rect(7, 14, 1, 3, k.H).rect(16, 14, 1, 3, k.d).rect(8, 16, 8, 2, k.H).rect(9, 18, 6, 1, k.d).rect(8, 13, 7, 1, k.H).rect(8, 14, 1, 2, k.H).rect(15, 13, 1, 3, k.d).rect(11, 13, 2, 1, k.s).rect(11, 16, 2, 1, k.l); c.rect(8, 20, 8, 4, ROOF2[1]).poly([[8, 20], [16, 20], [12, 23]], WHITE); c.rect(6, 21, 2, 3, ROOF2[1]).rect(16, 21, 2, 3, ROOF2[1]); },
-  clinic(c, k) { c.rect(4, 9, 3, 5, k.H).rect(17, 9, 3, 5, k.d).rect(10, 22, 4, 2, ROOF1[1]).rect(9, 22, 1, 2, WALL[0]).rect(14, 22, 1, 2, WALL[0]).rect(17, 22, 3, 2, SKY[1]); },
-  bea(c, k) { cap(c, 5, 2, 14); c.poly([[8, 19], [16, 19], [12, 23]], WHITE); c.rect(10, 18, 4, 1, k.s).rect(11, 20, 2, 4, SKY[1]).rect(11, 20, 2, 1, SKY[0]).rect(4, 22, 3, 1, SKY[2]); },
-  market(c, k) { c.rect(6, 20, 12, 4, ROOF1[1]).rect(6, 20, 1, 4, ROOF1[3]).poly([[8, 19], [16, 19], [12, 24]], WHITE); c.rect(10, 18, 4, 1, k.s).rect(11, 20, 2, 4, ROOF3[1]).rect(11, 20, 2, 1, ROOF3[0]).rect(15, 22, 2, 1, SKY[2]); },
-  cafe(c) { c.rect(7, 20, 2, 4, ROOF2[1]).rect(15, 20, 2, 4, ROOF2[1]).rect(8, 22, 8, 2, ROOF2[1]).rect(9, 22, 6, 1, ROOF2[3]).dots([[4, 13], [19, 13]], SKY[1]); },
-  center(c, k) { c.rect(8, 14, 8, 1, HAIR.white[1]).rect(9, 13, 6, 1, HAIR.white[2]).rect(11, 13, 2, 1, k.s).rect(8, 19, 8, 1, ROOF1[3]).rect(8, 20, 8, 1, ROOF1[0]).rect(4, 22, 16, 1, SKY[1]).rect(1, 23, 22, 1, SKY[2]); }
-};
-
 /* ---------- 6. Rooms, 160 by 112 (10 by 7 tiles) ---------- */
-/* The wall is at the top, the floor below it. The helper stands behind the desk: put the 16 by 24 helper at x 72, y 38.
+/* The wall is at the top, the floor below it. Imi stands behind the desk: put the 16 by 24 picture at x 72, y 38.
    The quest board is in the same place in every room: x 108, y 7, 36 by 23. The way out is the mat at the bottom. */
 const FLOOR = {
   planks: (a, b, c) => (x, y) => { const row = Math.floor((y - 37) / 7), at = (y - 37) % 7; return at === 6 || (x + row * 23) % 46 === 0 ? c : chance(Math.floor((x + row * 23) / 46), row) > .6 ? b : a; },
@@ -710,9 +575,9 @@ const ROOMS = {
     bunting(c, 5, 155, 5, 3, 8);
     porthole(c, 80, 20, 9); c.rect(80, 12, 1, 17, WALL[2]).rect(72, 20, 17, 1, WALL[2]);
     board(c);
-    // a piano, and a frame with people
+    // a piano, and a frame with a house
     shade(c, 9, 48, 36); own(c, o => { o.rect(9, 20, 34, 27, ROOF1[1]).rect(9, 20, 34, 2, ROOF1[3]).rect(41, 22, 2, 25, ROOF1[0]).rect(11, 24, 29, 6, ROOF1[2]).rect(8, 32, 36, 5, WHITE).rect(8, 37, 36, 2, ROOF1[0]).rect(18, 25, 12, 7, WHITE).rect(20, 27, 8, 1, STONE[1]).rect(20, 29, 6, 1, STONE[1]); for (let x = 11; x < 43; x += 3) o.rect(x, 32, 1, 3, INK); });
-    frame(c, 49, 12, 16, 14, o => { [[53, ROOF1[1], SKIN.deep[1]], [57, ROOF3[1], SKIN.light[1]], [61, SKY[0], SKIN.tan[1]]].forEach(([x, k, s], i) => o.rect(x - 1, 19, 3, 5, k).rect(x - 1, 16 + (i % 2), 3, 3, s)); });
+    frame(c, 49, 12, 16, 14, o => { o.poly([[52, 18], [57, 14], [62, 18]], ROOF1[1]); o.rect(53, 18, 8, 5, SKY[2]).rect(56, 19, 2, 4, ROOF3[1]); });
     bigPlant(c, 140, 50);
     desk(c, o => { papers(o, 60, 63); papers(o, 72, 64); o.rect(94, 60, 7, 5, SKY[1]).rect(94, 60, 7, 1, SKY[3]).rect(100, 61, 1, 4, SKY[0]); leaves(o, 97, 57, 4, 3); });
     rug(c, 29, 79, 19, 11); [[23, 53, true], [8, 62, true], [38, 62, true], [10, 82, false], [36, 82, false]].forEach(([x, y, b]) => chair(c, x, y, b)); 
@@ -830,31 +695,26 @@ const smallSchool = () => {
   door(c, 61, 39, 12, 15, { two: true }); c.rect(19, 35, 24, 1, ROOF2[1]).rect(19, 36, 24, 1, INK); steps(c, 61, 54, 18, 1); bush(c, 4, 56, 15, 6); bush(c, 44, 56, 14, 6);
   return c.outline();
 };
+/* The picture on Home: a wide street with the Welcome Hall in the middle, a house at the left and a school at the right. */
 const homeScene = () => {
-  const c = new Canvas(187, 154);
-  c.rect(0, 0, 187, 154, grassAt);
-  const lane = (x, y, w, h) => { c.rect(x, y, w, h, pathAt); };
-  // the street behind, and the two buildings on it
-  c.rect(0, 58, 187, 1, STONE[1]).rect(0, 59, 187, 2, STONE[3]); lane(0, 61, 187, 11); c.rect(0, 61, 187, 1, PATH[0]).rect(0, 72, 187, 2, STONE[3]).rect(0, 74, 187, 1, STONE[1]);
-  for (let x = 6; x < 187; x += 9) c.rect(x, 59, 1, 2, STONE[2]).rect(x + 3, 72, 1, 2, STONE[2]);
-  [[64, 3, 24, 34], [97, 1, 24, 34], [80, 10, 28, 38]].forEach(([x, y, w, h]) => c.paste(tree(w, h), x, y));
-  c.paste(smallHouse(), 1, 6); c.paste(smallSchool(), 124, 1);
-  // the front street and the wide path to the steps
-  c.rect(0, 136, 187, 1, STONE[1]).rect(0, 137, 187, 2, STONE[3]); lane(0, 139, 187, 15); c.rect(0, 139, 187, 1, PATH[0]);
-  for (let x = 2; x < 187; x += 9) c.rect(x, 137, 1, 2, STONE[2]);
-  c.rect(65, 118, 56, 21, squareAt); [[62, 1], [121, -1]].forEach(([x, d]) => { c.rect(x, 118, 3, 21, STONE[3]).rect(d > 0 ? x : x + 2, 118, 1, 20, STONE[1]); for (let y = 122; y < 137; y += 7) c.rect(d > 0 ? x + 1 : x, y, 2, 1, STONE[2]); }); c.rect(65, 139, 56, 1, squareAt);
-  // the Welcome Hall with its door open
-  const hall = building('welcome'); hall.rect(12, 0, 16, 12, null).rect(92, 0, 16, 12, null);   // no pennants here: they would cover the houses behind
-  c.rect(43, 119, 100, 4, GRASS[0]);
-  c.paste(hall, 37, 43);
-  c.rect(83, 89, 20, 21, INK).rect(84, 90, 18, 20, SKY[3]).rect(84, 90, 18, 2, SKY[2]).rect(84, 90, 4, 20, SKY[1]).rect(87, 90, 1, 20, SKY[0]).rect(98, 90, 4, 20, SKY[1]).rect(98, 90, 1, 20, SKY[0]).rect(85, 92, 2, 8, GLASS[2]).rect(99, 92, 2, 8, GLASS[2]).rect(88, 105, 10, 5, SKY[2]);
-  c.paste(bird(2), 85, 90);
+  const c = new Canvas(227, 116), MIDDLE = 57;
+  c.rect(0, 0, 227, 116, grassAt);
+  // trees behind the street
+  [[1, 0, 22, 30], [51, -4, 24, 36], [152, -4, 24, 36], [206, 0, 22, 30]].forEach(([x, y, w, h]) => c.paste(tree(w, h), x, y));
+  c.paste(smallHouse(), -2, 26); c.paste(smallSchool(), 167, 21);
+  // the street and the wide path to the steps
+  c.rect(0, 97, 227, 1, STONE[1]).rect(0, 98, 227, 2, STONE[3]).rect(0, 100, 227, 16, pathAt).rect(0, 100, 227, 1, PATH[0]);
+  for (let x = 2; x < 227; x += 9) c.rect(x, 98, 1, 2, STONE[2]);
+  c.rect(85, 82, 56, 19, squareAt); [[82, 1], [141, -1]].forEach(([x, d]) => c.rect(x, 82, 3, 18, STONE[3]).rect(d > 0 ? x : x + 2, 82, 1, 17, STONE[1]));
+  // the Welcome Hall with its door open, and Imi waving
+  const hall = building('welcome'); hall.rect(12, 0, 16, 12, null).rect(92, 0, 16, 12, null);   // no pennants here
+  c.paste(hall, MIDDLE, 5);
+  c.rect(103, 51, 20, 21, INK).rect(104, 52, 18, 20, SKY[3]).rect(104, 52, 18, 2, SKY[2]).rect(104, 52, 4, 20, SKY[1]).rect(107, 52, 1, 20, SKY[0]).rect(118, 52, 4, 20, SKY[1]).rect(118, 52, 1, 20, SKY[0]).rect(105, 54, 2, 8, GLASS[2]).rect(119, 54, 2, 8, GLASS[2]).rect(108, 67, 10, 5, SKY[2]);
+  c.paste(bird(2), 105, 52);
   // the garden
-  c.paste(tree(30, 42), 2, 82); c.paste(tree(26, 36), 158, 86);
-  bush2(c, 33, 131, 26); bush2(c, 126, 131, 26);
-  lamp(c, 55, 109); lamp(c, 126, 109);
-  [[8, 129], [14, 132], [22, 128], [27, 133], [160, 130], [166, 127], [171, 132], [178, 129], [6, 79], [30, 80], [152, 80], [180, 80]].forEach(([x, y], i) => c.rect(x - 1, y, 3, 1, i % 2 ? WHITE : SKY[1]).rect(x, y - 1, 1, 3, i % 2 ? WHITE : SKY[1]).set(x, y, ROOF1[1]).set(x, y + 2, LEAF[2]).set(x + 1, y + 3, LEAF[2]));
-  c.rect(87, 146, 13, 2, PATH[0]); c.paste(avatarFrame('up', 1), 85, 131);
+  bush2(c, 54, 94, 26); bush2(c, 146, 94, 26); lamp(c, 77, 72); lamp(c, 145, 72);
+  [[6, 88], [16, 92], [28, 87], [40, 91], [184, 91], [196, 87], [208, 92], [219, 88]].forEach(([x, y], i) => c.rect(x - 1, y, 3, 1, i % 2 ? WHITE : SKY[1]).rect(x, y - 1, 1, 3, i % 2 ? WHITE : SKY[1]).set(x, y, ROOF1[1]).set(x, y + 2, LEAF[2]).set(x + 1, y + 3, LEAF[2]));
+  c.rect(107, 110, 13, 2, PATH[0]); c.paste(avatarFrame('up', 0), 105, 96);
   return c;
 };
 const bush2 = (c, x, y, w) => own(c, o => { bush(o, x, y, w, 8); flowers(o, [[x + 3, y - 6], [x + 8, y - 4], [x + 13, y - 6], [x + 18, y - 4], [x + 23, y - 6]]); });
@@ -876,15 +736,15 @@ const png = c => {
 /* Every file, its size, and how to draw it. */
 const FILES = {};
 const add = (name, w, h, draw) => { FILES[`${name}.png`] = { w, h, draw }; };
-Object.keys(BUILDINGS).forEach(id => { add(`building-${id}`, 112, 80, () => building(id)); add(`room-${id}`, 160, 112, () => room(id)); add(`portrait-${id}`, 24, 24, () => id === 'welcome' ? imiFace() : portrait(id)); add(`helper-${id}`, 16, 24, () => id === 'welcome' ? bird() : person(id)); });
-add('portrait-bea', 24, 24, () => portrait('bea')); add('helper-bea', 16, 24, () => person('bea')); add('imi', 64, 24, imi); add('avatar', 64, 64, avatar); add('ground', TOWN.ground.width / TOWN.PIXEL, TOWN.ground.height / TOWN.PIXEL, groundAll); add('grass', 16, 16, grass); add('lamp', 22, 36, () => streetLamp(false)); add('lamp-banner', 22, 36, () => streetLamp(true)); add('stamp', 32, 32, stamp); add('home-scene', 187, 154, homeScene);
+Object.keys(BUILDINGS).forEach(id => { add(`building-${id}`, 112, 80, () => building(id)); add(`room-${id}`, 160, 112, () => room(id)); });
+add('imi', 64, 24, imi); add('imi-face', 24, 24, imiFace); add('icon-plan', 24, 24, iconPlan); add('icon-town', 24, 24, iconTown); add('avatar', 64, 64, avatar); add('ground', TOWN.ground.width / TOWN.PIXEL, TOWN.ground.height / TOWN.PIXEL, groundAll); add('grass', 16, 16, grass); add('lamp', 22, 36, () => streetLamp(false)); add('lamp-banner', 22, 36, () => streetLamp(true)); add('stamp', 32, 32, stamp); add('home-scene', 227, 116, homeScene);
 
 /* The check reads the saved files. It looks at the size, at the total weight, and at every colour:
-   orange, brown and yellow only as skin and hair, and only in pictures with people; red only in the heart, and pink only on Imi; green only in plants and grass. */
-const WITH_PEOPLE = /^((helper|portrait)-(?!welcome)|avatar|home-scene|room-center)/, WITH_IMI = /^(imi|helper-welcome|portrait-welcome|home-scene)\.png$/, LIMIT = 200 * 1024;
+   no orange, brown or yellow at all, so no skin and no hair either; red only in the heart, and pink only on Imi; green only in plants and grass. */
+const WITH_IMI = /^(imi|imi-face|home-scene)\.png$/, LIMIT = 200 * 1024;
 const hue = v => { const [r, g, b] = [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), d = hi - Math.min(r, g, b); return { strength: hi ? d / hi : 0, angle: !d ? 0 : ((hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360 }; };
 const check = () => {
-  const wrong = [], people = new Set([...Object.values(SKIN), ...Object.values(HAIR)].flat()); let total = 0, colours = new Set();
+  const wrong = []; let total = 0, colours = new Set();
   Object.entries(FILES).forEach(([name, f]) => {
     const file = path.join(__dirname, name);
     if (!fs.existsSync(file)) { wrong.push(`${name}: missing`); return; }
@@ -892,7 +752,6 @@ const check = () => {
     if (b.readUInt32BE(16) !== f.w || b.readUInt32BE(20) !== f.h) wrong.push(`${name}: the size is not ${f.w} by ${f.h}`);
     for (let i = 1; i < n; i++) {                                   // colour 0 is see-through
       const v = `#${b.subarray(at + 4 + i * 3, at + 7 + i * 3).toString('hex')}`, { angle, strength } = hue(v); colours.add(v);
-      if (people.has(v)) { if (!WITH_PEOPLE.test(name) && strength > .25 && angle < 75) wrong.push(`${name}: ${v} is a skin or hair colour, but there are no people here`); continue; }
       if (strength < .06) continue;
       if (angle > 8 && angle < 75) wrong.push(`${name}: ${v} is orange, brown or yellow`);
       if ((angle <= 8 || angle > 290) && !HEART.includes(v) && !(WITH_IMI.test(name) && [IMI.H, IMI.C].includes(v))) wrong.push(`${name}: ${v} is red, but it is not the heart`);
@@ -909,4 +768,4 @@ if (require.main === module) {
   if (!process.argv.includes('--check')) Object.entries(FILES).forEach(([name, f]) => fs.writeFileSync(path.join(__dirname, name), png(f.draw())));
   process.exitCode = check() ? 0 : 1;
 }
-module.exports = { FILES, Canvas, BUILDINGS, ROOMS, PEOPLE, building, room, person, portrait, avatarFrame, bird, imi, avatar, groundAll, stamp, homeScene, tree, png };
+module.exports = { FILES, Canvas, BUILDINGS, ROOMS, building, room, avatarFrame, bird, imi, imiFace, avatar, groundAll, stamp, homeScene, tree, png };

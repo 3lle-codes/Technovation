@@ -120,7 +120,7 @@ DATA.stages = [
   { id: 'english-learning', title: 'Practice English', time: '10 to 30 minutes to start',
     what: 'Pick one way to practice: a lesson here, a class, or a conversation group.',
     why: 'Ten minutes a day helps more than one long day a month.',
-    how: ['Try one lesson on our Language Learning page.', 'Ask a library or adult school about free classes and conversation groups.', 'Pick a time each day that you can keep.'],
+    how: ['Try one lesson on our Learn English page.', 'Ask a library or adult school about free classes and conversation groups.', 'Pick a time each day that you can keep.'],
     needs: 'Nothing to start. A class may ask you to sign up first.',
     links: ['usah', 'lincs', 'library'], related: ['community-education', 'interview-preparation', 'community-organizations'],
     hard: { title: 'If English makes a task harder',

@@ -5,8 +5,7 @@ Imminent.run(() => {
 const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich, mark = Imminent.mark;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'ask.html', lang: 'language.html', pron: 'language.html#speak', com: 'find-help.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'find-help.html#lines',
-  /* The new addresses, docs/CONTRACT.md part 8. learn points to the present page until the new one is ready. */
-  ask: 'ask.html', plan: 'plan.html', town: 'town.html', book: 'book.html', mission: 'mission.html', learn: 'language.html', find: 'find-help.html', rights: 'rights.html', settings: 'settings.html' };
+  ask: 'ask.html', plan: 'plan.html', all: 'journey.html', town: 'town.html', book: 'book.html', mission: 'mission.html', learn: 'language.html', find: 'find-help.html', rights: 'rights.html', settings: 'settings.html' };
 /* Text size. It is remembered on this device, like the language, and set here before anything is drawn, so the text never jumps. */
 const TEXT = 'imminent-text', SIZES = ['normal', 'large', 'largest'];
 const textSize = next => {
@@ -201,35 +200,50 @@ const out = (url, name) => `<a href="${esc(url)}" target="_blank" rel="noopener 
 const saveLink = r => `<button type="button" class="btn quiet save" id="save-${r.id}" data-do="save-link" data-value="${r.id}" aria-pressed="${!!S.saved[r.id]}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.5-6 4.5z" fill="${S.saved[r.id] ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${S.saved[r.id] ? t('Saved. Undo') : t('Save')}<span class="vh">: ${esc(r.name)}</span></button>`;
 const linkList = (list, canSave) => `<ul class="links ${canSave ? 'can-save' : ''}">${list.map(l => l.text ? `<li><p class="say-call">${mark(l.text)}</p></li>` : `<li><div>${out(l.url, l.name)}${l.detail ? `<p>${esc(l.detail)}</p>` : ''}${canSave ? `<span>${esc(l.kind)}</span>` : ''}</div>${canSave ? saveLink(l) : `<div class="links-side"><span>${esc(l.kind)}</span></div>`}</li>`).join('')}</ul>`;
 const more = (id, title, html) => `<details class="more" id="${id}"><summary>${title}</summary><div>${html}</div></details>`;
-const bubble = (text, cls = '', speech = 'lang="en"') => `<div class="bubble ${cls}"><p ${speech}>${esc(text)}</p><svg viewBox="0 0 50 40" aria-hidden="true"><path d="M4 3Q12 22 4 37 28 30 42 3" fill="#fff" stroke="#1d1d22" stroke-width="4.5" stroke-linejoin="round"/></svg></div>`;
-const listen = (text, id = 'say') => `<button type="button" class="btn listen" id="${id}" data-do="say" data-value="${esc(text)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>${t('Listen')}</button><button type="button" class="link" id="${id}-slow" data-do="say" data-slow="1" data-value="${esc(text)}">${t('Listen slowly')}</button>`;
+/* A phrase to say in English, with its Listen button. */
+const phrase = (text, id) => `<li class="phrase"><p lang="en">“${esc(text)}”</p>${listen(text, id)}</li>`;
+/* Imi says something. It must be something that the page does not say. */
+const imi = words => `<div class="plan-imi"><img src="assets/town/imi-face.png" alt="Imi" width="72" height="72" data-art><div class="says"><p>${words}</p></div></div>`;
+/* A small building from the town: its id, or the number of a stage. */
+const HOUSES = ['welcome', 'rights', 'home', 'school', 'workshop', 'center'];
+const house = b => `<img class="house" src="assets/town/building-${HOUSES[b] || b}.png" alt="" width="112" height="80" data-art>`;
+/* ___ in a phrase is a gap that the person fills in: Listen pauses there. */
+const listen = (text, id = 'say') => `<button type="button" class="btn listen" id="${id}" data-do="say" data-value="${esc(text.replace(/_+/g, '…'))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>${t('Listen')}</button><button type="button" class="link" id="${id}-slow" data-do="say" data-slow="1" data-value="${esc(text.replace(/_+/g, '…'))}">${t('Listen slowly')}</button>`;
 const words = list => `<dl class="words">${list.map(([a, b]) => `<div><dt lang="en">${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
 /* The short disclaimer. It goes on every page about immigration. */
 const LIMIT = `<p class="limit">${rich('This is general information, not legal advice. We can’t tell you which form to file, if you qualify, or what to do in your case. A licensed attorney or a DOJ-accredited representative can. [Read the disclaimer](disclaimer.html)')}</p>`;
-/* The slim blue header of every page except Home: title and one line at the left, a small drawing at the right. */
-const header = (title, line, art, above = '', below = '') => `<section class="scene slim"><div class="in"><div class="slim-text">${above}<h1 id="page-title" tabindex="-1">${title}</h1>${line ? `<p>${line}</p>` : ''}</div><div class="slim-art">${art}</div></div>${below ? `<div class="in slim-below">${below}</div>` : ''}</section>`;
-/* The Reader layout: one column to read, and a rail at the right that stays in view. On small screens the rail comes after the column. */
-const reader = (column, rail) => `<div class="in reader"><div class="column">${column}</div><div class="rail">${rail}</div></div>`;
+/* ---------- Back ----------
+   Every page has it, except Home, My Plan and The Town. It is above the title.
+   When the person came from another page of this site, it says “Back” and goes there. Otherwise it goes to the page above this one, and says its name. */
+const PARENT = { ask: 'home', journey: 'plan', quest: 'all', book: 'plan', mission: 'learn', lang: 'home', find: 'home', rights: 'home', settings: 'home', acc: 'settings' };
+const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let walked = false; addEventListener('hashchange', () => { walked = true; });
+/* Is there an earlier page of this site in this tab? */
+const came = () => { let ours = walked; try { ours ||= new URL(document.referrer).origin === location.origin; } catch { /* from nowhere, or from another site */ } return ours && (window.navigation?.entries ? navigation.canGoBack : history.length > 1); };
+/* Always the same place, with its name. */
+const backTo = (url, words, id = 'back') => `<a class="back" id="${id}" href="${url}">${ARROW}<span>${words}</span></a>`;
+/* url and name: the page above this one, for a page that has more than one screen. */
+const back = (url, name) => { const k = PARENT[page] || 'home', here = came(); return `<a class="back" id="back" href="${url || URLS[k]}" ${here ? 'data-back' : ''}>${ARROW}<span>${here ? t('Back') : t('Back to {place}', { place: name || esc(NAMES[k] || pageName(k)) })}</span></a>`; };
+/* The top of every page: Back, the title, one sentence at most, and a small building. o: { art, back, above, below, id, wide }. wide is for pages with tiles or a map. */
+const header = (title, line = '', { art = '', back: way = back(), above = '', below = '', id = 'page-title', wide = false } = {}) => `<section class="slim ${wide ? 'is-wide' : ''}"><div class="in">${way}<div class="slim-row"><div class="slim-text">${above}<h1 id="${id}" tabindex="-1">${title}</h1>${line ? `<p>${line}</p>` : ''}</div>${art}</div>${below}</div></section>`;
+/* One column to read, never wider than about 75 letters. */
+const column = html => `<div class="in column">${html}</div>`;
 /* Three places to start, for Search and for the page people see when an address is wrong. */
-const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="${URLS.plan}#all">${t('All steps')}</a><p>${t('All 26 tasks')}</p></li><li><a href="${URLS.find}#legal">${t('Find legal help')}</a><p>${t('Find help near me')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
-const keepBar = () => kept
-  ? `<p class="keep">${rich('Your progress is saved on this device. [See or delete it](profile.html)')}</p>`
-  : `<p class="keep">${t('Your progress will be lost when you close this tab.')} <button type="button" class="link" id="keep" data-do="keep">${t('Keep it on this device')}</button></p>`;
+const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="${URLS.all}">${t('All steps')}</a><p>${t('All 26 tasks')}</p></li><li><a href="${URLS.find}#legal">${t('Find legal help')}</a><p>${t('Find help near me')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
 
 /* ---------- Header, menu and footer ---------- */
 const w = k => DATA.words[S.lang][k] || DATA.words.en[k] || '';
-const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { search: t('Search'), pron: t('Pronunciation Studio'), privacy: t('Privacy'), terms: t('Terms of use'), disclaimer: t('Disclaimer'), accessibility: t('Accessibility'), about: t('About and contact'), credits: t('Credits'), lines: t('Help lines by county') }[k];
+const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { all: t('All steps'), search: t('Search'), pron: t('Pronunciation Studio'), privacy: t('Privacy'), terms: t('Terms of use'), disclaimer: t('Disclaimer'), accessibility: t('Accessibility'), about: t('About and contact'), credits: t('Credits'), lines: t('Help lines by county') }[k];
 /* The six places of the site: name, one line, drawing, and the pages that belong to it (data-page). The first page is the one the row opens. */
 const MENU = [
-  ['plan', t('My Plan'), t('Today, this week, and all steps'), '<path d="M10 5.5h11M10 12h11M10 18.5h11M3 5.5l1.5 1.5L7 4M3 12l1.5 1.5L7 10.5M3 18.5l1.5 1.5L7 17"/>', ['plan', 'ask']],
-  ['town', t('The Town'), t('Walk the town and visit its buildings'), '<path d="M2.5 21h19M4.5 21v-9l5-4 5 4v9M8 21v-4.5h3V21M14.5 21V3h5v18M17 7v.01M17 11v.01M17 15v.01"/>', ['town', 'journey', 'book']],
+  ['plan', t('My Plan'), t('Today, this week, and all steps'), '<path d="M10 5.5h11M10 12h11M10 18.5h11M3 5.5l1.5 1.5L7 4M3 12l1.5 1.5L7 10.5M3 18.5l1.5 1.5L7 17"/>', ['plan', 'ask', 'journey', 'quest', 'book']],
+  ['town', t('The Town'), t('Walk the town and visit its buildings'), '<path d="M2.5 21h19M4.5 21v-9l5-4 5 4v9M8 21v-4.5h3V21M14.5 21V3h5v18M17 7v.01M17 11v.01M17 15v.01"/>', ['town']],
   ['learn', t('Learn English'), t('Lessons, daily mission, and pronunciation'), '<path d="M3 4.5h18v12.5h-9L7 21v-4H3zM8.5 13.5l3.5-6 3.5 6M9.7 11.5h4.6"/>', ['lang', 'english', 'learn', 'mission']],
   ['find', t('Find help near me'), t('Groups, a map, and help lines by county'), '<path d="M12 21.5s7.5-7 7.5-12.2a7.5 7.5 0 0 0-15 0c0 5.2 7.5 12.2 7.5 12.2z"/><circle cx="12" cy="9.3" r="2.7"/>', ['find']],
   ['rights', t('Know your rights'), t('Legal help and scam warnings'), '<path d="M12 3v18M7.5 21h9M4 6.5h16M4 6.5l-2.5 7h5zM20 6.5l-2.5 7h5zM1.5 13.5a2.5 2.5 0 0 0 5 0M17.5 13.5a2.5 2.5 0 0 0 5 0"/>', ['rights']],
   ['settings', t('Settings'), t('Language, text size, your data, and Profile'), '<path d="M3 7h9.5M18.5 7H21M3 17h3.5M12.5 17H21"/><circle cx="15.5" cy="7" r="3"/><circle cx="9.5" cy="17" r="3"/>', ['settings']]
 ];
 const NAMES = Object.fromEntries(MENU);
-const FOOT = [[t('Your journey'), ['home', 'plan', 'town', 'acc', 'settings']], [t('Get help'), ['find', 'lines', 'rights', 'search']], [t('Learn English'), ['learn', 'pron']]];
 const RULES = ['about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
 const isHere = k => k === page || MENU.find(([id]) => id === k)?.[4][0] === page;
 const link = k => `<a href="${URLS[k]}" ${isHere(k) ? 'aria-current="page"' : ''}>${esc(NAMES[k] || pageName(k))}</a>`;
@@ -241,7 +255,9 @@ const frame = () => {
   document.getElementById('menu').innerHTML = `<div class="menu-head"><p>${esc(w('menu'))}</p><button type="button" class="menu-close" id="menu-close" aria-label="${esc(w('close'))}">${CROSS}</button></div>
 <nav aria-label="${t('Pages')}"><ul>${MENU.map(([k, name, about, drawing, pages]) => `<li><a href="${URLS[k]}" ${pages.includes(page) ? `aria-current="${isHere(k) ? 'page' : 'true'}"` : ''}><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${drawing}</svg><span><b>${name}</b><small>${about}</small></span></a></li>`).join('')}</ul></nav>`;
   document.getElementById('find-box').innerHTML = `<form class="find" data-form="find" role="search"><label for="find-q">${t('What do you need? Try “rent”, “lawyer” or “bus”.')}</label><div><input id="find-q" name="q" type="search" autocomplete="off" maxlength="80"><button type="submit" class="btn">${t('Search')}</button></div></form><button type="button" class="menu-close" id="find-close" aria-label="${t('Close search')}">${CROSS}</button>`;
-  document.getElementById('foot').innerHTML = `<div class="foot-groups">${FOOT.map(([title, list]) => `<nav aria-label="${title}"><h2>${title}</h2><ul>${list.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>`).join('')}</div><div class="foot-legal"><p>${esc(w('proto'))}</p><nav aria-label="${t('About Imminent')}"><ul>${RULES.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav></div>`;
+  /* The languages are links, so they can be copied. A click changes the language at once. */
+  const other = k => { const u = new URL(location.href); u.searchParams.set('lang', k); return esc(u.pathname.split('/').pop() + u.search + u.hash); };
+  document.getElementById('foot').innerHTML = `<nav aria-label="${t('About Imminent')}"><ul>${RULES.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav><p>${esc(w('proto'))}</p><nav aria-label="${t('Language')}"><ul>${Object.entries(DATA.words).map(([k, v]) => `<li><a href="${other(k)}" data-lang="${k}" lang="${k === 'zh' ? 'zh-Hans' : k}" ${k === S.lang ? 'aria-current="true"' : ''}>${v.n}</a></li>`).join('')}</ul></nav>`;
   const legal = ['privacy', 'terms', 'disclaimer'].includes(page), note = document.getElementById('lang-note'); note.hidden = S.lang === 'en';
   /* First visit, and the browser is in one of our languages: offer it. */
   const offer = Imminent.chosen ? '' : (navigator.languages || []).map(x => x.slice(0, 2)).find(x => x === 'en' || DATA.words[x]);
@@ -297,6 +313,13 @@ document.addEventListener('click', ev => {
   if (ev.target === menu || ev.target.closest('#menu-close')) { menu.close(); return; }
   if (ev.target === findBox || ev.target.closest('#find-close')) { findBox.close(); return; }
   if (ev.target.closest('.menu nav a')) menu.close();
+  /* Links that act on this page. With Ctrl, Cmd or Shift the browser opens them in a new tab as usual. */
+  const a = ev.target.closest('a'), plain = a && !ev.defaultPrevented && !(ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey);
+  if (plain && 'back' in a.dataset) { ev.preventDefault(); history.back(); return; }
+  if (plain && a.dataset.lang) { ev.preventDefault(); act.lang({ dataset: { value: a.dataset.lang } }); return; }
+  /* “Skip to content” and the tabs of a page (data-here) leave nothing in the history, so Back always leaves the page. */
+  if (plain && a.matches('.skip')) { ev.preventDefault(); main.focus(); main.scrollIntoView(); return; }
+  if (plain && 'here' in a.dataset) { ev.preventDefault(); history.replaceState(history.state, '', a.getAttribute('href')); dispatchEvent(new Event('imminent:here')); return; }
   const b = ev.target.closest('button[data-do]'); if (b) act[b.dataset.do]?.(b);
 });
 document.addEventListener('change', ev => { const b = ev.target.closest('select[data-do],input[data-do]'); if (b) act[b.dataset.do]?.(b); });
@@ -311,7 +334,7 @@ document.addEventListener('keydown', ev => {
 window.U = {
   page, S, esc, t, rich, mark, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, textSize, listView, draw, go, toast, calm, hash, canSave: () => !blocked,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
-  lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, starts, keepBar, link, RULES,
+  lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, phrase, imi, house, listen, words, LIMIT, back, backTo, header, column, starts, link, pageName,
   start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = hash(); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
 };
 });

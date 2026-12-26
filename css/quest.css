@@ -1,22 +1,10 @@
 /* A quest page and Know your rights. It comes after css/styles.css and css/plan.css.
-   1 The top  2 Two columns  3 Parts of a quest  4 Know your rights  5 Small screens */
+   1 The top  2 Parts of a quest  3 Know your rights  4 Small screens */
 
 /* ---------- 1 The top ---------- */
-.quest-top{background:var(--pale);padding-block:28px 40px}
-.quest-top .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 48px;align-items:end}
-.quest-top h1{font-size:var(--t-big);max-width:20ch}.quest-back{display:inline-flex;align-items:center;min-height:44px}
-.quest-where{margin:10px 0 8px;color:var(--blue);font-weight:700}.quest-time{margin-top:12px;font-size:var(--t-lead)}
-.quest-top .plan-imi{grid-column:1/-1;margin:32px 0 0}.quest-because{grid-column:1/-1;margin-top:20px;font-weight:600}
-.quest-house{display:block;width:224px;height:160px;image-rendering:pixelated}
+.quest-where{margin-top:4px;color:var(--blue);font-weight:700}.quest-because{margin-top:16px;font-weight:600}
 
-/* ---------- 2 Two columns: what to read, and next to it what to bring or to say. The order is the same on a phone. ---------- */
-.quest-page{margin-top:var(--gap-in);display:grid;gap:var(--gap)}.quest-page>*,.duo>*{min-width:0}
-.quest-page h2{font-size:clamp(1.6rem,2.2vw,2rem);line-height:1.2;margin-bottom:18px}
-.duo{display:grid;gap:var(--gap)}.stack>*+*{margin-top:40px}
-.quest-page .card h2{font-size:1.4rem;letter-spacing:-.01em}
-@media (min-width:1024px){.duo{grid-template-columns:minmax(0,var(--column)) minmax(300px,1fr);column-gap:clamp(48px,5.5vw,80px);align-items:start}.narrow{max-width:var(--column)}}
-
-/* ---------- 3 Parts of a quest ---------- */
+/* ---------- 2 Parts of a quest ---------- */
 .hard-now{padding:22px 28px;border:var(--line);border-left:4px solid var(--stop)}.hard-now h2{font-size:1.4rem;margin-bottom:8px}.hard-now p{font-size:1.25rem;font-weight:600;line-height:1.45}
 .read p+p{margin-top:14px}
 .ticks label{display:flex;align-items:flex-start;gap:14px;min-height:48px;padding:12px 0;font-weight:500;line-height:1.4;cursor:pointer}.ticks li+li{border-top:1px solid #c5d9ee}
@@ -25,27 +13,25 @@
 .company button{min-height:64px;padding:12px 18px;border:2px solid var(--field);border-radius:var(--radius);font-size:1.1rem;font-weight:700;line-height:1.3;text-align:left}.company button:hover{background:var(--pale);border-color:var(--blue)}
 .company [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--white)}.company [aria-pressed=true]:hover{background:var(--blue-dark)}
 @media (min-width:700px){.company-answers{grid-template-columns:repeat(3,1fr)}}
-.read .actions{margin:16px 0}
-.do-steps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 12px;padding:22px 0;border-top:var(--line);scroll-margin-top:16px}.do-steps li:last-child{border-bottom:var(--line)}
-.do-steps li>span{font-size:2.1rem;font-weight:800;line-height:1.15;color:var(--blue)}.do-steps li:target{background:var(--pale)}.stuck{margin-top:20px}
-.say-lines li{padding:12px 0;font-size:1.25rem;font-weight:700;line-height:1.35}.say-lines li+li{border-top:1px solid #c5d9ee}.say-lines+.actions{margin-top:16px;gap:8px 24px}
+.read .phrases{margin:16px 0}
+/* One step: a card with its number */
+.do-steps{display:grid;gap:12px}.do-steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 16px;align-items:start;padding:18px 20px;border:2px solid var(--rule);border-radius:var(--radius);scroll-margin-top:16px}.do-steps li:target{border-color:var(--blue)}
+.do-steps li>span,.rules li>span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--blue);color:var(--white);font-size:1.2rem;font-weight:800;line-height:1}.do-steps li>p{padding-top:5px}.stuck{margin-top:20px}
 .quest-end .actions{margin-top:36px}.quest-end .stamped+.actions{margin-top:0}.quest-end .actions>a:not(.btn){display:inline-flex;align-items:center;min-height:48px;font-weight:600}
 .source{margin-top:28px;font-size:var(--t-small);line-height:1.5;color:var(--soft)}
 
-/* ---------- 4 Know your rights ---------- */
-.rights-line{margin-top:14px;font-size:var(--t-lead);line-height:1.5}
+/* ---------- 3 Know your rights ---------- */
 .pick-one ul{display:grid;gap:12px}
 .pick-one li a{display:flex;align-items:center;min-height:64px;height:100%;padding:12px 18px;border:2px solid var(--field);border-radius:var(--radius);font-size:1.1rem;font-weight:700;line-height:1.3;color:var(--ink);text-decoration:none}
 .pick-one li a:hover{background:var(--pale);border-color:var(--blue)}.pick-one [aria-current]{background:var(--blue);border-color:var(--blue);color:var(--white)}.pick-one li [aria-current]:hover{background:var(--blue-dark)}
-.rule-list>li{padding:18px 0;border-top:var(--line)}.rule-list>li:last-child{border-bottom:var(--line)}
-.quest-page .dots li{margin-top:12px}.dots+p{margin-top:20px}.quest-page h3{font-size:1.35rem;line-height:1.25;margin-bottom:8px}
-.unsure{padding-top:32px;border-top:var(--line)}.unsure .actions{margin-top:20px;gap:12px 16px}
+/* The rules of one part: a card for each, the rule in bold and one line under it */
+.part>*+*{margin-top:24px}.part h2{margin-bottom:0}.column h3{font-size:1.3rem;line-height:1.25;margin-bottom:12px}
+.rules{display:grid;gap:12px}.rules li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 16px;align-items:start;padding:20px;background:var(--pale);border-radius:var(--radius)}.rules b{display:block;padding-top:6px;font-size:1.25rem;font-weight:800;line-height:1.3}.rules p{margin-top:8px;line-height:1.5}
+.unsure .actions{margin-top:20px;gap:12px 16px}
 @media (min-width:700px){.pick-one ul{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1024px){.pick-one ul{grid-template-columns:repeat(5,1fr)}}
 
-/* ---------- 5 Small screens ---------- */
+/* ---------- 4 Small screens ---------- */
 @media (max-width:700px){
-.quest-top{padding-block:16px 32px}.quest-top .in{grid-template-columns:minmax(0,1fr)}.quest-house{display:none}
-.hard-now{padding:18px 20px}.do-steps li{grid-template-columns:36px minmax(0,1fr)}.do-steps li>span{font-size:1.7rem}
+.hard-now{padding:18px 20px}.do-steps li,.rules li{padding:16px;gap:0 14px}
 .quest-end .actions .btn,.unsure .btn{width:100%}
 }
