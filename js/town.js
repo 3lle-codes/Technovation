@@ -56,7 +56,7 @@ root.WALK = { SPEED, free, clear, spot, nearest, route, length, speed, near, jum
 if (typeof document !== 'undefined') Imminent.run(() => {
 'use strict';
 const { t, esc, URLS } = U, $ = id => document.getElementById(id), main = $('main'), search = new URLSearchParams(location.search);
-const hash = () => { const h = decodeURIComponent(location.hash.slice(1)); return h === 'main' ? null : h; };
+const hash = () => { const h = U.hash(); return h === 'main' ? null : h; };
 const calm = U.calm;
 
 /* ---------- The picture of the town ---------- */
@@ -72,7 +72,7 @@ const world = (p, inside = '') => `<div class="world" id="world"><img class="gro
 const stage = () => {
   const p = ROOMS.plan();
   return `<section class="town" id="town" tabindex="-1" aria-labelledby="page-title"><h1 class="vh" id="page-title">${t('The Town')}</h1><div class="hud" id="hud">${ROOMS.top(p)}<div class="hud-side"><button type="button" class="town-button" id="go-to" data-do="town-list" aria-haspopup="dialog">${t('Go to')}</button>${ROOMS.toggle()}</div></div>
-${world(p)}<p class="hint" id="hint">${t('Arrow keys, or tap a building')}</p><p class="vh" id="town-says" role="status"></p>
+${world(p)}<p class="hint" id="hint">${matchMedia('(pointer:coarse)').matches ? t('Tap a building') : t('Arrow keys, or tap a building')}</p><p class="vh" id="town-says" role="status"></p>
 <dialog class="goto" id="goto" aria-labelledby="goto-title"><div class="goto-head"><h2 id="goto-title">${t('Go to')}</h2><button type="button" class="goto-close" data-do="town-list-close" aria-label="${t('Close')}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><ul>${TOWN.buildings.map(b => `<li><button type="button" data-do="town-walk" data-value="${b.id}"><img src="assets/town/building-${b.id}.png" alt="" width="112" height="80"><span>${ROOMS.name(b)}</span>${p?.at(b) ? `<b class="number">${p.at(b)}</b>` : ''}</button></li>`).join('')}</ul></dialog></section>`;
 };
 
@@ -99,7 +99,7 @@ const paint = now => {
   /* A name stays in view while a part of its building is in view: under the buttons, and inside the left and right edge. */
   names.forEach(({ el, b, wide }) => {
     const left = b.tile.x * TOWN.TILE - cam.x, up = b.tile.y * TOWN.TILE - cam.y, slack = Math.max(0, 168 - wide / 2), middle = left + 168;
-    const x = Math.min(slack, Math.max(-slack, middle < size.w / 2 ? Math.max(0, wide / 2 + 10 - middle) : Math.min(0, size.w - 10 - wide / 2 - middle))), y = Math.min(110, Math.max(0, size.top - 28 - (up - 22)));
+    const x = Math.min(slack, Math.max(-slack, middle < size.w / 2 ? Math.max(0, wide / 2 + 10 - middle) : Math.min(0, size.w - 10 - wide / 2 - middle))), y = Math.min(170, Math.max(0, size.top - 28 - (up - 22)));
     el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
   });
 };
@@ -174,7 +174,7 @@ main.addEventListener('focusin', ev => { if (mode !== 'town') return; const a = 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
 addEventListener('keydown', ev => {
   if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || document.querySelector('dialog[open]') || ev.target.closest?.('input,textarea,select')) return;
-  if (mode === 'room') { if (ev.key === 'Escape') { ev.preventDefault(); leave(); } return; }
+  if (mode === 'room') { if (ev.key === 'Escape') { ev.preventDefault(); if (!ROOMS.hush()) leave(); } return; }
   if (mode !== 'town') return;
   const k = ARROWS[ev.code] || ARROWS[ev.key];
   if (k) {

@@ -21,7 +21,7 @@ const ASK = [null,
   { key: 'urgent', says: () => t('Is anything urgent today?'), why: t('I’d rather help with that first.'), stop: 'today', choices: [['today', t('I need help today (food, a bed, safety)')], ['deadline', t('A deadline is coming up')], ['letter', t('I got a letter I don’t understand')], ['nothing', t('Nothing urgent')]] }
 ];
 /* The address: '' is the opening screen, 5 is a question, 5-help is the message about help today. */
-const hash = () => decodeURIComponent(location.hash.slice(1));
+const hash = U.hash;
 let at = 0, stopped = false, before = 0, leaving = 0, problem = '', shown = false;
 const read = () => { const [, n, help] = hash().match(/^(\d+)(-help)?$/) || []; at = +n <= LAST ? +n : 0; stopped = !!(help && ASK[at]?.stop); shown = false; problem = ''; PLACE.reset('ask-place'); };
 
@@ -56,7 +56,9 @@ const help = () => HELPLINES.stop(ANSWERS.get().place?.county || '');
 const stop = () => `<section class="ask is-stop">${scene(help().replace(/<span class="vh">.*?<\/span>|<[^>]+>/g, ''), true)}<div class="ask-side"><form class="ask-card" data-form="ask-go">
 <h1 id="ask-title" tabindex="-1">${help()}</h1>${buttons(t('Keep going'), false)}</form></div></section>`;
 const goodbye = () => `<section class="ask is-last" id="ask-last">${scene(`<span role="heading" aria-level="1" id="ask-title" tabindex="-1">${NAME() ? t('Thanks, {name}. Give me a moment. I’m walking your plan through town.', { name: esc(NAME()) }) : t('Thanks. Give me a moment. I’m walking your plan through town.')}</span>`)}<button type="button" class="link" data-do="ask-plan">${t('Skip')}</button></section>`;
-const view = () => leaving ? goodbye() : !at ? opening() : stopped ? stop() : question();
+/* Without saved data the next page can't know the answers. Say so before the first question. */
+const noSaving = () => `<section class="ask">${scene(t('Hi, I’m Imi. I help people settle in.'))}<div class="ask-side"><div class="ask-card"><h1 id="ask-title" tabindex="-1">${t('This browser does not let us save your plan.')}</h1><p class="ask-why">${t('Allow this site to save data in your browser settings, then open this page again. You can also read all steps without a plan.')}</p><div class="actions"><a class="btn" id="ask-all-steps" href="${URLS.plan}#all">${t('All steps')}</a></div></div></div></section>`;
+const view = () => !U.canSave() ? noSaving() : leaving ? goodbye() : !at ? opening() : stopped ? stop() : question();
 /* A new screen starts at the top, with the keyboard on its title. */
 const show = () => {
   document.getElementById('main').innerHTML = ''; U.draw(); scrollTo(0, 0); document.getElementById('ask-title').focus({ preventScroll: true });

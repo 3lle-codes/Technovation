@@ -1,5 +1,13 @@
 # QA report, wave 2
 
+## After the fixes (written by the person who fixed them, not by QA)
+
+Fixed: 1 to 7, 8 (the help card is now first), 9 (better, not perfect on very low screens), 10 to 16. Bug 3: without saved data Imi now says so before the first question.
+Open: 17 waits for the nine dialogues. 18 is a question for Alessandra. 12: My Plan now also counts all 27 tasks.
+Home and the line “Every county” in Find help still say 2-1-1 without the exception. That is an older question.
+
+Run again: all checks at 360, 768 and 1280 px (225 of 225 at each), `node --test` (84 of 84), axe (158 views, 0 problems), keyboard at 390 px. The numbers below are from before the fixes.
+
 December 26, 2026. Branch `rebuild-town`, built at commit 67f2062. Chromium only, on Linux. The QA agent built none of it and fixed none of it.
 
 **Result: works from start to end, but not ready. `npm test` fails: 3 of 225 checks fail at each width, each for a real bug. No blocker, 3 major, 15 minor.**

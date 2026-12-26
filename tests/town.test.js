@@ -49,6 +49,8 @@ test('the town in a browser', { timeout: 170000 }, async t => {
         }
         assert.equal(await page.locator('#enter').getAttribute('href'), '#' + b.id, JSON.stringify([way, await where(page)])); assert.match(await page.locator('#town-says').textContent(), /Press Enter to go in/);
         await page.keyboard.press('Enter'); await page.waitForSelector('#leave'); assert.equal(await page.locator('h1').textContent(), b.name); assert.equal(await page.locator('.quest').count(), b.quests.length);
+        /* The first Escape ends the talk, the second leaves the room. */
+        await page.keyboard.press('Escape'); assert.equal(await page.locator('#sheet').count(), 0); assert.ok(await page.locator('#leave').count());
         await page.keyboard.press('Escape'); await page.waitForSelector('#you'); assert.deepEqual(await where(page), { x: b.door.x, y: b.door.y + 18 }, 'comes back to the same door');
       }
       await page.context().close();

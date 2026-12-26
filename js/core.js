@@ -24,6 +24,8 @@ const listView = next => {
   asList = !!next; try { if (asList) localStorage.setItem(LIST, '1'); else localStorage.removeItem(LIST); } catch { /* storage is blocked: the choice stays for this page */ }
   return asList;
 };
+/* The part of the address after #. A broken one, such as #%, counts as empty. */
+const hash = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Saved progress ----------
@@ -56,11 +58,11 @@ const clean = raw => {
   return out;
 };
 const S = blank();
-let kept = false, trouble = '';
+let kept = false, trouble = '', blocked = false;
 try {
   kept = localStorage.getItem(KEPT) !== null;
   Object.assign(S, clean(JSON.parse((kept ? localStorage.getItem(KEPT_DATA) : sessionStorage.getItem(TAB_DATA)) || '{}')));
-  } catch { trouble = t('This browser is blocking saved progress. You can still use every page.'); }
+  } catch (err) { blocked = !(err instanceof SyntaxError); trouble = t('This browser is blocking saved progress. You can still use every page.'); }
 S.lang = Imminent.lang;
 const save = () => {
   const data = JSON.stringify({ v: 1, p: S });
@@ -306,9 +308,9 @@ document.addEventListener('keydown', ev => {
 });
 
 window.U = {
-  page, S, esc, t, rich, mark, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, textSize, listView, draw, go, toast, calm,
+  page, S, esc, t, rich, mark, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, textSize, listView, draw, go, toast, calm, hash, canSave: () => !blocked,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
   lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, starts, keepBar, link, RULES,
-  start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = decodeURIComponent(location.hash.slice(1)); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
+  start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = hash(); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
 };
 });

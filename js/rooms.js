@@ -4,7 +4,7 @@ Imminent.run(() => {
 'use strict';
 const { esc, t, URLS } = U, KEY = 'imminent.town';
 /* What this tab remembers: the door the person left last, and which helpers already said hello. */
-const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const read = () => { try { const x = JSON.parse(sessionStorage.getItem(KEY)) || {}; return { at: TOWN.get(x.at) ? x.at : '', met: Array.isArray(x.met) ? x.met : [] }; } catch { return {}; } };
 let tab = read();
 const remember = some => { tab = { ...tab, ...some }; try { sessionStorage.setItem(KEY, JSON.stringify(tab)); } catch { /* storage is blocked: the town starts at the Welcome Hall */ } };
 addEventListener('imminent:forgot', () => { tab = {}; try { sessionStorage.removeItem(KEY); } catch { /* nothing was saved */ } });
@@ -39,14 +39,14 @@ const links = b => b.links.length ? `<ul class="room-links">${b.links.filter(k =
 const lines = (b, p) => {
   const who = ANSWERS.get().name, v = { name: esc(who), 'quest title': p?.today ? title(p.today) : '' }, why = p?.today && PLANNER.reason(p.reasons[p.today]), today = p?.next === b ? [`${t('Today: {quest title}', v)}.${why ? ' ' + why : ''}`] : [];
   if (b.id !== 'welcome') return [t(b.about), ...today];
-  if (p) return p.today ? [who ? t('Welcome back, {name}. Today: {quest title}.', v) : t('Welcome back. Today: {quest title}.', v)] : [t('{n} of {all} done', { n: p.done.length, all: p.all.length })];
+  if (p) return p.today ? [who ? t('Welcome back, {name}. Today: {quest title}.', v) : t('Welcome back. Today: {quest title}.', v)] : [t('{n} of {all} done', { n: U.count(U.TASKS), all: U.TASKS.length })];
   return [t('Hi, I’m Imi. I help people settle in.'), t('Tell me a little and I’ll build your plan, step by step. You can skip any question.'), t('I never ask about your immigration status, and your answers stay on this device.')];
 };
 const helper = b => b.helper.name || esc(t(b.helper.role));
 let line = -1, now = null;
 const sheet = b => {
   const all = lines(b, plan()), last = line === all.length - 1, ask = last && b.id === 'welcome' && !ANSWERS.done();
-  return `<section class="sheet" id="sheet" role="dialog" aria-labelledby="sheet-who" aria-describedby="sheet-words"><img src="${b.helper.portrait}" alt="" width="72" height="72"><div class="sheet-text"><p class="sheet-who" id="sheet-who">${helper(b)}</p><p id="sheet-words" aria-live="polite">${all[line]}</p></div><div class="sheet-buttons">${ask ? `<a class="btn" id="sheet-next" href="${URLS.ask}">${t('Let’s go')}</a>` : `<button type="button" class="btn" id="sheet-next" data-do="town-next">${t('Next')}</button>`}${last && !ask ? '' : `<button type="button" class="link" id="sheet-skip" data-do="town-skip">${t('Skip')}</button>`}</div></section>`;
+  return `<section class="sheet" id="sheet" role="dialog" aria-labelledby="sheet-who" aria-describedby="sheet-words"><img src="${b.helper.portrait}" alt="" width="72" height="72"><div class="sheet-text"><p class="sheet-who" id="sheet-who">${helper(b)}</p><p id="sheet-words" aria-live="polite">${all[line]}</p></div><div class="sheet-buttons">${ask ? `<a class="btn" id="sheet-next" href="${URLS.ask}">${t('Let’s go')}</a>` : `<button type="button" class="btn" id="sheet-next" data-do="town-next">${last ? t('Close') : t('Next')}</button>`}${last && !ask ? '' : `<button type="button" class="link" id="sheet-skip" data-do="town-skip">${t('Skip')}</button>`}</div></section>`;
 };
 const room = b => {
   const p = plan();
@@ -66,6 +66,8 @@ const say = n => {
   if (was) was.outerHTML = sheet(now); else document.querySelector('.room-page').insertAdjacentHTML('beforeend', sheet(now));
   document.getElementById('sheet-next').focus({ preventScroll: true });
 };
+/* Escape first closes the talk. True when there was one. */
+const hush = () => { const on = line >= 0; if (on) say(99); return on; };
 U.act['town-next'] = () => say(line + 1);
 U.act['town-skip'] = () => say(99);
 U.act['town-talk'] = () => say(0);
@@ -76,5 +78,5 @@ const list = () => {
   return `<section class="list-top"><div class="in"><div class="list-head"><h1 id="page-title" tabindex="-1">${t('The Town')}</h1>${toggle()}</div>${top(p, URLS.ask)}</div></section>
 <div class="in list-page">${TOWN.buildings.map(b => `<section class="list-place" id="${b.id}" aria-labelledby="name-${b.id}"><div class="list-what"><img src="assets/town/building-${b.id}.png" alt="" width="168" height="120"><h2 id="name-${b.id}" tabindex="-1">${name(b)}</h2>${b.about ? `<p>${esc(t(b.about))}</p>` : ''}${links(b)}</div><div>${quests(b, p)}</div></section>`).join('')}</div>`;
 };
-window.ROOMS = { plan, stamps, top, toggle, name, title, tab: () => tab, remember, room, enter, entered, list };
+window.ROOMS = { plan, stamps, top, toggle, name, title, tab: () => tab, remember, room, enter, entered, hush, list };
 });

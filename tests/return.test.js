@@ -132,9 +132,9 @@ test('in a browser', { timeout: 170000 }, async t => {
       await open(c, 'book.html#market', p); assert.equal(await p.locator('.stamp-place').count(), 27); assert.equal(await p.locator('.has-stamp').count(), 1); assert.match(await p.textContent('#market'), /1 of 2 done/);
       await open(c, 'journey.html#task-banking', p); await p.click('#undo'); await open(c, 'book.html', p); assert.equal(await p.locator('.has-stamp').count(), 0); assert.deepEqual(c.errors, []); await c.close();
     });
-    await run('stamp: from the town it goes back to the building, but not after Undo', async () => {
-      const c = await visit(), p = await open(c, 'journey.html?from=town#task-banking'); assert.equal(await p.getAttribute('#to-town', 'href'), 'town.html#market'); await finish(p); await p.click('#undo'); await p.waitForTimeout(1600); assert.match(p.url(), /journey/);
-      await finish(p); await p.waitForURL(/town\.html#market$/, { waitUntil: 'commit' }); await c.close();
+    await run('stamp: from the town it goes back to the building, but not when it is opened again', async () => {
+      const c = await visit(), p = await open(c, 'journey.html?from=town#task-banking'); assert.equal(await p.getAttribute('#to-town', 'href'), 'town.html#market'); await finish(p); assert.equal(await p.locator('.do .btn, #undo').count(), 0, 'no choices that go away by themselves'); await p.waitForURL(/town\.html#market$/, { waitUntil: 'commit' });
+      await open(c, 'journey.html?from=town#task-banking', p); await p.waitForSelector('#undo'); await p.waitForTimeout(1600); assert.match(p.url(), /journey/, 'opened again, a finished task stays'); assert.match(await p.getAttribute('#next-task', 'href'), /from=town/); await p.click('#undo'); assert.ok(await p.$('#finish')); await c.close();
     });
     await run('the calendar file says first what is in it, and has no private words', async () => {
       const c = await visit(), p = await open(c, 'plan.html'); await answer(p); await p.reload(); await p.click('#reminders'); assert.match(await p.textContent('.keep-panel'), /This file has the reminders below/); assert.equal(await p.locator('.reminder-days li').count(), 8);

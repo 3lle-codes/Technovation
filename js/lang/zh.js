@@ -1273,4 +1273,13 @@ Imminent.add({
 'Bank account, buses': '',
 'The 33 English lessons': '',
 'People who speak your language': '',
+'Search online to find food, housing help, health care and other free services near you.': '',
+'Search Findhelp for food and shelter near you. 2-1-1 works in your county only during disasters.': '',
+'Search HUD or Findhelp with your city or county.': '',
+'Try the next county, or ask at a public library. Call before you go, to check that the group is open and serves your area.': '',
+'Other counties have their own bus services.': '',
+'Look at the list on our Communities page.': '',
+'This browser does not let us save your plan.': '',
+'Allow this site to save data in your browser settings, then open this page again. You can also read all steps without a plan.': '',
+'Tap a building': '',
 });

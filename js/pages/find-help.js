@@ -12,7 +12,7 @@ let spot = asked !== null ? PLACE.find(asked) : told?.name ? told : S.place || P
 let filter = '', all = false, chosen = '', map = null, sheet = 'half';
 const here = () => spot && Number.isFinite(spot.lat) ? spot : null;
 const fromAddress = () => {
-  const h = decodeURIComponent(location.hash.slice(1)), id = h.replace(/^group-/, '');
+  const h = U.hash(), id = h.replace(/^group-/, '');
   if (KINDS[h] || MEET[h]) { filter = h; all = false; return '#count'; }
   if (h.startsWith('group-') && GROUPS.some(g => g.id === id)) { filter = ''; all = true; chosen = id; return '#group-' + id; }
   return h === 'lines' ? '#lines' : '';

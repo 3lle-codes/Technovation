@@ -11,7 +11,7 @@
 
 /* ---------- 2 The town ---------- */
 .town{position:relative;height:calc(100svh - var(--town-top,64px));min-height:440px;overflow:hidden;overflow:clip;background:var(--town-ground) url(../assets/town/grass.png) 0 0/48px;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.town:focus-visible{outline-offset:-4px;box-shadow:inset 0 0 0 4px var(--sky)}
+.town:focus-visible{outline:none;box-shadow:none}.town:focus-visible::after{content:"";position:absolute;z-index:4;inset:0;border:3px solid var(--ink);box-shadow:inset 0 0 0 3px var(--sky);pointer-events:none}
 .world{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;will-change:transform}.world>*,.spot,.spot>*,.place-link>*{position:absolute}.ground{max-width:none}
 .places{inset:0}.places,.you,.enter,.goal{margin:0}
 .spot{width:336px;height:240px}.place-link{inset:0;display:block;color:var(--ink);text-decoration:none}.place-link:focus-visible{outline:none;box-shadow:none}
@@ -20,7 +20,7 @@
 .place-name{left:50%;top:-22px;translate:-50% 0;display:flex;align-items:center;gap:8px;width:max-content;max-width:330px;min-height:44px;padding:6px 12px;background:var(--white);border:2px solid #a9bdd4;border-radius:var(--radius);font-size:1.0625rem;font-weight:700;line-height:1.2}
 .place-link:hover .place-name,.is-near .place-name,.is-today .place-name{border-color:var(--blue)}.place-link:focus-visible .place-name{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--sky)}
 .place-door{left:50%;translate:-50% 0;border-radius:2px}.is-today .place-door,.is-near .place-door,.place-link:hover .place-door,.place-link:focus-visible .place-door{outline:3px solid var(--sky);outline-offset:3px}
-.is-near .place-door,.place-link:focus-visible .place-door{outline-color:var(--white)}
+.is-near .place-door,.place-link:focus-visible .place-door{outline-color:var(--blue)}
 .lamp{top:135px}.lamp.is-left{left:-24px}.lamp.is-right{right:-24px;scale:-1 1}
 .you{left:0;top:0;width:48px;height:48px;background:url(../assets/town/avatar.png) 0 0/192px 192px no-repeat;image-rendering:pixelated;pointer-events:none}
 .goal{z-index:1;width:28px;height:28px;translate:-50% 6px;border:3px solid var(--blue);border-radius:50%;pointer-events:none}
@@ -46,7 +46,7 @@
 .quest{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 16px;background:var(--white);border:2px solid var(--rule);border-radius:var(--radius)}.quest.in-plan{border-color:var(--blue)}.quest:not(.in-plan) .quest-what{grid-column:1/3}
 .quest a{color:var(--ink);font-size:1.25rem;font-weight:700;line-height:1.3;text-decoration:none}.quest a::before{content:"";position:absolute;inset:0;border-radius:4px}.quest:hover{background:var(--pale)}.quest:hover a{text-decoration:underline;text-underline-offset:.2em}
 .quest a:focus-visible{outline:none;box-shadow:none}.quest:has(a:focus-visible){outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--sky)}
-.quest p{margin-top:2px;font-size:var(--t-small);line-height:1.4;color:var(--dim)}.quest .quest-why{color:var(--soft)}
+.quest p{margin-top:2px;font-size:var(--t-small);line-height:1.4;color:var(--dim)}.quest .quest-why,.quest:hover p{color:var(--soft)}
 .quest-state{display:flex;align-items:center;gap:8px;font-size:var(--t-small);font-weight:600;color:var(--soft);white-space:nowrap}.quest-state.is-in-progress,.quest-state.is-completed{color:var(--blue)}
 /* A narrow board: the status goes under the title. */
 @container (max-width:30rem){.quest{grid-template-columns:auto minmax(0,1fr)}.quest-state{grid-column:2}.quest:not(.in-plan) :is(.quest-what,.quest-state){grid-column:1/3}.quest-state{margin-top:4px}}
@@ -79,7 +79,7 @@
 .sheet{bottom:0;width:100%;grid-template-columns:72px minmax(0,1fr);padding:16px 16px 20px;border-width:2px 0 0;border-radius:0}.sheet-buttons{grid-column:1/3}.sheet .btn{flex:1}.sheet .link{padding-inline:12px}
 .reveal-says{grid-template-columns:56px minmax(0,1fr);gap:12px}.reveal-says img{width:56px;height:56px}.reveal-says h1{font-size:1.0625rem}.reveal-says .town-button{grid-column:1/3}
 .is-reveal .place-name{padding:0;border:0;background:none;min-height:0;top:60px}.is-reveal .place-name>span{display:none}
-.reveal-list{z-index:3;display:grid;gap:10px;margin:0 16px 24px;padding:16px;background:var(--white);border-radius:var(--radius)}.reveal-list li{display:flex;align-items:center;gap:12px;font-size:1.0625rem;font-weight:700;line-height:1.3;visibility:hidden}.reveal-list .is-lit{visibility:visible}
+.reveal-list{z-index:3;display:grid;gap:10px;margin:0 16px 24px;padding:16px;background:var(--white);border-radius:var(--radius)}.reveal-list li{display:flex;align-items:center;gap:12px;font-size:1.0625rem;font-weight:700;line-height:1.3;color:var(--dim)}.reveal-list .number{background:var(--white);color:var(--dim);border:2px solid #a9bdd4}.reveal-list .is-lit{color:var(--ink)}.reveal-list .is-lit .number{background:var(--blue);border-color:var(--blue);color:var(--white)}
 }
 @media (max-width:559px){.room-page{--p:2}}
 

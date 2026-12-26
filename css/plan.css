@@ -63,7 +63,7 @@ html:has(.ask-buttons){scroll-padding-bottom:112px}.reply input{scroll-margin-bl
 .only-wide{display:none}
 .today{padding:32px;background:var(--blue);color:var(--white);border-radius:var(--radius)}.today h2{margin:6px 0 12px;font-size:clamp(1.6rem,3vw,2rem);max-width:26ch}.today p{font-size:1.125rem}.today .today-where{font-size:1.0625rem;font-weight:600;color:var(--white)}
 .today .btn{min-width:180px;min-height:56px;margin-top:26px;background:var(--white);border-color:var(--white);color:var(--blue)}.today .btn:hover{background:var(--pale)}.today :focus-visible{outline-color:var(--white)}
-.plan-main>.help-today{margin-top:24px}.help-today{padding:22px 28px;border-left:4px solid var(--stop);background:var(--white);font-size:1.25rem;font-weight:600;line-height:1.45}.help-today p+p{margin-top:10px;font-size:var(--t-body);font-weight:400}.help-today a{font-weight:700}
+.plan-main>.help-today{margin-bottom:24px}.help-today{padding:22px 28px;border-left:4px solid var(--stop);background:var(--white);font-size:1.25rem;font-weight:600;line-height:1.45}.help-today p+p{margin-top:10px;font-size:var(--t-body);font-weight:400}.help-today a{font-weight:700}
 .steps{margin-top:18px}
 .steps li{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto 48px;gap:0 16px;align-items:center;min-height:88px;padding:16px 0;border-top:var(--line)}.steps li:last-child{border-bottom:var(--line)}
 .step-n{font-size:2.1rem;font-weight:800;line-height:1;color:var(--blue)}.step-n .ico{width:32px;height:32px}

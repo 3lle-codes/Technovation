@@ -2,7 +2,7 @@
 Imminent.run(() => {
 'use strict';
 const { esc, t, rich, S, URLS } = U;
-const hash = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
+const hash = U.hash;
 /* “Skip to content” adds #main to the address: that must not change the tab. */
 const isAll = h => h === 'all' || ['personal', 'personal-tasks', 'own-new'].includes(h) || h.startsWith('task-personal-');
 let all = isAll(hash());
@@ -29,7 +29,7 @@ const row = (id, n, p) => { const why = PLANNER.reason(p.reasons[id]), done = fi
 const steps = (list, from, p) => `<ol class="steps">${list.map((id, i) => row(id, from + i, p)).join('')}</ol>`;
 const part = (id, name, list, from, p) => list.length ? `<section id="${id}"><h2>${name}</h2>${steps(list, from, p)}</section>` : '';
 const today = p => {
-  const id = p.today; if (!id) return `<section class="today" id="today"><h2>${t('{n} of {all} done', { n: p.done.length, all: p.all.length })}</h2><a class="btn" id="start" href="${URLS.plan}#all">${t('All steps')}</a></section>`;
+  const id = p.today; if (!id) return `<section class="today" id="today"><h2>${t('{n} of {all} done', { n: U.count(U.TASKS), all: U.TASKS.length })}</h2><a class="btn" id="start" href="${URLS.plan}#all">${t('All steps')}</a></section>`;
   const why = PLANNER.reason(p.reasons[id]);
   return `<section class="today" id="today"><p class="today-where">${place(id)}</p><h2>${t('Today: {quest title}', { 'quest title': title(id) })}</h2><p>${time(id)}</p>${why ? `<p>${why}</p>` : ''}<a class="btn" id="start" href="${QUESTS.url(id)}">${t('Start')}</a></section>`;
 };
@@ -38,7 +38,7 @@ const town = p => {
   const list = [p.today, ...p.week, ...p.month].filter(Boolean), pc = (n, of) => (n / of * 100).toFixed(2) + '%', box = ([x, y, w, h]) => `left:${pc(x * TOWN.TILE, TOWN.width)};top:${pc(y * TOWN.TILE, TOWN.height)};width:${pc(w * TOWN.TILE, TOWN.width)};height:${pc(h * TOWN.TILE, TOWN.height)}`;
   return `<section class="mini"><h2>${t('Town map')}</h2><div class="mini-town">${TOWN.roads.map(([x, y, w, h]) => w > h ? [x, y + .4, w + .4, 1.2] : [x + .4, y - 1, 1.2, h + 2]).map(r => `<i style="${box(r)}"></i>`).join('')}${TOWN.buildings.map(b => {
     const i = list.findIndex(id => TOWN.of(id) === b), house = `<img src="assets/town/building-${b.id}.png" alt="" data-art>`, at = box([b.tile.x, b.tile.y, TOWN.WIDE, TOWN.HIGH]), n = i + 1;
-    return i < 0 ? `<span class="mini-house is-dim" style="${at}">${house}</span>` : `<a class="mini-house" style="${at}" href="${URLS.town}?walk=${b.id}" aria-label="${t('Step {k}: {step title}. {building}', { k: n, 'step title': title(list[i]), building: esc(TOWN.label(b)) })}">${house}<b>${n}</b></a>`;
+    return i < 0 ? `<span class="mini-house ${p.today ? 'is-dim' : ''}" style="${at}">${house}</span>` : `<a class="mini-house" style="${at}" href="${URLS.town}?walk=${b.id}" aria-label="${t('Step {k}: {step title}. {building}', { k: n, 'step title': title(list[i]), building: esc(TOWN.label(b)) })}">${house}<b>${n}</b></a>`;
   }).join('')}</div></section>`;
 };
 /* What we know for this county. It changes with the place. */
@@ -56,7 +56,7 @@ const planView = () => {
   const first = { week: t('Your first 30 days'), month: t('Your first 30 days'), half: t('Your next 3 months'), more: t('Your next 3 months') }[a.arrived];
   const date = made && !isNaN(made) ? t('Made on {date}', { date: made.toLocaleDateString(Imminent.locale, { month: 'long', day: 'numeric', year: 'numeric' }) }) : '';
   return `${top(heading(a), [first, date].filter(Boolean).map(x => `<span>${x}</span>`).join(''), greeting(a, p))}<div class="in plan-page"><div class="plan-main">${PLANLINK.note()}
-${today(p)}${p.helpToday ? `<section class="help-today" id="help-today">${HELPLINES.today(c).map(x => `<p>${x}</p>`).join('')}</section>` : ''}
+${p.helpToday ? `<section class="help-today" id="help-today">${HELPLINES.today(c).map(x => `<p>${x}</p>`).join('')}</section>` : ''}${today(p)}
 ${MISSION.card()}
 ${part('week', t('This week'), p.week, 2, p)}<div class="only-narrow">${town(p)}</div>${part('month', t('This month'), p.month, 5, p)}
 ${p.later.length ? `<section>${U.more('later', t('Next 3 months'), steps(p.later, 9, p))}</section>` : ''}${p.done.length ? `<section id="done"><h2>${t('Done')}</h2>${steps(p.done, 0, p)}</section>` : ''}</div>

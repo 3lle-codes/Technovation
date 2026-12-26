@@ -69,3 +69,9 @@ Each page needs: minutes, cost (only if a source says it), one sentence from Imi
 | “If something goes wrong”: the title and the words for each quest | Quest pages |
 | The handout for partners and the 10-minute classroom activity | Teachers and libraries, not the site |
 | Spanish, Korean and Chinese for every new sentence, by a person. `translations/*.csv` lists them as NEEDS TRANSLATION | Every page |
+
+## 6. Added in Wave 2
+
+**Words still missing:** the nine room dialogues (the helpers now say only what is in their building) and a line for Imi when every step is done.
+
+**Short sentences Claude wrote, to be checked by Alessandra:** the texts of the daily mission, the Journey Book, the calendar file, the friend link, “Add Imminent to your home screen”, the message when a browser blocks saving, the new lines in Privacy, and the six task sentences for El Dorado and Sutter.
