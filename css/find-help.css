@@ -2,7 +2,7 @@
 .to-lines{display:flex;width:max-content;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
 .finder-form{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:16px 24px;align-items:start}
 .finder-form select{margin-top:8px;min-height:64px;font-size:1.25rem}.finder-form>.btn{min-height:64px;margin-top:calc(1.6em*1.02 + 8px)}
-.finder{display:grid;gap:40px;margin-top:var(--gap-in)}.finder:focus,.finder :focus:not(:focus-visible){outline:none}
+.finder{display:grid;gap:40px;margin-top:var(--gap-in)}.finder:focus,.finder :focus:not(:focus-visible){outline:none;box-shadow:none}
 .finder-list h2,.map-ask h2{font-size:clamp(1.5rem,2vw,1.75rem);line-height:1.2}
 #sheet-button{display:none}.near-line{margin-top:12px;font-weight:600}.near-line:empty{display:none}.finder .limit{margin:24px 0}
 /* One group */
@@ -14,7 +14,7 @@
 .group-buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.group-buttons .btn{min-height:48px;padding:8px 22px;font-size:1.0625rem;border-width:2px}
 .group-last{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;min-height:44px;font-size:var(--t-small);color:var(--soft)}.group .group-last{margin-top:10px}.group-last a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 /* The chosen group: a blue line at the left and a light background, inside the lines of the list */
-.is-open .group{padding-inline:20px;margin-inline:-20px}.is-open .group[aria-current]{background:var(--pale);box-shadow:inset 4px 0 0 var(--blue)}
+.is-open .group{padding-inline:20px;margin-inline:-20px}.is-open .group[aria-current],.is-open .group[aria-current]:focus{background:var(--pale);box-shadow:inset 4px 0 0 var(--blue)}
 /* The map */
 .map-ask{padding:32px;background:var(--pale);border-radius:var(--radius)}.map-ask p{margin-top:12px;max-width:44ch}.map-ask .btn{margin-top:24px}
 .finder-map{position:relative}#find-map{height:100%;background:var(--town-ground);border:var(--line);border-radius:var(--radius);z-index:0;isolation:isolate}

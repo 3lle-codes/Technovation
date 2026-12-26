@@ -39,7 +39,7 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 a{color:var(--blue);text-underline-offset:.2em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}a[href^="tel:"],.together{white-space:nowrap}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--sky)}
-[tabindex="-1"]:focus{outline:none}
+[tabindex="-1"]:focus{outline:none;box-shadow:none}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--white);padding:12px 16px}
