@@ -4,9 +4,10 @@ Imminent.run(() => {
 const { esc, t, rich, S, URLS } = U;
 const hash = () => decodeURIComponent(location.hash.slice(1));
 /* “Skip to content” adds #main to the address: that must not change the tab. */
-let all = hash() === 'all';
+const isAll = h => h === 'all' || ['personal', 'personal-tasks', 'own-new'].includes(h) || h.startsWith('task-personal-');
+let all = isAll(hash());
 /* Someone who comes straight from Imi's questions gets “here's your plan”. Everyone else gets “Welcome back”. */
-const fresh = (() => { try { return new URL(document.referrer).pathname.endsWith('/' + URLS.ask); } catch { return false; } })();
+const fresh = (() => { try { return new URL(document.referrer).pathname.endsWith('/' + URLS.ask) || new URL(document.referrer).searchParams.has('reveal'); } catch { return false; } })();
 const finished = id => U.finished({ id }), quest = id => QUESTS.get(id), title = id => esc(QUESTS.title(id)), place = id => esc(TOWN.label(TOWN.of(id)));
 const time = id => { const [a, b] = quest(id).minutes; return a === b ? t('About {n} minutes', { n: a }) : t('About {a} to {b} minutes', { a, b }); };
 /* The town or city for the title. A ZIP code is not shown: only its city, when the place box gives one. */
@@ -32,12 +33,12 @@ const today = p => {
   const why = PLANNER.reason(p.reasons[id]);
   return `<section class="today" id="today"><p class="today-where">${place(id)}</p><h2>${t('Today: {quest title}', { 'quest title': title(id) })}</h2><p>${time(id)}</p>${why ? `<p>${why}</p>` : ''}<a class="btn" id="start" href="${QUESTS.url(id)}">${t('Start')}</a></section>`;
 };
-/* A small picture of the town. The number on a building is the first step there. It stands in for the walkable town. */
+/* A small picture of the town. The number on a building is the first step there. It walks there in the town. */
 const town = p => {
   const list = [p.today, ...p.week, ...p.month].filter(Boolean), pc = (n, of) => (n / of * 100).toFixed(2) + '%', box = ([x, y, w, h]) => `left:${pc(x * TOWN.TILE, TOWN.width)};top:${pc(y * TOWN.TILE, TOWN.height)};width:${pc(w * TOWN.TILE, TOWN.width)};height:${pc(h * TOWN.TILE, TOWN.height)}`;
   return `<section class="mini"><h2>${t('Town map')}</h2><div class="mini-town">${TOWN.roads.map(([x, y, w, h]) => w > h ? [x, y + .4, w + .4, 1.2] : [x + .4, y - 1, 1.2, h + 2]).map(r => `<i style="${box(r)}"></i>`).join('')}${TOWN.buildings.map(b => {
     const i = list.findIndex(id => TOWN.of(id) === b), house = `<img src="assets/town/building-${b.id}.png" alt="" data-art>`, at = box([b.tile.x, b.tile.y, TOWN.WIDE, TOWN.HIGH]), n = i + 1;
-    return i < 0 ? `<span class="mini-house is-dim" style="${at}">${house}</span>` : `<a class="mini-house" style="${at}" href="${QUESTS.url(list[i])}" aria-label="${t('Step {k}: {step title}. {building}', { k: n, 'step title': title(list[i]), building: esc(TOWN.label(b)) })}">${house}<b>${n}</b></a>`;
+    return i < 0 ? `<span class="mini-house is-dim" style="${at}">${house}</span>` : `<a class="mini-house" style="${at}" href="${URLS.town}?walk=${b.id}" aria-label="${t('Step {k}: {step title}. {building}', { k: n, 'step title': title(list[i]), building: esc(TOWN.label(b)) })}">${house}<b>${n}</b></a>`;
   }).join('')}</div></section>`;
 };
 /* What we know for this county. It changes with the place. */
@@ -61,7 +62,6 @@ ${p.later.length ? `<section>${U.more('later', t('Next 3 months'), steps(p.later
 const noPlan = () => `${top(t('Just arrived? Let’s build your plan.'), '', '')}<div class="in plan-none"><p class="lead">${t('Imi asks a few questions, then gives you a step-by-step plan for your first 30 days. It’s free. You don’t need an account. We never ask about your immigration status.')}</p><p><a class="btn" id="meet" href="${URLS.ask}">${t('Meet Imi')}</a></p></div>`;
 
 /* ---------- All steps ---------- */
-/* The person's own tasks work as in js/pages/journey.js, which keeps its copy until the town replaces that page. */
 const notes = x => `<label class="vh" for="notes-${esc(x.id)}">${t('Your notes for {task}', { task: esc(x.title) })}</label><textarea id="notes-${esc(x.id)}" data-notes="${esc(x.id)}" rows="4" maxlength="1200">${esc(S.journey[x.id]?.notes || '')}</textarea><p class="help">${t('Don’t write case or document numbers.')}</p>`;
 const own = x => `<li class="own"><div class="floor">${U.statusMenu(x)}<details class="more" id="task-${esc(x.id)}"><summary>${esc(x.title)}</summary><div>${x.what && x.what !== x.title ? `<p>${esc(x.what)}</p>` : ''}${notes(x)}<button type="button" class="link" data-do="own-delete" data-value="${esc(x.id)}">${t('Delete this task')}</button></div></details></div></li>`;
 const line = (x, next) => `<li class="${x === next ? 'is-next' : ''}">${U.statusMenu(x)}<a href="${QUESTS.url(x.id)}">${esc(x.title)}<small>${x === next ? `<b>${t('Next')}</b> · ` : ''}<span class="${{ 'not-started': 'to-do', 'in-progress': 'doing' }[U.status(x)] || ''}">${U.STATUS[U.status(x)]}</span></small></a></li>`;
@@ -79,11 +79,13 @@ document.addEventListener('error', ev => { if (ev.target.matches?.('img[data-art
 /* The tab “Plan” takes #all out of the address without loading the page again. */
 const turn = () => { document.getElementById('main').innerHTML = ''; U.draw(); scrollTo(0, 0); document.getElementById(all ? 'tab-all' : 'tab-plan').focus({ preventScroll: true }); };
 document.addEventListener('click', ev => { if (!ev.target.closest('#tab-plan') || ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); if (all) { history.pushState(null, '', location.pathname + location.search); all = false; turn(); } });
-const moved = () => { if (hash() === 'main') return; const now = hash() === 'all'; if (now !== all) { all = now; turn(); } };
+const moved = () => { if (hash() === 'main') return; const now = isAll(hash()); if (now !== all) { all = now; turn(); } };
 addEventListener('hashchange', moved); addEventListener('popstate', moved);
 /* The printed page shows every step. */
 let shut = false;
 addEventListener('beforeprint', () => { const d = document.getElementById('later'); shut = d && !d.open; if (d) d.open = true; });
 addEventListener('afterprint', () => { if (shut) document.getElementById('later').open = false; });
 U.start(() => all ? allView() : ANSWERS.done() ? planView() : noPlan());
+/* An old link to one of the person's own tasks opens it. */
+if (hash().startsWith('task-personal-')) { const el = document.getElementById(hash()); if (el) { el.open = true; el.querySelector('summary').focus({ preventScroll: true }); el.scrollIntoView(); } }
 });

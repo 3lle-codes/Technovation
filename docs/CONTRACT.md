@@ -43,7 +43,7 @@ The brief is `CONTENT-REBUILD.md`. Alessandra wants it kept out of git, so each 
 | `urgent` | q12 | `today` `deadline` `letter` `nothing` |
 
 **Where answers are saved.** Before “Keep it on this device”: `sessionStorage`, key `imminent.answers`, gone when the tab closes. After it: `localStorage`, same key. `sleeping` and `urgent` are about tonight and are sensitive on a shared phone, so they always stay in `sessionStorage`. What is kept is `homeFirst: true`: housing help stays the first step on later visits, without a reason. `ANSWERS` does this for you. Never write these keys yourself.
-Later keys, same rule: `imminent.stamps`, `imminent.mission`.
+Later key, same rule: `imminent.mission`. There is no `imminent.stamps`: a stamp is a finished task in the old store, so the two can never disagree.
 Task progress, notes, lessons and own tasks stay in the old store (`U.S`, `U.status`, `U.setStatus`). Old progress must keep loading.
 
 ## 4. Quests (`data/quests.js`)
@@ -90,7 +90,8 @@ Order: 1 urgent; 2 the priorities from q11, taking the first quest of each in th
 | `home` | `index.html` | same |
 | `ask` | `ask.html` | Planner builds it |
 | `plan` | `plan.html` (`#all` is All steps) | Planner builds it |
-| `town` | `town.html` | `journey.html` (the present street) |
+| `town` | `town.html` | Wave 2 builds it |
+| `book`, `mission` | `book.html`, `mission.html` | Wave 2 builds them |
 | `learn` | `english.html` | `language.html` |
 | `find` | `find-help.html` (`#lines` is help lines; `#legal`, `#jobs` and so on are filters) | Navigation builds it |
 | `rights` | `rights.html` | `immigration.html`; the words are not delivered yet |
@@ -131,3 +132,45 @@ PNG, transparent, drawn at 1x (16 px tiles) and shown at 3x with `image-renderin
 | `ground.png` | 64 × 16 | grass, path, path edge, square |
 | `stamp.png` | 32 × 32 | the stamp for a finished quest |
 | `home-scene.png` | 187 × 154 | Home picture, shown at 560 × 460: the Welcome Hall front, Imi waving at the door, the avatar on the path, two buildings behind, seen from above at an angle |
+
+## 11. Wave 2: the town and the return loop
+
+Already done by the orchestrator: `journey.html` shows one task only (its old first screen goes to `plan.html#all`, `?look=1` goes to `town.html`), `js/walk.js` is gone, `U.URLS.town`, `.book`, `.mission`, `U.listView()`, the event `imminent:stamp`, and the keys below are erased by “Delete my data”.
+
+### Shared parts
+- `U.listView()` reads and `U.listView(true)` sets List view. Kept on the device like the text size.
+- `imminent:stamp` with `detail.id` fires once when a task becomes Done, before the page is drawn again. Undo takes the stamp away.
+- `TOWN.buildings[].about` is what happens inside, in the words of the brief ('' for the Welcome Hall). `TOWN.buildings[].links` are other pages of that building, as names in `U.URLS`.
+- `STAMPS` (`js/stamps.js`, Return loop): `STAMPS.count(buildingId)`, with no id the total; `STAMPS.total(buildingId)`; `STAMPS.play(id)` plays the stamp (600 ms, nothing moves with reduced motion) and returns a promise.
+- `MISSION` (`js/mission.js`, Return loop): `MISSION.doneToday()`, `MISSION.day()` (0 before the first mission), `MISSION.card()` returns the HTML of a small card that opens `mission.html`.
+- The other agent's file may be missing while you work: use `window.STAMPS?.count(id) ?? 0`. Both files load after `js/planner.js`.
+
+### Addresses in the town
+| Address | What |
+| --- | --- |
+| `town.html` | The avatar stands at the door it left last, else at the Welcome Hall |
+| `town.html#home` (a building id) | The room. Back and Escape return to that door |
+| `town.html?walk=home` | The town, and the avatar walks to that door |
+| `town.html?look=1` | Every building lit, and the banner “Build your plan any time: talk to Imi in the Welcome Hall.” Only when there is no plan |
+| `town.html?reveal=1` | The plan reveal after Imi's questions, steps 2 and 3 of the brief, about 5 seconds, one tap skips it. Then `location.replace` to `plan.html`. With reduced motion, in List view, or with no plan it goes there at once |
+| `journey.html?from=town#task-<id>` | A task opened in a room. After the stamp it returns to `town.html#<building>` |
+
+### Decisions
+- **Six seconds.** With keys the speed is always 240 px a second. After a tap or “Go to” a longer walk goes faster, so no walk takes more than 5.5 seconds.
+- **“Go to”** is a visible button in the town that lists the nine buildings.
+- **List view toggle** is in the town and its rooms (top right) and in Settings. Our header keeps its three parts: Menu, logo, Profile.
+- **Words in rooms.** The nine dialogues are not written. The helper says only words we have: `about`, “Today: {quest title}”, the banner sentence, and Imi's lines from the brief. Show the role of the helper, never an invented name. List what is missing in your report.
+- **No plan yet:** all buildings are lit and there are no numbers.
+- **Mission level** comes from question 7: `none` and `few` A1, `daily` A2, `strong` B2, as in `js/pages/ask.js`; with no answer, `U.S.lv`.
+- **Forgiving streak.** “Day 4 in town” counts days with a mission. Two missed days in any seven are free. After more, the count starts at 1 at the next mission. Never say that a streak was lost.
+- **Calendar.** At most one reminder a day. Tasks from the Rights Hall, the Clinic, and `find-housing-help` get a neutral title, because other people may see the calendar.
+- **Plan link.** The answers are after `#`, so no server gets them. It never has the name, the place, `sleeping`, `urgent` or `madeAt`. A person who already has a plan is asked before it is replaced.
+- **Offline.** `sw.js` asks the network first and uses the saved copy only without a connection, so nobody sees an old fact while online. “Delete my data” also removes it.
+
+### Who owns what in Wave 2
+| Agent | Branch | Files |
+| --- | --- | --- |
+| Town | `rebuild-town-walk` | `town.html`, `js/town.js`, `js/rooms.js`, `css/town.css`, `data/town.js`, `assets/town/*`, `js/pages/settings.js` and `css/settings.css`, `tests/town.test.js` |
+| Return loop | `rebuild-return-loop` | `js/stamps.js`, `js/mission.js`, `js/reminders.js`, `js/planlink.js`, `book.html`, `js/pages/book.js`, `mission.html`, `js/pages/mission.js`, `css/return.css`, `manifest.json`, `sw.js`, `assets/icons/*`, `js/pages/plan.js` and `plan.html`, `js/pages/journey.js` and `journey.html`, `js/pages/language.js` and `language.html`, `js/pages/info.js` (privacy text about what is saved), `js/pages/search.js`, the lines in `js/core.js` that start and remove `sw.js`, the manifest line in every page, `tests/return.test.js` |
+| QA | after the merge | `tests/checks.js`, `tests/smoke.js`, `qa/*` |
+| Orchestrator | `rebuild-town` | everything else, also `js/lang/*` and `translations/*` |

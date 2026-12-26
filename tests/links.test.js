@@ -32,7 +32,7 @@ test('no page has too many links to other websites', { timeout: 170000 }, async 
     /* The place with the most help lines, and the map with an open window. */
     await page.goto(base + 'find-help.html?county=South Lake Tahoe'); await page.click('#map-open'); await page.waitForSelector('.pin'); await page.locator('.pin').last().focus(); await page.keyboard.press('Enter'); await page.waitForSelector('.group-pop');
     check('find-help.html with the map', 'find-help.html', await page.evaluate(read, NOT_COUNTED['find-help.html'][0]));
-    await page.goto(base + 'journey.html'); await page.waitForSelector('h1');
+    await page.goto(base + 'journey.html#task-banking'); await page.waitForSelector('h1');
     const tasks = await page.evaluate(() => U.TASKS.map(x => [x.id, QUESTS.url(x.id)])); assert.equal(tasks.length, 27);
     for (const [id, url] of tasks) { await page.goto('about:blank'); await page.goto(base + url); await page.waitForSelector('h1'); check(`task ${id}`, '', await page.evaluate(read, '')); }
   } finally { await browser.close(); server.close(); }

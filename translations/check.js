@@ -18,7 +18,7 @@ const page = (f, where) => {
   for (const m of code.matchAll(/\b(?:t|tr|rich)\(\s*(["`].{0,50})/g)) notLiteral.push(`${f}: ${m[1]}`);
 };
 /* The screen a file belongs to. A file that is not here gets the title of the page that loads it. */
-const WHERE = { 'js/core.js': 'Every page', 'js/walk.js': 'The street', 'js/placebox.js': 'Place box', 'js/pages/journey.js': 'My Journey', 'js/pages/home.js': 'Home', 'js/pages/help.js': 'Immigration Support and ICE', 'js/pages/info.js': 'Privacy, terms and similar', 'js/pages/timeline.js': 'Build your journey', 'js/pages/communities.js': 'Communities', 'js/pages/profile.js': 'Profile', 'js/pages/search.js': 'Search', 'js/pages/language.js': 'Lessons', 'js/pages/missing.js': 'Page not found',
+const WHERE = { 'js/core.js': 'Every page', 'js/placebox.js': 'Place box', 'js/pages/journey.js': 'My Journey', 'js/pages/home.js': 'Home', 'js/pages/help.js': 'Immigration Support and ICE', 'js/pages/info.js': 'Privacy, terms and similar', 'js/pages/timeline.js': 'Build your journey', 'js/pages/communities.js': 'Communities', 'js/pages/profile.js': 'Profile', 'js/pages/search.js': 'Search', 'js/pages/language.js': 'Lessons', 'js/pages/missing.js': 'Page not found',
   'data/help-lines.js': 'Help lines', 'js/planner.js': 'My Plan: reasons', 'js/answers.js': 'Imi’s questions', 'js/pages/ask.js': 'Imi’s questions', 'js/pages/plan.js': 'My Plan', 'js/pages/find-help.js': 'Find help near me', 'js/pages/settings.js': 'Settings', 'js/town.js': 'The town', 'js/rooms.js': 'The town: rooms', 'js/pages/quest.js': 'Quest page', 'js/pages/rights.js': 'Know your rights', 'js/stamps.js': 'Journey Book', 'js/mission.js': 'Daily mission', 'js/reminders.js': 'Reminders' };
 const html = fs.readdirSync(root).filter(f => f.endsWith('.html')).sort(), titleOf = f => (read(f).match(/<title>(.*?)<\/title>/s)?.[1] || '').replace(' | Imminent', '');
 const whereOf = f => { if (WHERE[f]) return WHERE[f]; const users = html.filter(h => read(h).includes(`"${f}"`)); return users.length === 1 && titleOf(users[0]) || path.basename(f, '.js').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()); };
@@ -35,7 +35,7 @@ const found = [...files('js'), ...files('js/pages'), ...files('data')].filter(f 
 const questText = q => { const p = q.page; return [q.cost, ...(p ? [p.time, p.imi.named, p.imi.plain, ...p.know, ...p.bring.items, p.bring.note, ...p.steps, p.wrong?.title, p.wrong?.before, p.wrong?.after, p.wrong?.after211, p.source.name] : [])].filter(Boolean); };
 const quests = global.QUESTS?.list || [], titles = Object.fromEntries(DATA.stages.flatMap(s => s.tasks).map(t => [t.id, t.title]));
 quests.forEach(q => questText(q).forEach(x => add(`Quest: ${titles[q.id]}`, x)));
-(global.TOWN?.buildings || []).forEach(b => [b.name, b.helper?.role].forEach(x => add('The town', x)));
+(global.TOWN?.buildings || []).forEach(b => [b.name, b.helper?.role, b.about].forEach(x => add('The town', x)));
 
 Object.values(DATA.kinds || {}).forEach(x => add('Communities', x)); Object.values(DATA.meet || {}).forEach(x => add('Communities', x.name)); (DATA.groups || []).forEach(g => { add('Communities', g.about); (g.languages || []).forEach(x => add('Communities', x)); });
 for (const [topic, list] of Object.entries(DATA.lessons)) { add('Lessons', topic); list.forEach(l => { [l.title, l.question, l.because, l.tip, ...l.words.split(' · ').map(x => x.split(': ')[1])].forEach(x => add(`Lesson: ${l.phrase}`, x)); }); }

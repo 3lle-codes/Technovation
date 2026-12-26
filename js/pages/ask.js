@@ -80,7 +80,9 @@ const finish = () => {
   leaving = setTimeout(fade, 2600); show();
 };
 const toPlan = () => { clearTimeout(leaving); location.href = URLS.plan; };
-const fade = () => { const el = document.getElementById('ask-last'); el.classList.add('is-going'); leaving = setTimeout(toPlan, 300); };
+/* The plan lights up in the town, then My Plan opens. In List view My Plan opens at once. */
+const toTown = () => { location.href = U.listView() ? URLS.plan : `${URLS.town}?reveal=1`; };
+const fade = () => { const el = document.getElementById('ask-last'); el.classList.add('is-going'); leaving = setTimeout(toTown, 300); };
 const next = () => at === LAST ? finish() : open(at + 1);
 const picked = p => { if (p) { ANSWERS.set({ place: { ...p, county: p.county || PLACE.county(p), label: p.label || PLACE.label(p) } }); document.getElementById('place-unknown').checked = false; } else ANSWERS.set({ place: null }); };
 /* True when the person can go on. The place box decides which text is a place. It refuses addresses, phone numbers and half words, and helps with spelling.
