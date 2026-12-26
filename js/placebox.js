@@ -124,7 +124,7 @@ document.addEventListener('click', ev => {
   if (o) { const b = boxes[o.dataset.place]; pick(b, b.rows[o.dataset.i]); document.getElementById(b.id)?.focus({ preventScroll: true }); }
   if (c) { clear(boxes[c.dataset.placeClear]); document.getElementById(c.dataset.placeClear)?.focus(); }
   if (n) { const b = boxes[n.dataset.placeNear]; pick(b, CITIES.find(r => r.name === n.dataset.name)); document.getElementById(b.id)?.focus({ preventScroll: true }); }
-  if (x) { const b = boxes[x.dataset.placeOutside], own = !b.place && /^[^\d@]{3,}$/.test(b.text.trim()); if (own) goOutside(b); else { clear(b); b.note = `<p>${rich(AREA)}</p>`; show(b); } }
+  if (x) { const b = boxes[x.dataset.placeOutside], own = !b.place && !search(b.text).length && /^[^\d@]{3,}$/.test(b.text.trim()); if (own) goOutside(b); else { clear(b); b.note = `<p>${rich(AREA)}</p>`; show(b); } }
 });
 window.PLACE = { html, find, county, label, ready, search, outsideNote, reset: id => { delete boxes[id]; }, get: id => boxes[id]?.place || null };
 });

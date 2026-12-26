@@ -261,6 +261,8 @@ const act = {
 const forms = { find: d => { findBox.close(); location.href = URLS.search + '#' + encodeURIComponent((d.q || '').trim()); } };
 document.addEventListener('click', ev => {
   if (!ev.target.closest('.st')) closeStatus();
+  /* The button gets the focus first, so the browser gives it back when the box closes. */
+  const opener = ev.target.closest('#menu-button,#find-button'); if (opener) opener.focus({ preventScroll: true });
   if (ev.target.closest('#menu-button')) { menu.showModal(); return; }
   if (ev.target.closest('#find-button')) { findBox.showModal(); document.getElementById('find-q').focus(); return; }
   if (ev.target === menu || ev.target.closest('#menu-close')) { menu.close(); return; }
