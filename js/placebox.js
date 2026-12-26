@@ -1,6 +1,6 @@
 /* The place box: a text box that suggests cities, counties and ZIP codes from js/areas.js while the person types.
    It follows the W3C combobox pattern (list autocomplete), so a keyboard and a screen reader can use it.
-   html: PLACE.html('near', { place, hint, onPick }).  A place is { kind, name, lat, lon }. Nothing is sent anywhere. */
+   html: PLACE.html('near', { place, hint, onPick }). onPick(place) runs after a choice, onPick(null, true) after “Clear place”. A place is { kind, name, lat, lon }. Nothing is sent anywhere. */
 Imminent.run(() => {
 'use strict';
 const { esc, t, rich } = U;
@@ -49,7 +49,7 @@ const show = b => {
 };
 const close = b => { b.open = false; b.on = -1; b.rows = []; };
 const pick = (b, r) => { b.place = place(r); b.text = label(r); b.note = b.error = ''; close(b); show(b); b.onPick(b.place); };
-const clear = b => { const had = b.place; b.place = null; b.text = b.note = b.error = ''; close(b); show(b); if (had) b.onPick(null); };
+const clear = b => { const had = b.place; b.place = null; b.text = b.note = b.error = ''; close(b); show(b); if (had) b.onPick(null, true); };
 const typed = b => {
   const digits = b.text.replace(/\D/g, ''), zip = /^\s*\d{5}\s*$/.test(b.text); b.error = b.note = '';
   b.rows = search(b.text); b.open = b.rows.length > 0; b.on = -1;
@@ -64,7 +64,7 @@ const ready = id => { const b = boxes[id]; if (!b || b.place || !b.text.trim()) 
 const boxOf = ev => { const id = ev.target.id; return ev.target.getAttribute?.('role') === 'combobox' ? boxes[id] : null; };
 document.addEventListener('input', ev => {
   const b = boxOf(ev); if (!b) return;
-  const had = b.place; b.text = ev.target.value; b.place = null; typed(b); if (had) b.onPick(null);
+  const had = b.place; b.text = ev.target.value; b.place = null; if (had) b.onPick(null, false); typed(b);
 });
 document.addEventListener('keydown', ev => {
   const b = boxOf(ev); if (!b || ev.isComposing) return;
