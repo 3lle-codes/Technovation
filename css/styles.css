@@ -128,7 +128,7 @@ label{font-weight:700}
 
 /* ---------- 6 The street ---------- */
 /* --tall is the height of a drawing. It follows the window, so the street and its labels are both in view. */
-.street{--tall:clamp(170px,calc(100svh - 480px),380px);position:relative;margin-top:auto}.street::after{content:"";position:absolute;inset:auto 0 0;height:84px;background:var(--white)}
+.street{--tall:clamp(170px,calc(100svh - 480px - var(--note,0px)),380px);position:relative;margin-top:auto}.street::after{content:"";position:absolute;inset:auto 0 0;height:84px;background:var(--white)}
 .street ol{display:grid;grid-template-columns:repeat(6,1fr);max-width:min(1400px,calc(var(--tall)*3.53 + 2*var(--side) + 102px));margin:0 auto;padding:0 var(--side) 0 calc(var(--side) + 32px);gap:0 14px}
 .street li{position:relative;z-index:1}.street .here{z-index:3}
 .street a{display:flex;flex-direction:column;justify-content:flex-end;height:100%;color:var(--ink);text-decoration:none}
@@ -139,8 +139,10 @@ label{font-weight:700}
 
 /* ---------- 7 Pages ---------- */
 /* Home */
+/* The note about the translation takes 68 px on the other languages. */
+body:has(#lang-note:not([hidden])){--note:68px}
 /* The first screen is as tall as the window (92 px of it is the header), but not much taller than the street needs. */
-.hero{display:flex;flex-direction:column;min-height:min(calc(100svh - 92px),50vw + 200px,900px)}.hero>.in{width:100%;padding-top:clamp(28px,4svh,56px);padding-bottom:20px}.hero h1{font-size:clamp(2.5rem,min(5.2vw,9.5svh),4.75rem);max-width:19ch;margin-bottom:24px}
+.hero{display:flex;flex-direction:column;min-height:min(calc(100svh - 92px - var(--note,0px)),50vw + 200px,900px)}.hero>.in{width:100%;padding-top:clamp(28px,4svh,56px);padding-bottom:20px}.hero h1{font-size:clamp(2.5rem,min(5.2vw,9.5svh),4.75rem);max-width:19ch;margin-bottom:24px}
 .ways h2{font-size:var(--t-big);margin-bottom:24px}.ways ul{border-bottom:var(--line);margin-bottom:20px}
 .ways li{position:relative;display:grid;grid-template-columns:112px 1fr auto;gap:28px;align-items:center;padding:16px 16px 16px 8px;border-top:var(--line)}.ways li:hover{background:var(--pale)}
 .way-art svg{height:80px;width:100%}.ways li a{font-size:1.4rem;font-weight:800;line-height:1.25;text-decoration:none}.ways li a::after{content:"";position:absolute;inset:0}.ways li:hover a{text-decoration:underline}.ways li p{color:var(--soft)}.arrow{color:var(--blue)}

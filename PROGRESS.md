@@ -37,7 +37,7 @@ Good to know:
 - The bar on a task has one part for each step. Most tasks have 3 steps, but some have 2 or 4.
 - 7 of the 25 groups have an event calendar on their website. Only those have a Calendar link.
 - The new Spanish, Korean and Chinese sentences are also translated by computer. A person has not checked them.
-- Tested in Chrome only: `npm test` (324 check runs at 360, 768 and 1280 px) and axe (50 page views, no problems). Not tested: Safari, Firefox, real phones, screen readers, and the real map pictures (the test computer could not reach OpenStreetMap, so it showed the county lines).
+- Tested in Chrome only: `npm test` (333 check runs at 360, 768 and 1280 px) and axe (50 page views, no problems). Not tested: Safari, Firefox, real phones, screen readers, and the real map pictures (the test computer could not reach OpenStreetMap, so it showed the county lines).
 
 ## Needs Alessandra
 

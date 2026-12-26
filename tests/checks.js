@@ -173,6 +173,7 @@ const CHECKS = [
     f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close(); await wait(900);
     const b = f.contentDocument.querySelector('#lang-note button'); return [[document.querySelector('#lang-note').hidden, 'English browsers see no offer'], [b && b.textContent === 'Leer en español' && b.lang === 'es', 'a Spanish browser gets a link to Spanish']]; } },
   ...LANGS.flatMap(l => PAGES.map(p => ({ name: `${p} (${l})`, url: `${p}.html?lang=${l}`, run: translated }))),
+  ...LANGS.map(l => ({ name: `first screen of Home (${l})`, url: `index.html?lang=${l}`, run: async () => { await document.fonts.ready; const low = document.querySelector('.street').getBoundingClientRect().bottom; return [[low <= innerHeight + 1, `the street and its labels are in the first screen (${low} of ${innerHeight})`]]; } })),
   ...LANGS.flatMap(l => VIEWS.map(([name, page, hash]) => ({ name: `${name} (${l})`, url: `${page}?lang=${l}${hash}`, run: translated }))),
   ...LANGS.map(l => ({ name: `every task and lesson (${l})`, url: `journey.html?lang=${l}`, run: async () => {
     const wide = []; for (const x of U.TASKS) { location.hash = 'task-' + x.id; await new Promise(r => setTimeout(r, 25)); document.querySelectorAll('details').forEach(d => { d.open = true; }); if (document.documentElement.scrollWidth > innerWidth) wide.push(x.id); }
