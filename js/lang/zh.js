@@ -356,7 +356,6 @@ Imminent.add({
 'Imminent, home': 'Imminent 首页',
 'Search Imminent': '在 Imminent 中搜索',
 'Pages': '页面',
-'All pages': '所有页面',
 'About Imminent': '关于 Imminent',
 'A computer translated this page. A person has not checked it yet.': '这个页面由电脑翻译，还没有经过人工检查。',
 'The English page is the official one.': '英文页面是正式版本。',
@@ -1005,5 +1004,15 @@ Imminent.add({
 'Continue': '继续',
 'Start': '开始',
 'What you need:': '你需要什么：',
-'Why it matters:': '为什么重要：'
+'Why it matters:': '为什么重要：',
+
+/* Home and footer */
+'First steps': '第一步',
+'Housing': '住房',
+'School': '学校',
+'Work': '工作',
+'Community': '社区',
+'Get help': '获得帮助',
+'Learn and meet people': '学习与结识朋友',
+'See the phrases for “{task}”': '查看“{task}”的常用句子'
 });

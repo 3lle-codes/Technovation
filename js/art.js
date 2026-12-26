@@ -56,5 +56,7 @@ const counter = `<svg viewBox="0 0 300 260" aria-hidden="true" focusable="false"
 /* The same places without the empty sky above them, for page headers and lists. */
 const TOPS = [104, 104, 18, 32, 126, 136];
 const small = i => PLACES[i]().replace('viewBox="0 0 200 340"', `viewBox="-8 ${TOPS[i]} 216 ${338 - TOPS[i]}"`);
-window.ART = { place: i => PLACES[i](), small, person, counter, heart };
+/* A sheet of paper with your rights, for ICE information. */
+const paper = `<svg viewBox="-8 0 216 212" aria-hidden="true" focusable="false"><g transform="rotate(-4 100 106)">${box(34, 14, 132, 180, WHITE)}${box(34, 14, 132, 46, BLUE, 5, 3)}${word(100, 47, 'RIGHTS', 27, '#fff', 0)}${[86, 112, 138, 164].map((y, i) => line([[56, y], [i === 3 ? 108 : 144, y]], 6)).join('')}</g></svg>`;
+window.ART = { place: i => PLACES[i](), small, paper, person, counter, heart };
 })();

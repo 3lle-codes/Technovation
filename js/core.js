@@ -69,7 +69,7 @@ if (S.lang !== 'en') {
   [...Object.values(DATA.links), ...DATA.help].forEach(l => local(l, ['name', 'kind', 'detail']));
   DATA.groups.forEach(g => local(g, ['about']));
   for (const k in DATA.kinds) DATA.kinds[k] = t(DATA.kinds[k]);
-  DATA.stages.forEach(s => { s.title = t(s.title); s.tasks.forEach(x => { local(x, ['title', 'time', 'what', 'why', 'how', 'needs']); if (x.hard) { local(x.hard, ['title', 'text']); x.hard.words = x.hard.words.map(([a, b]) => [a, t(b)]); } }); });
+  DATA.stages.forEach(s => { s.title = t(s.title); s.short = t(s.short); s.tasks.forEach(x => { local(x, ['title', 'time', 'what', 'why', 'how', 'needs']); if (x.hard) { local(x.hard, ['title', 'text']); x.hard.words = x.hard.words.map(([a, b]) => [a, t(b)]); } }); });
   Object.values(DATA.lessons).flat().forEach(l => local(l, ['title', 'question', 'because', 'tip']));
 }
 const vocabulary = l => l.words.split(' · ').map(x => x.split(': ')).map(([a, b]) => [a, t(b)]);
@@ -161,9 +161,9 @@ const header = (title, line, art, above = '') => `<section class="scene slim"><d
 /* The Reader layout: one column to read, and a rail at the right that stays in view. On small screens the rail comes after the column. */
 const reader = (column, rail) => `<div class="in reader"><div class="column">${column}</div><div class="rail">${rail}</div></div>`;
 /* The street with the six stages. here = the stage where the person stands. */
-const street = here => `<nav class="street" aria-label="${t('Stages of My Journey')}"><ol>${DATA.stages.map((s, i) => {
+const street = here => `<nav class="street" aria-label="${t('Stages of My Journey')}"><ol role="list">${DATA.stages.map((s, i) => {
   const l = stageTasks(i), left = l.filter(t => !finished(t)), n = count(l);
-  return `<li class="${here === i ? 'here' : ''}"><a href="${taskUrl(left[0] || l[0])}">${here === i ? `<span class="you">${ART.person}</span>` : ''}${ART.place(i)}<span class="sidewalk"><b>${esc(s.title)}</b><span>${left.length ? t('{n} of {all} done', { n, all: l.length }) : t('All done')}</span></span></a></li>`;
+  return `<li class="${here === i ? 'here' : ''}"><a href="${taskUrl(left[0] || l[0])}">${here === i ? `<span class="you">${ART.person}</span>` : ''}${ART.place(i)}<span class="sidewalk"><b>${esc(s.short)}</b><span>${left.length ? t('{n} of {all} done', { n, all: l.length }) : t('All done')}</span></span></a></li>`;
 }).join('')}</ol></nav>`;
 /* Three places to start, for Search and for the page people see when an address is wrong. */
 const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="journey.html">${t('My Journey')}</a><p>${t('All 27 tasks')}</p></li><li><a href="immigration.html#legal">${t('Find legal help')}</a><p>${t('Immigration Support')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
@@ -175,7 +175,7 @@ const keepBar = () => kept
 const w = k => DATA.words[S.lang][k] || DATA.words.en[k] || '';
 const pageName = k => DATA.pageNames[k]?.[S.lang] || DATA.pageNames[k]?.en || { search: t('Search'), pron: t('Pronunciation Studio'), privacy: t('Privacy'), terms: t('Terms of use'), disclaimer: t('Disclaimer'), accessibility: t('Accessibility'), about: t('About and contact'), credits: t('Credits') }[k];
 const MENU = ['home', 'journey', 'lang', 'imm', 'ice', 'com', 'circle', 'timeline'];
-const FOOT = ['journey', 'timeline', 'lang', 'pron', 'imm', 'ice', 'com', 'circle', 'acc', 'search'];
+const FOOT = [[t('Your journey'), ['journey', 'timeline', 'acc', 'search']], [t('Get help'), ['imm', 'ice', 'com']], [t('Learn and meet people'), ['lang', 'pron', 'circle']]];
 const RULES = ['about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits'];
 const link = k => `<a href="${URLS[k]}" ${k === page ? 'aria-current="page"' : ''}>${esc(pageName(k))}</a>`;
 const frame = () => {
@@ -185,7 +185,7 @@ const frame = () => {
 <form class="find" data-form="find" role="search"><label for="menu-q">${t('Search Imminent')}</label><div><input id="menu-q" name="q" type="search" autocomplete="off" maxlength="80"><button type="submit" class="btn">${t('Search')}</button></div></form>
 <nav aria-label="${t('Pages')}"><ul>${MENU.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>
 <div class="menu-lang"><p id="lang-label">${esc(w('language'))}</p><ul aria-labelledby="lang-label">${Object.entries(DATA.words).map(([k, v]) => `<li><button type="button" id="lang-${k}" lang="${k === 'zh' ? 'zh-Hans' : k}" data-do="lang" data-value="${k}" ${k === S.lang ? 'aria-current="true"' : ''}>${v.n}</button></li>`).join('')}</ul></div></div>`;
-  document.getElementById('foot').innerHTML = `<p>${esc(w('proto'))}</p><nav aria-label="${t('All pages')}"><ul>${FOOT.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav><nav aria-label="${t('About Imminent')}"><ul>${RULES.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>`;
+  document.getElementById('foot').innerHTML = `<div class="foot-groups">${FOOT.map(([title, list]) => `<nav aria-label="${title}"><h2>${title}</h2><ul>${list.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav>`).join('')}</div><div class="foot-legal"><p>${esc(w('proto'))}</p><nav aria-label="${t('About Imminent')}"><ul>${RULES.map(k => `<li>${link(k)}</li>`).join('')}</ul></nav></div>`;
   const legal = ['privacy', 'terms', 'disclaimer'].includes(page), note = document.getElementById('lang-note'); note.hidden = S.lang === 'en';
   /* First visit, and the browser is in one of our languages: offer it. */
   const offer = Imminent.chosen ? '' : (navigator.languages || []).map(x => x.slice(0, 2)).find(x => x === 'en' || DATA.words[x]);

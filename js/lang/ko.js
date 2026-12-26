@@ -356,7 +356,6 @@ Imminent.add({
 'Imminent, home': 'Imminent 홈',
 'Search Imminent': 'Imminent에서 검색',
 'Pages': '페이지',
-'All pages': '모든 페이지',
 'About Imminent': 'Imminent 정보',
 'A computer translated this page. A person has not checked it yet.': '컴퓨터가 번역한 페이지입니다. 아직 사람이 확인하지 않았습니다.',
 'The English page is the official one.': '영어 페이지가 공식 문서입니다.',
@@ -1005,5 +1004,15 @@ Imminent.add({
 'Continue': '계속하기',
 'Start': '시작하기',
 'What you need:': '필요한 것:',
-'Why it matters:': '왜 중요한가요:'
+'Why it matters:': '왜 중요한가요:',
+
+/* Home and footer */
+'First steps': '첫걸음',
+'Housing': '주거',
+'School': '학교',
+'Work': '일자리',
+'Community': '커뮤니티',
+'Get help': '도움 받기',
+'Learn and meet people': '배우고 사람 만나기',
+'See the phrases for “{task}”': '“{task}”에 쓰는 표현 보기'
 });

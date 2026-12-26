@@ -356,7 +356,6 @@ Imminent.add({
 'Imminent, home': 'Imminent, inicio',
 'Search Imminent': 'Buscar en Imminent',
 'Pages': 'Páginas',
-'All pages': 'Todas las páginas',
 'About Imminent': 'Sobre Imminent',
 'A computer translated this page. A person has not checked it yet.': 'Una computadora tradujo esta página. Una persona todavía no la ha revisado.',
 'The English page is the official one.': 'La página en inglés es la oficial.',
@@ -1005,5 +1004,15 @@ Imminent.add({
 'Continue': 'Continuar',
 'Start': 'Empezar',
 'What you need:': 'Lo que necesita:',
-'Why it matters:': 'Por qué importa:'
+'Why it matters:': 'Por qué importa:',
+
+/* Home and footer */
+'First steps': 'Primeros pasos',
+'Housing': 'Vivienda',
+'School': 'Escuela',
+'Work': 'Trabajo',
+'Community': 'Comunidad',
+'Get help': 'Obtener ayuda',
+'Learn and meet people': 'Aprender y conocer gente',
+'See the phrases for “{task}”': 'Ver las frases para “{task}”'
 });

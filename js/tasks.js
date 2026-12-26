@@ -1,4 +1,5 @@
 /* My Journey: the 6 stages, the 27 tasks, and the outside links they use.
+   short = the few words under each drawing on the street.
    To change a task, edit its text here. Do not change an id: saved progress uses it. */
 window.DATA = {};
 
@@ -22,7 +23,7 @@ DATA.links = {
 };
 
 DATA.stages = [
-{ id: 'getting-started', title: 'Getting Started', tasks: [
+{ id: 'getting-started', title: 'Getting Started', short: 'First steps', tasks: [
   { id: 'understand-area', title: 'Understand your local area', time: '20 to 45 minutes',
     what: 'Find the library, clinic, store and bus stop closest to you.',
     why: 'When you know where things are, a bad day is easier to handle.',
@@ -48,7 +49,7 @@ DATA.stages = [
     needs: 'Nothing. We never ask about immigration status.',
     links: ['local'], related: ['find-services', 'understand-area'] }
 ] },
-{ id: 'documents-legal', title: 'Documents and Legal Support', tasks: [
+{ id: 'documents-legal', title: 'Documents and Legal Support', short: 'Legal help', tasks: [
   { id: 'understand-documents', title: 'Understand your documents', time: '20 to 45 minutes',
     what: 'Read what official websites say about your papers, and write down your questions.',
     why: 'Rumors about papers spread fast. Official pages and lawyers are safer.',
@@ -78,7 +79,7 @@ DATA.stages = [
     needs: 'Nothing. You don’t need any documents to read about scams.',
     links: ['scams', 'eoir', 'immDir'], related: ['find-legal-help', 'find-reliable-legal'] }
 ] },
-{ id: 'housing-daily-life', title: 'Housing and Daily Life', tasks: [
+{ id: 'housing-daily-life', title: 'Housing and Daily Life', short: 'Housing', tasks: [
   { id: 'understand-renting', title: 'Understand how renting works', time: '30 to 60 minutes',
     what: 'Learn what to ask before you agree to rent a home.',
     why: 'A lease is a promise you sign. It is much easier to ask questions before.',
@@ -118,7 +119,7 @@ DATA.stages = [
     needs: 'Banks often ask for ID. Each bank has its own list, so ask what they accept.',
     links: ['consumer', 'fdic'], related: ['understand-renting', 'utilities-services'] }
 ] },
-{ id: 'education', title: 'Education', tasks: [
+{ id: 'education', title: 'Education', short: 'School', tasks: [
   { id: 'school-enrollment', title: 'Sign up a child for school', time: '30 to 60 minutes',
     what: 'Contact your school district and ask how to enroll.',
     why: 'The district tells you which school, which papers, and what help families can get.',
@@ -148,7 +149,7 @@ DATA.stages = [
     needs: 'Some classes need a library card or a sign-up. Ask before you go.',
     links: ['library', 'lincs', 'findhelp'], related: ['english-learning', 'education-options', 'community-organizations'] }
 ] },
-{ id: 'employment', title: 'Employment', tasks: [
+{ id: 'employment', title: 'Employment', short: 'Work', tasks: [
   { id: 'prepare-resume', title: 'Write a resume', time: '1 to 2 hours',
     what: 'Put your work, skills and school on one page.',
     why: 'Most employers ask for one. Work you did in another country counts too.',
@@ -188,7 +189,7 @@ DATA.stages = [
     needs: 'Each center has its own sign-up. Ask before you share personal papers.',
     links: ['career', 'local', 'findhelp'], related: ['prepare-resume', 'interview-preparation', 'job-applications'] }
 ] },
-{ id: 'community', title: 'Building a Community', tasks: [
+{ id: 'community', title: 'Building a Community', short: 'Community', tasks: [
   { id: 'cultural-communities', title: 'Find people from your culture', time: '15 to 45 minutes',
     what: 'Look for a cultural group near you and ask when they meet.',
     why: 'Familiar food, music and words can make a new place feel less strange.',

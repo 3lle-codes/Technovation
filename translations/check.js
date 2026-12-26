@@ -6,7 +6,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 global.window = global;
 ['tasks', 'lessons', 'places'].forEach(f => new Function(read(`js/${f}.js`))());
 const all = new Map(), add = (where, text) => { if (text && !all.has(text)) all.set(text, where); };
-DATA.stages.forEach(s => { add('My Journey', s.title); s.tasks.forEach(t => { const w = `Task: ${t.title}`; [t.title, t.time, t.what, t.why, ...t.how, t.needs].forEach(x => add(w, x)); if (t.hard) [t.hard.title, t.hard.text, ...t.hard.words.map(x => x[1])].forEach(x => add(w, x)); }); });
+DATA.stages.forEach(s => { add('My Journey', s.title); add('My Journey: words under the street', s.short); s.tasks.forEach(t => { const w = `Task: ${t.title}`; [t.title, t.time, t.what, t.why, ...t.how, t.needs].forEach(x => add(w, x)); if (t.hard) [t.hard.title, t.hard.text, ...t.hard.words.map(x => x[1])].forEach(x => add(w, x)); }); });
 Object.values(DATA.links).forEach(l => [l.name, l.kind, l.detail].forEach(x => add('Links', x)));
 const page = (f, where) => { for (const m of read(f).matchAll(/\b(?:t|tr|rich)\('((?:[^'\\]|\\.)*)'/g)) if (/[A-Za-z]/.test(m[1])) add(where, m[1]); };
 [['core', 'Every page'], ['pages/journey', 'My Journey'], ['pages/home', 'Home'], ['pages/help', 'Immigration Support and ICE']].forEach(([f, w]) => page(`js/${f}.js`, w));

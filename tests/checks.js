@@ -94,7 +94,12 @@ const CHECKS = [
   { name: 'broken saved data', url: 'index.html', local: { 'imminent-demo-profile': '1', imminent: '{broken' }, run: () => [[!!document.querySelector('.hero .btn'), 'Home still opens']] },
   { name: 'delete everything', url: 'profile.html', local: kept, run: async () => { window.confirm = () => true; document.querySelector('#forget').click(); await new Promise(r => setTimeout(r, 200)); return [[localStorage.length === 0 && sessionStorage.length === 0, 'nothing is left'], [/0 of 27/.test(document.body.innerText), 'the page shows it']]; } },
   { name: 'profile form', url: 'profile.html', run: () => { const q = s => document.querySelector(s); q('#name').value = 'me@example.com'; q('[data-form=about] .btn').click(); const refused = !!q('.problem') && !U.S.name; q('#name').value = 'Mina'; q('[data-form=about] .btn').click(); return [[refused, 'emails are refused'], [U.S.name === 'Mina', 'a nickname is saved']]; } },
-  { name: 'home', url: 'index.html', run: () => [[[...document.querySelectorAll('main a')].filter(a => /Go to My Journey/.test(a.textContent)).length === 2, 'two links to My Journey'], [document.querySelectorAll('.street li').length === 6, 'six places']] },
+  { name: 'home', url: 'index.html', run: async () => {
+    const $$ = s => [...document.querySelectorAll(s)], rows = [], street = document.querySelector('.street'), row = street.querySelector('ol'), low = street.getBoundingClientRect().bottom;
+    await document.fonts.ready; rows.push([$$('main a').filter(a => /Go to My Journey/.test(a.textContent)).length === 1, 'one link to My Journey'], [$$('.street li').length === 6 && $$('.sidewalk b').every((b, i) => b.textContent === DATA.stages[i].short), 'six places with their short names']);
+    rows.push([low <= innerHeight + 1, `the street and its labels are in the first screen (${low} of ${innerHeight})`]);
+    if (innerWidth < 700) { const h = street.offsetHeight; rows.push([row.scrollWidth > row.clientWidth && getComputedStyle(row).scrollSnapType.startsWith('x') && h > 270 && h < 330, 'on a phone the street is one row that slides, about 300 pixels tall: ' + h]); }
+    rows.push([!!document.querySelector('#say') && $$('main a').some(a => a.hash.startsWith('#say-')), 'Listen, and a link to the phrases']); rows.push([$$('.foot-groups h2').length === 3 && $$('.foot-legal a').length === 6, 'three labelled columns and one legal row']); return rows; } },
   { name: 'lessons', url: 'language.html', run: () => {
     const q = s => document.querySelector(s), l = U.lessonAt(U.S.cx, U.S.lv), rows = [];
     q('#pick-' + (l.answer + 1) % 3).click(); rows.push([/Not quite/.test(q('.answer').textContent), 'a wrong answer can be tried again']);
