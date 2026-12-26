@@ -433,7 +433,6 @@ Imminent.add({
 'Every task has a way forward': 'Cada tarea tiene una salida',
 
 /* Immigration Support and ICE */
-'Find a licensed attorney or an accredited representative. Some nonprofits help for free or at low cost.': 'Encuentre un abogado con licencia o un representante acreditado. Algunas organizaciones sin fines de lucro ayudan gratis o a bajo costo.',
 'Find legal help': 'Encontrar ayuda legal',
 'Legal help around Sacramento →': 'Ayuda legal en la zona de Sacramento →',
 'Before you pay anyone': 'Antes de pagarle a alguien',
@@ -442,7 +441,6 @@ Imminent.add({
 'Know your rights': 'Conozca sus derechos',
 'ICE information →': 'Información sobre ICE →',
 'Work and English': 'Trabajo e inglés',
-'Official pages first. Then guides to your rights, and people who can give legal advice.': 'Primero, las páginas oficiales. Después, guías sobre sus derechos y personas que pueden dar asesoría legal.',
 'Official pages': 'Páginas oficiales',
 'Talk to a legal professional': 'Hable con un profesional legal',
 'Don’t send case numbers or documents to anyone until you have checked who they are.': 'No envíe números de caso ni documentos a nadie hasta verificar quién es.',
@@ -588,7 +586,6 @@ Imminent.add({
 'Show my plan': 'Mostrar mi plan',
 'Keep my old plan': 'Quedarme con mi plan anterior',
 'Your journey': 'Su recorrido',
-'Start with “{task}”. My Journey now follows this order.': 'Empiece con “{task}”. Mi recorrido ahora sigue este orden.',
 'You finished every task.': 'Usted terminó todas las tareas.',
 'Start the first task': 'Empezar la primera tarea',
 'Go to My Journey': 'Ir a Mi recorrido',
@@ -605,7 +602,6 @@ Imminent.add({
 'About 1 mile away': 'A 1 milla, más o menos',
 'About {n} miles away': 'A {n} millas, más o menos',
 'Where we read this': 'Dónde lo leímos',
-'Real groups around Sacramento. We read each one’s own website before adding it.': 'Grupos reales en la zona de Sacramento. Leemos el sitio web de cada uno antes de agregarlo.',
 'Your city, county or ZIP code': 'Su ciudad, condado o código postal',
 'Anything': 'Cualquier cosa',
 'Show groups near me': 'Mostrar grupos cerca de mí',
@@ -613,7 +609,6 @@ Imminent.add({
 '1 group': '1 grupo',
 '{n} groups': '{n} grupos',
 'Closest to {place} first.': 'Primero los más cercanos a {place}.',
-'Call before you go. Hours and services change.': 'Llame antes de ir. Los horarios y servicios cambian.',
 'Show all {n} groups': 'Mostrar los {n} grupos',
 'See them on a map': 'Véalos en un mapa',
 'The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP).': 'Las imágenes del mapa vienen de OpenStreetMap. Si abre el mapa, OpenStreetMap puede ver su dirección de internet (IP).',
@@ -651,8 +646,6 @@ Imminent.add({
 /* Profile */
 'Hello, {name}': 'Hola, {name}',
 'Profile': 'Perfil',
-'Your progress is saved on this device. There is no account and no password.': 'Su progreso está guardado en este dispositivo. No hay cuenta ni contraseña.',
-'Imminent has no accounts. You can keep your progress on this device.': 'Imminent no tiene cuentas. Puede guardar su progreso en este dispositivo.',
 'Keep my progress on this device': 'Guardar mi progreso en este dispositivo',
 'What you have done': 'Lo que ha hecho',
 'Tasks: {a} of {b}. English lessons: {c} of {d}.': 'Tareas: {a} de {b}. Lecciones de inglés: {c} de {d}.',
@@ -701,7 +694,6 @@ Imminent.add({
 'What do you need? Try “rent”, “lawyer” or “bus”.': '¿Qué necesita? Pruebe “renta”, “abogado” o “autobús”.',
 'Results for “{word}”: {n}': 'Resultados de “{word}”: {n}',
 'Nothing found for “{word}”': 'No se encontró nada para “{word}”',
-'Try one shorter word, or start here:': 'Pruebe con una palabra más corta o empiece aquí:',
 'All 27 tasks': 'Las 27 tareas',
 'Help anywhere in the country': 'Ayuda en cualquier parte del país',
 '{n} more': '{n} más',
@@ -989,11 +981,25 @@ Imminent.add({
 
 /* Page not found */
 'We can’t find that page': 'No encontramos esa página',
-'The link may be old, or the address may have a typing mistake. Your saved progress is safe.': 'El enlace puede ser viejo o la dirección puede tener un error. Su progreso guardado está a salvo.',
 'Go to Home': 'Ir a Inicio',
-'Look for it here': 'Búsquela aquí',
 'Page not found': 'Página no encontrada',
 
 /* Every page */
-'Notes about this page': 'Avisos sobre esta página'
+'Notes about this page': 'Avisos sobre esta página',
+
+/* Page headers */
+'Find a licensed attorney or an accredited representative.': 'Encuentre un abogado con licencia o un representante acreditado.',
+'Imminent has no accounts and no passwords.': 'Imminent no tiene cuentas ni contraseñas.',
+'My Journey now follows this order.': 'Mi recorrido ahora sigue este orden.',
+'Official pages first. Then guides to your rights.': 'Primero, páginas oficiales. Después, guías sobre sus derechos.',
+'Real groups around Sacramento.': 'Grupos reales cerca de Sacramento.',
+'Some nonprofits help for free or at low cost.': 'Algunas organizaciones sin fines de lucro ayudan gratis o a bajo costo.',
+'Start here': 'Empiece aquí',
+'Tasks, lessons, groups and links on this site': 'Tareas, lecciones, grupos y enlaces de este sitio',
+'The link may be old, or the address may have a typing mistake.': 'El enlace puede ser antiguo o la dirección puede tener un error.',
+'Try one shorter word, or start from one of these pages.': 'Pruebe con una palabra más corta o empiece desde una de estas páginas.',
+'We read each one’s own website before adding it. Call before you go: hours and services change.': 'Leemos el sitio web de cada grupo antes de agregarlo. Llame antes de ir: los horarios y servicios cambian.',
+'You can keep your progress on this device.': 'Puede guardar su progreso en este dispositivo.',
+'Your progress is saved on this device.': 'Su progreso está guardado en este dispositivo.',
+'Your saved progress is safe.': 'Su progreso guardado está a salvo.'
 });

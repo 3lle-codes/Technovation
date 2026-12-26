@@ -433,7 +433,6 @@ Imminent.add({
 'Every task has a way forward': '모든 할 일에는 방법이 있습니다',
 
 /* Immigration Support and ICE */
-'Find a licensed attorney or an accredited representative. Some nonprofits help for free or at low cost.': '면허가 있는 변호사나 공인 대리인을 찾으세요. 무료나 저렴한 비용으로 돕는 비영리 단체도 있습니다.',
 'Find legal help': '법률 도움 찾기',
 'Legal help around Sacramento →': '새크라멘토 지역 법률 도움 →',
 'Before you pay anyone': '누군가에게 돈을 내기 전에',
@@ -442,7 +441,6 @@ Imminent.add({
 'Know your rights': '내 권리 알기',
 'ICE information →': 'ICE 정보 →',
 'Work and English': '일과 영어',
-'Official pages first. Then guides to your rights, and people who can give legal advice.': '공식 페이지가 먼저 나옵니다. 그다음에 내 권리 안내와 법률 조언을 할 수 있는 사람들이 나옵니다.',
 'Official pages': '공식 페이지',
 'Talk to a legal professional': '법률 전문가와 상담하기',
 'Don’t send case numbers or documents to anyone until you have checked who they are.': '상대가 누구인지 확인하기 전에는 사건 번호나 서류를 보내지 마세요.',
@@ -588,7 +586,6 @@ Imminent.add({
 'Show my plan': '내 계획 보기',
 'Keep my old plan': '예전 계획 그대로 쓰기',
 'Your journey': '내 여정',
-'Start with “{task}”. My Journey now follows this order.': '“{task}”부터 시작하세요. 이제 내 여정이 이 순서를 따릅니다.',
 'You finished every task.': '모든 할 일을 마쳤습니다.',
 'Start the first task': '첫 번째 할 일 시작하기',
 'Go to My Journey': '내 여정으로 가기',
@@ -605,7 +602,6 @@ Imminent.add({
 'About 1 mile away': '약 1마일 거리',
 'About {n} miles away': '약 {n}마일 거리',
 'Where we read this': '정보를 읽은 곳',
-'Real groups around Sacramento. We read each one’s own website before adding it.': '새크라멘토 지역의 실제 단체입니다. 추가하기 전에 각 단체의 웹사이트를 읽었습니다.',
 'Your city, county or ZIP code': '도시, 카운티 또는 우편번호',
 'Anything': '모두',
 'Show groups near me': '가까운 단체 보기',
@@ -613,7 +609,6 @@ Imminent.add({
 '1 group': '단체 1곳',
 '{n} groups': '단체 {n}곳',
 'Closest to {place} first.': '{place}에서 가까운 순서입니다.',
-'Call before you go. Hours and services change.': '가기 전에 전화하세요. 운영 시간과 서비스는 바뀝니다.',
 'Show all {n} groups': '단체 {n}곳 모두 보기',
 'See them on a map': '지도에서 보기',
 'The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP).': '지도 그림은 OpenStreetMap에서 옵니다. 지도를 열면 OpenStreetMap이 내 인터넷 주소(IP)를 볼 수 있습니다.',
@@ -651,8 +646,6 @@ Imminent.add({
 /* Profile */
 'Hello, {name}': '안녕하세요, {name}님',
 'Profile': '프로필',
-'Your progress is saved on this device. There is no account and no password.': '진행 상황이 이 기기에 저장되어 있습니다. 계정도 비밀번호도 없습니다.',
-'Imminent has no accounts. You can keep your progress on this device.': 'Imminent에는 계정이 없습니다. 진행 상황을 이 기기에 저장할 수 있습니다.',
 'Keep my progress on this device': '진행 상황을 이 기기에 저장하기',
 'What you have done': '지금까지 한 일',
 'Tasks: {a} of {b}. English lessons: {c} of {d}.': '할 일: {b}개 중 {a}개. 영어 레슨: {d}개 중 {c}개.',
@@ -701,7 +694,6 @@ Imminent.add({
 'What do you need? Try “rent”, “lawyer” or “bus”.': '무엇이 필요한가요? “월세”, “변호사”, “버스”를 입력해 보세요.',
 'Results for “{word}”: {n}': '“{word}” 검색 결과: {n}개',
 'Nothing found for “{word}”': '“{word}” 검색 결과가 없습니다',
-'Try one shorter word, or start here:': '더 짧은 단어로 찾거나 여기에서 시작하세요:',
 'All 27 tasks': '할 일 27개 모두 보기',
 'Help anywhere in the country': '미국 어디서나 받을 수 있는 도움',
 '{n} more': '{n}개 더 보기',
@@ -989,11 +981,25 @@ Imminent.add({
 
 /* Page not found */
 'We can’t find that page': '페이지를 찾을 수 없습니다',
-'The link may be old, or the address may have a typing mistake. Your saved progress is safe.': '링크가 오래되었거나 주소를 잘못 입력했을 수 있습니다. 저장된 진행 상황은 그대로 있습니다.',
 'Go to Home': '홈으로 가기',
-'Look for it here': '여기서 찾아보세요',
 'Page not found': '페이지를 찾을 수 없음',
 
 /* Every page */
-'Notes about this page': '이 페이지 안내'
+'Notes about this page': '이 페이지 안내',
+
+/* Page headers */
+'Find a licensed attorney or an accredited representative.': '면허가 있는 변호사나 공인 대리인을 찾으세요.',
+'Imminent has no accounts and no passwords.': 'Imminent에는 계정도 비밀번호도 없습니다.',
+'My Journey now follows this order.': '이제 내 여정이 이 순서를 따릅니다.',
+'Official pages first. Then guides to your rights.': '먼저 공식 페이지, 그다음 권리 안내서입니다.',
+'Real groups around Sacramento.': '새크라멘토 주변의 실제 단체들입니다.',
+'Some nonprofits help for free or at low cost.': '일부 비영리 단체는 무료 또는 저렴한 비용으로 도와줍니다.',
+'Start here': '여기서 시작하세요',
+'Tasks, lessons, groups and links on this site': '이 사이트의 할 일, 수업, 단체, 링크',
+'The link may be old, or the address may have a typing mistake.': '링크가 오래되었거나 주소에 오타가 있을 수 있습니다.',
+'Try one shorter word, or start from one of these pages.': '더 짧은 단어로 검색하거나 이 페이지들 중 하나에서 시작해 보세요.',
+'We read each one’s own website before adding it. Call before you go: hours and services change.': '추가하기 전에 각 단체의 웹사이트를 직접 읽었습니다. 가기 전에 전화하세요. 시간과 서비스는 바뀔 수 있습니다.',
+'You can keep your progress on this device.': '진행 상황을 이 기기에 저장할 수 있습니다.',
+'Your progress is saved on this device.': '진행 상황이 이 기기에 저장되어 있습니다.',
+'Your saved progress is safe.': '저장된 진행 상황은 안전합니다.'
 });

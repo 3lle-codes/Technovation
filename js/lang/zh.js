@@ -433,7 +433,6 @@ Imminent.add({
 'Every task has a way forward': '每项任务都有办法',
 
 /* Immigration Support and ICE */
-'Find a licensed attorney or an accredited representative. Some nonprofits help for free or at low cost.': '找一位持牌律师或认证代表。有些非营利组织提供免费或低收费的帮助。',
 'Find legal help': '寻找法律帮助',
 'Legal help around Sacramento →': '萨克拉门托地区的法律帮助 →',
 'Before you pay anyone': '付钱给任何人之前',
@@ -442,7 +441,6 @@ Imminent.add({
 'Know your rights': '了解你的权利',
 'ICE information →': 'ICE 信息 →',
 'Work and English': '工作和英语',
-'Official pages first. Then guides to your rights, and people who can give legal advice.': '先是官方网页，然后是关于你的权利的指南，以及可以提供法律建议的人。',
 'Official pages': '官方网页',
 'Talk to a legal professional': '咨询法律专业人士',
 'Don’t send case numbers or documents to anyone until you have checked who they are.': '在核实对方是谁之前，不要把案件号码或文件发给任何人。',
@@ -588,7 +586,6 @@ Imminent.add({
 'Show my plan': '显示我的计划',
 'Keep my old plan': '保留原来的计划',
 'Your journey': '你的旅程',
-'Start with “{task}”. My Journey now follows this order.': '从“{task}”开始。“我的旅程”现在按这个顺序排列。',
 'You finished every task.': '你完成了所有任务。',
 'Start the first task': '开始第一项任务',
 'Go to My Journey': '前往“我的旅程”',
@@ -605,7 +602,6 @@ Imminent.add({
 'About 1 mile away': '大约 1 英里远',
 'About {n} miles away': '大约 {n} 英里远',
 'Where we read this': '我们的信息来源',
-'Real groups around Sacramento. We read each one’s own website before adding it.': '萨克拉门托地区的真实团体。添加之前，我们阅读了每个团体自己的网站。',
 'Your city, county or ZIP code': '你的城市、县或邮政编码',
 'Anything': '全部',
 'Show groups near me': '显示我附近的团体',
@@ -613,7 +609,6 @@ Imminent.add({
 '1 group': '1 个团体',
 '{n} groups': '{n} 个团体',
 'Closest to {place} first.': '离 {place} 最近的排在前面。',
-'Call before you go. Hours and services change.': '去之前先打电话。时间和服务会变。',
 'Show all {n} groups': '显示全部 {n} 个团体',
 'See them on a map': '在地图上看',
 'The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP).': '地图图片来自 OpenStreetMap。如果你打开地图，OpenStreetMap 可以看到你的互联网地址（IP）。',
@@ -651,8 +646,6 @@ Imminent.add({
 /* Profile */
 'Hello, {name}': '你好，{name}',
 'Profile': '个人资料',
-'Your progress is saved on this device. There is no account and no password.': '你的进度保存在这台设备上。没有账户，也没有密码。',
-'Imminent has no accounts. You can keep your progress on this device.': 'Imminent 没有账户。你可以把进度保存在这台设备上。',
 'Keep my progress on this device': '把我的进度保存在这台设备上',
 'What you have done': '你做过的事',
 'Tasks: {a} of {b}. English lessons: {c} of {d}.': '任务：{a}/{b}。英语课：{c}/{d}。',
@@ -701,7 +694,6 @@ Imminent.add({
 'What do you need? Try “rent”, “lawyer” or “bus”.': '你需要什么？试试“房租”、“律师”或“公交”。',
 'Results for “{word}”: {n}': '“{word}”的搜索结果：{n} 个',
 'Nothing found for “{word}”': '没有找到“{word}”',
-'Try one shorter word, or start here:': '试试更短的词，或者从这里开始：',
 'All 27 tasks': '全部 27 项任务',
 'Help anywhere in the country': '全国各地的帮助',
 '{n} more': '还有 {n} 个',
@@ -989,11 +981,25 @@ Imminent.add({
 
 /* Page not found */
 'We can’t find that page': '找不到这个页面',
-'The link may be old, or the address may have a typing mistake. Your saved progress is safe.': '链接可能过时了，或者地址输入有误。你保存的进度没有受影响。',
 'Go to Home': '前往首页',
-'Look for it here': '在这里找找看',
 'Page not found': '找不到页面',
 
 /* Every page */
-'Notes about this page': '关于本页面的说明'
+'Notes about this page': '关于本页面的说明',
+
+/* Page headers */
+'Find a licensed attorney or an accredited representative.': '寻找持牌律师或经认可的代表。',
+'Imminent has no accounts and no passwords.': 'Imminent 没有账号，也没有密码。',
+'My Journey now follows this order.': '“我的旅程”现在按这个顺序排列。',
+'Official pages first. Then guides to your rights.': '先看官方网页，再看权利指南。',
+'Real groups around Sacramento.': '萨克拉门托周边的真实团体。',
+'Some nonprofits help for free or at low cost.': '有些非营利组织提供免费或低收费的帮助。',
+'Start here': '从这里开始',
+'Tasks, lessons, groups and links on this site': '本网站的任务、课程、团体和链接',
+'The link may be old, or the address may have a typing mistake.': '链接可能已过期，或者网址有输入错误。',
+'Try one shorter word, or start from one of these pages.': '试试更短的词，或从这些页面开始。',
+'We read each one’s own website before adding it. Call before you go: hours and services change.': '我们在添加每个团体之前都看过它自己的网站。去之前请先打电话：时间和服务会变。',
+'You can keep your progress on this device.': '您可以把进度保存在这台设备上。',
+'Your progress is saved on this device.': '您的进度已保存在这台设备上。',
+'Your saved progress is safe.': '您保存的进度是安全的。'
 });

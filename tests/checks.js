@@ -14,6 +14,11 @@ const everyPage = async () => {
   ok(!/undefined|\bnull\b|NaN|\[object/.test(document.body.innerText), 'no broken words in the text');
   ok($$('a,button,input,select,textarea,summary').every(e => (e.innerText || e.getAttribute('aria-label') || e.labels?.[0]?.textContent || e.textContent).trim()), 'every control has a name');
   ok($$('a[target=_blank]').every(a => a.rel.includes('noopener') && a.href.startsWith('https://')), 'outside links are safe');
+  const head = document.querySelector('.slim')?.getBoundingClientRect().height;
+  if (head && !document.querySelector('.slim form')) ok(head >= 96 && head <= (innerWidth < 600 ? 150 : 121), 'the page header is slim: ' + head);
+  /* The first text of each part must start in the first third of its own space. */
+  const empty = $$('main > section, main > .in, .column > *, .rail > *').filter(e => e.offsetParent && e.innerText.trim() && !e.matches('.vh')).filter(e => { const box = e.getBoundingClientRect(), w = document.createTreeWalker(e, 4), left = []; while (w.nextNode()) { const p = w.currentNode.parentElement; if (w.currentNode.data.trim() && p.offsetParent && !p.closest('.vh')) { const r = document.createRange(); r.selectNodeContents(w.currentNode); left.push(r.getBoundingClientRect().left); } } return Math.min(...left) > box.left + box.width / 3; });
+  ok(!empty.length, 'no part has an empty left third ' + empty.map(e => e.innerText.slice(0, 20)));
   const small = $$('button,select,.btn,summary,.foot a').filter(e => e.offsetParent && e.getBoundingClientRect().height < 44);
   ok(!small.length, 'buttons are at least 44 pixels tall ' + small.map(e => e.id || e.textContent.trim()).slice(0, 3));
   const inner = [...new Set($$('a[href]').map(a => a.getAttribute('href')).filter(h => !/^(https?|tel|#)/.test(h)).map(h => h.split('#')[0]))];
@@ -49,7 +54,7 @@ const CHECKS = [
   ...PAGES.map(p => ({ name: p, url: p + '.html', run: everyPage })),
   { name: 'every task opens from its link', url: 'journey.html', run: async () => {
     const rows = [], wait = () => new Promise(r => setTimeout(r, 25));
-    let good = 0; for (const t of U.TASKS) { location.hash = 'task-' + t.id; await wait(); const h = document.querySelector('#task-title'); if (h.textContent === t.title && document.activeElement === h && Math.abs(document.querySelector('.place').getBoundingClientRect().top) < 5) good++; }
+    let good = 0; for (const t of U.TASKS) { location.hash = 'task-' + t.id; await wait(); const h = document.querySelector('#task-title'); if (h.textContent === t.title && document.activeElement === h && Math.abs(document.querySelector('.slim').getBoundingClientRect().top) < 5) good++; }
     rows.push([good === 27, `27 tasks open at the top (${good})`]);
     const links = U.TASKS.every(t => t.links.length && t.links.every(l => DATA.links[l]) && t.related.every(U.taskById)); rows.push([links, 'every task has real links']);
     location.hash = 'stage-education'; await wait(); rows.push([/school|educat/i.test(document.querySelector('.stage').textContent), 'stage links work']);

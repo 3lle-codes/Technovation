@@ -30,8 +30,8 @@ const own = t => `<li class="own"><div class="floor">${U.statusMenu(t)}<details 
 
 U.start(() => {
   const t = openTask(), l = U.stageTasks(t.s), here = inside[t.id];
-  return `<h1 class="vh">${tr('My Journey')}</h1><section class="scene place" id="task-${t.id}"><div class="in"><div><p class="stage">${esc(t.stage.title)}</p><h2 id="task-title" tabindex="-1">${esc(t.title)}</h2><p class="lead">${esc(t.what)}</p></div><div class="building">${ART.place(t.s)}<span class="you">${ART.person}</span></div></div></section>
-<section class="in do" aria-label="${tr('Steps')}"><div aria-live="polite">${stepper(t)}</div>${U.keepBar()}</section>
+  return `<section class="scene slim" id="task-${t.id}"><div class="in"><div class="slim-text"><p class="stage">${esc(t.stage.title)}</p><h1 id="task-title" tabindex="-1">${esc(t.title)}</h1></div><div class="slim-art">${ART.small(t.s)}${ART.person}</div></div></section>
+<section class="in do" aria-label="${tr('Steps')}"><p class="what">${esc(t.what)}</p><div aria-live="polite">${stepper(t)}</div>${U.keepBar()}</section>
 ${t.hard ? `<section class="pale"><div class="in talk"><div><h2>${tr('What you can say')}</h2><div class="actions">${U.listen(t.hard.say.join(' '))}</div></div><div>${U.bubble(t.hard.say[0])}<span class="speaker">${ART.person}</span></div></div></section>` : ''}
 <section class="in read" id="resource-finder"><h2>${tr('Get real help')}</h2>${t.s === 1 ? U.LIMIT : ''}${here ? `<p class="inside"><a href="${here[0]}">${here[1]} →</a></p>` : ''}${U.linkList(t.links.map(id => DATA.links[id]))}</section>
 <section class="in read">${U.more('why', tr('Why it matters'), `<p>${esc(t.why)}</p>`)}${U.more('need', tr('What you need'), `<p>${esc(t.needs)}</p><p>${tr('Time: {time}', { time: esc(t.time) })}</p>`)}${t.hard ? U.more('hard', esc(t.hard.title), `<p>${esc(t.hard.text)}</p>${t.hard.say[1] ? `<p>${tr('You can also say:')} <b lang="en">“${esc(t.hard.say[1])}”</b></p>` : ''}${U.words(t.hard.words)}`) : ''}${U.more('mine', tr('Your notes'), notes(t))}</section>
@@ -40,7 +40,7 @@ ${t.hard ? `<section class="pale"><div class="in talk"><div><h2>${tr('What you c
 <section class="scene end"><div class="in"><h2>${tr('Walk to another place')}</h2><p class="order">${S.plan ? rich('Your next task follows [your plan](timeline.html).') : rich('Not sure where to go? [Build your journey](timeline.html) with five questions.')}</p></div>${U.street(t.s)}</section>`;
 });
 
-const reveal = smooth => { const h = hash(); if (/^(task|stage)-/.test(h)) { const own = document.querySelector(`details#${CSS.escape(h)}`); if (own) { own.open = true; own.querySelector('summary').focus({ preventScroll: true }); own.scrollIntoView(); } else if (smooth) U.go('#task-title'); else { document.getElementById('task-title').focus({ preventScroll: true }); document.querySelector('.place').scrollIntoView(); } } else if (h) document.getElementById({ 'personal-tasks': 'personal', 'local-help': 'resource-finder' }[h] || h)?.scrollIntoView(); };
+const reveal = smooth => { const h = hash(); if (/^(task|stage)-/.test(h)) { const own = document.querySelector(`details#${CSS.escape(h)}`); if (own) { own.open = true; own.querySelector('summary').focus({ preventScroll: true }); own.scrollIntoView(); } else if (smooth) U.go('#task-title'); else { document.getElementById('task-title').focus({ preventScroll: true }); document.querySelector('.slim').scrollIntoView(); } } else if (h) document.getElementById({ 'personal-tasks': 'personal', 'local-help': 'resource-finder' }[h] || h)?.scrollIntoView(); };
 /* Opening another task draws the page again from the top, with everything closed. */
 addEventListener('hashchange', () => { document.getElementById('main').innerHTML = ''; U.draw(); reveal(false); });
 if (location.hash) requestAnimationFrame(() => reveal(false));

@@ -156,13 +156,17 @@ const listen = text => `<button type="button" class="btn listen" id="say" data-d
 const words = list => `<dl class="words">${list.map(([a, b]) => `<div><dt lang="en">${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
 /* The short disclaimer. It goes on every page about immigration. */
 const LIMIT = `<p class="limit">${rich('This is general information, not legal advice. We can’t tell you which form to file, if you qualify, or what to do in your case. A licensed attorney or a DOJ-accredited representative can. [Read the disclaimer](disclaimer.html)')}</p>`;
-/* The blue sky at the top of a page, with a drawing. */
-const scene = (title, lead, art, extra = '') => `<section class="scene place"><div class="in"><div><h1>${title}</h1><p class="lead">${lead}</p>${extra}</div><div class="building">${art}</div></div></section>`;
+/* The slim blue header of every page except Home: title and one line at the left, a small drawing at the right. */
+const header = (title, line, art, above = '') => `<section class="scene slim"><div class="in"><div class="slim-text">${above}<h1 id="page-title" tabindex="-1">${title}</h1>${line ? `<p>${line}</p>` : ''}</div><div class="slim-art">${art}</div></div></section>`;
+/* The Reader layout: one column to read, and a rail at the right that stays in view. On small screens the rail comes after the column. */
+const reader = (column, rail) => `<div class="in reader"><div class="column">${column}</div><div class="rail">${rail}</div></div>`;
 /* The street with the six stages. here = the stage where the person stands. */
 const street = here => `<nav class="street" aria-label="${t('Stages of My Journey')}"><ol>${DATA.stages.map((s, i) => {
   const l = stageTasks(i), left = l.filter(t => !finished(t)), n = count(l);
   return `<li class="${here === i ? 'here' : ''}"><a href="${taskUrl(left[0] || l[0])}">${here === i ? `<span class="you">${ART.person}</span>` : ''}${ART.place(i)}<span class="sidewalk"><b>${esc(s.title)}</b><span>${left.length ? t('{n} of {all} done', { n, all: l.length }) : t('All done')}</span></span></a></li>`;
 }).join('')}</ol></nav>`;
+/* Three places to start, for Search and for the page people see when an address is wrong. */
+const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="journey.html">${t('My Journey')}</a><p>${t('All 27 tasks')}</p></li><li><a href="immigration.html#legal">${t('Find legal help')}</a><p>${t('Immigration Support')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
 const keepBar = () => kept
   ? `<p class="keep">${rich('Your progress is saved on this device. [See or delete it](profile.html)')}</p>`
   : `<p class="keep">${t('Your progress will be lost when you close this tab.')} <button type="button" class="link" id="keep" data-do="keep">${t('Keep it on this device')}</button></p>`;
@@ -238,7 +242,7 @@ document.addEventListener('keydown', ev => {
 window.U = {
   page, S, esc, t, rich, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, CHILDREN, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
-  lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, scene, street, keepBar,
+  lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, street, starts, keepBar, link, RULES,
   start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = decodeURIComponent(location.hash.slice(1)); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
 };
 });

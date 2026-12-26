@@ -58,6 +58,9 @@ const PAGES = {
     ['Drawings', ['The street, the people and the small signs were drawn for Imminent. We use no stock pictures.']]
   ]]
 };
+/* One line for the page header. */
+const LINES = { privacy: t('What is saved on your device, data, microphone, tracking'), terms: t('The rules for using Imminent'), disclaimer: t('Not legal advice, not a government website'), accessibility: t('Keyboard, screen reader, large text'), about: t('Who makes Imminent, how we check groups, report an error'), credits: t('Fonts, map and data') };
 const [title, lead, rows] = PAGES[U.page];
-U.start(() => `<section class="plain"><div class="in"><h1>${t(title)}</h1><p class="lead">${t(lead)}</p></div></section>${rows.map(([h, text], i) => `<section class="in read info ${i === rows.length - 1 ? 'last' : ''}"><h2>${t(h)}</h2><div>${text.map(show).join('')}</div></section>`).join('')}`);
+U.start(() => U.header(t(title), LINES[U.page], ART.small(5) + ART.person) + U.reader(`<p class="lead">${t(lead)}</p>${rows.map(([h, text]) => `<section class="info"><h2>${t(h)}</h2>${text.map(show).join('')}</section>`).join('')}`,
+  `<div class="card"><h2>${t('About Imminent')}</h2><ul class="plain-list">${U.RULES.map(k => `<li>${U.link(k)}</li>`).join('')}</ul></div>`));
 });

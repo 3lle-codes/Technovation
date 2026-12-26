@@ -1,4 +1,5 @@
 /* Runs every check in tests/checks.js in a real browser, on a phone size and a computer size.
+   One size only: WIDTH=360 npm test. Three of those can run at the same time, which is faster.
    Run: npm test   (needs Playwright: npm install, then npx playwright install chromium) */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -15,7 +16,7 @@ const server = http.createServer((req, res) => {
   const base = `http://localhost:${server.address().port}/`, browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   let failed = 0;
   try {
-    for (const width of [360, 768, 1280]) for (const c of CHECKS) {
+    for (const width of process.env.WIDTH ? [+process.env.WIDTH] : [360, 768, 1280]) for (const c of CHECKS) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' }), page = await context.newPage(), errors = [];
       page.on('pageerror', e => errors.push(e.message));
       if (c.local) await context.addInitScript(d => { for (const k in d) localStorage.setItem(k, d[k]); }, c.local);
