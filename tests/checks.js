@@ -125,9 +125,10 @@ const CHECKS = [
   { name: 'recording', url: 'language.html#speak', run: async () => { const q = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms)); q('#rec').click(); for (let i = 0; i < 40 && !/Stop/.test(q('#rec').textContent) && !q('.problem'); i++) await wait(100); await wait(300); const on = /Stop/.test(q('#rec').textContent); if (on) { q('#rec').click(); await wait(500); } return [[on ? !!q('#clip') : !!q('.problem'), on ? 'records and plays back' : 'explains why the microphone did not start']]; } },
   { name: 'build your journey', url: 'journey.html#plan', run: async () => {
     const q = s => document.querySelector(s), next = () => q('[data-form=plan] .btn').click(), rows = [];
-    next(); rows.push([!!q('.problem'), 'an empty answer is explained']);
-    q('#arrival-new').click(); next(); ['housing', 'work', 'english'].forEach(n => q('#needs-' + n).click()); rows.push([q('#needs-legal').disabled, 'three needs at most']); next();
-    q('#children-no').click(); next(); q('#lv-A2').click(); next(); q('#county').value = '916-555-0100'; next(); rows.push([!!q('.problem'), 'phone numbers are refused']);
+    const screen = () => { const h = [...document.querySelectorAll('main h2')]; rows.push([h.length === 1 && document.querySelectorAll('.bar i').length === 5 && /Question \d of 5/.test(q('#where').textContent), 'one question, and a bar with five parts: ' + h[0].textContent]); if (innerWidth >= 1024) rows.push([q('.asked .btn').getBoundingClientRect().bottom <= innerHeight, 'the Next button is visible without scrolling']); };
+    screen(); next(); rows.push([!!q('.problem'), 'an empty answer is explained']);
+    q('#arrival-new').click(); next(); screen(); ['housing', 'work', 'english'].forEach(n => q('#needs-' + n).click()); rows.push([q('#needs-legal').disabled, 'three needs at most']); next();
+    screen(); q('#children-no').click(); next(); screen(); q('#lv-A2').click(); next(); screen(); q('#county').value = '916-555-0100'; next(); rows.push([!!q('.problem'), 'phone numbers are refused']);
     q('#county').value = 'Yolo County, CA'; next();
     const order = U.order().map(r => r.task.id);
     rows.push([order.slice(0, 3).join() === 'understand-area,find-services,find-housing-help', 'the order follows the answers']); rows.push([order.at(-1) === 'school-enrollment', 'school moves to the end']); rows.push([document.querySelectorAll('.plan li').length === 6 && U.S.county === 'Yolo County, CA', 'the plan is shown and saved']);
