@@ -24,11 +24,12 @@ if (require.main === module) {
   const cell = x => `"${String(x).replace(/"/g, '""')}"`; let problems = 0;
   const marks = s => (s.match(/\{\w+\}|\]\([^)]+\)|\*\*/g) || []).sort().join();
   for (const lang of ['es', 'ko', 'zh']) {
-    let list = {}; new Function('Imminent', read(`js/lang/${lang}.js`))({ add: x => { list = x; } });
-    for (const text of all.keys()) { if (!list[text]) { problems++; console.log(`${lang}: no translation for "${text}"`); } else if (marks(text) !== marks(list[text])) { problems++; console.log(`${lang}: a link or {word} is different in "${text}"`); } }
+    let list = {}, waiting = 0; new Function('Imminent', read(`js/lang/${lang}.js`))({ add: x => { list = x; } });
+    for (const text of all.keys()) { if (list[text] === '') waiting++; else if (!list[text]) { problems++; console.log(`${lang}: not in the list "${text}"`); } else if (marks(text) !== marks(list[text])) { problems++; console.log(`${lang}: a link or {word} is different in "${text}"`); } }
     for (const text of Object.keys(list)) if (!all.has(text)) { problems++; console.log(`${lang}: not used any more "${text}"`); }
     /* The first character lets Excel read Korean and Chinese letters. */
-    fs.writeFileSync(path.join(__dirname, `${lang}.csv`), '\ufeff' + [['Where', 'English', 'Translation', 'Better translation (reviewer)', 'Checked by'], ...[...all].map(([text, where]) => [where, text, list[text] || '', '', ''])].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n');
+    fs.writeFileSync(path.join(__dirname, `${lang}.csv`), '\ufeff' + [['Where', 'English', 'Translation', 'Better translation (reviewer)', 'Checked by'], ...[...all].map(([text, where]) => [where, text, list[text] || 'NEEDS TRANSLATION', '', ''])].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n');
+    if (waiting) console.log(`${lang}: ${waiting} of ${all.size} sentences need translation`);
   }
-  console.log(problems ? `${problems} problems` : `All ${all.size} sentences are translated in 3 languages.`); process.exit(problems ? 1 : 0);
+  console.log(problems ? `${problems} problems` : `All ${all.size} sentences are in the 3 language files.`); process.exit(problems ? 1 : 0);
 }

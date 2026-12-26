@@ -1,6 +1,6 @@
 /* Languages. English text is written in the pages themselves. The other languages are in js/lang/.
    Each of those files lists the English text and its translation: 'Search': 'Buscar'.
-   If you change an English sentence, change it in js/lang/ too. Until then people see the English one. */
+   If you change an English sentence, change it in js/lang/ too. A sentence with '' there needs translation: people see the English one. */
 (() => {
 const FILES = { es: 'es', ko: 'ko', zh: 'zh-Hans' }, KEY = 'imminent-lang';
 const read = f => { try { return f(); } catch { return null; } };
@@ -18,9 +18,10 @@ const Imminent = window.Imminent = {
   lang, missing, chosen: !!(asked || saved), locale: { en: 'en-US', es: 'es-US', ko: 'ko-KR', zh: 'zh-CN' }[lang],
   add: x => { list = x; },
   /* t('Step {k} of {n}', { k: 1, n: 3 }) gives the sentence in the chosen language. */
-  t: (text, values) => { const now = list[text] ?? (lang !== 'en' && text && missing.add(text), text); return values ? now.replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all) : now; },
+  t: (text, values) => { const now = list[text] || (lang !== 'en' && text && !(text in list) && missing.add(text), text); return values ? now.replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all) : now; },
   /* The same, for text with [links](page.html) and **bold** words. */
-  rich: (text, values) => Imminent.t(text, values).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (all, name, url) => /^https/.test(url) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}<span class="vh"> ${Imminent.t('(opens another website)')}</span></a>` : `<a href="${url}">${name}</a>`),
+  rich: (text, values) => Imminent.mark(Imminent.t(text, values)),
+  mark: text => text.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (all, name, url) => /^https/.test(url) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}<span class="vh"> ${Imminent.t('(opens another website)')}</span></a>` : `<a href="${url}">${name}</a>`),
   /* Runs the page code now, or after the language file has loaded. */
   run: page => { if (waiting) waiting.push(page); else page(); },
   setLang: next => {

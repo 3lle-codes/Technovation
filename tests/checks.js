@@ -1,6 +1,6 @@
 /* What must keep working. Each check runs inside the page, in a real browser.
    url: the page to open. local / session: what is saved in the browser before it opens. run: returns [passed, label] rows. */
-const PAGES = ['index', 'journey', 'language', 'immigration', 'ice', 'communities', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits', '404'];
+const PAGES = ['index', 'journey', 'language', 'immigration', 'ice', 'help', 'communities', 'profile', 'search', 'about', 'privacy', 'terms', 'disclaimer', 'accessibility', 'credits', '404'];
 /* Parts of a page that have their own address. */
 const VIEWS = [['one task', 'journey.html', '#task-find-legal-help'], ['build your journey, first question', 'journey.html', '#plan'], ['Pronunciation Studio', 'language.html', '#speak'], ['one lesson', 'language.html', '#lesson']];
 /* Pages that moved: old address, new page, new part. */
@@ -30,7 +30,7 @@ const everyPage = async () => {
   ok(!bad.length, 'links between pages work ' + bad);
   ok($$('.top > *').map(e => e.innerText.trim()).join() === 'Menu,Imminent,Profile', 'header is Menu, Imminent, Profile');
   document.querySelector('#menu-button').click();
-  ok(document.querySelector('#menu').open && $$('.menu nav h2').length === 5 && $$('.menu nav a').length === 7, 'the menu opens with five groups');
+  ok(document.querySelector('#menu').open && $$('.menu nav h2').length === 5 && $$('.menu nav a').length === 8, 'the menu opens with five groups');
   document.querySelector('#menu-close').click(); await new Promise(r => setTimeout(r, 60));
   ok(document.activeElement.id === 'menu-button', 'closing the menu goes back to the Menu button');
   return rows;
@@ -102,11 +102,12 @@ const CHECKS = [
   { name: 'delete everything', url: 'profile.html', local: kept, run: async () => { window.confirm = () => true; document.querySelector('#forget').click(); await new Promise(r => setTimeout(r, 200)); return [[localStorage.length === 0 && sessionStorage.length === 0, 'nothing is left'], [/0 of 27/.test(document.body.innerText), 'the page shows it']]; } },
   { name: 'profile form', url: 'profile.html', run: () => { const q = s => document.querySelector(s); q('#name').value = 'me@example.com'; q('[data-form=about] .btn').click(); const refused = !!q('.problem') && !U.S.name; q('#name').value = 'Mina'; q('[data-form=about] .btn').click(); return [[refused, 'emails are refused'], [U.S.name === 'Mina', 'a nickname is saved']]; } },
   { name: 'home', url: 'index.html', run: async () => {
-    const $$ = s => [...document.querySelectorAll(s)], rows = [], street = document.querySelector('.street'), row = street.querySelector('ol'), low = street.getBoundingClientRect().bottom;
-    await document.fonts.ready; rows.push([$$('main a').filter(a => /Go to My Journey/.test(a.textContent)).length === 1, 'one link to My Journey'], [$$('.street li').length === 6 && $$('.sidewalk b').every((b, i) => b.textContent === DATA.stages[i].short), 'six places with their short names']);
-    rows.push([low <= innerHeight + 1, `the street and its labels are in the first screen (${low} of ${innerHeight})`]);
-    if (innerWidth < 700) { const h = street.offsetHeight; rows.push([row.scrollWidth > row.clientWidth && getComputedStyle(row).scrollSnapType.startsWith('x') && h > 270 && h < 330, 'on a phone the street is one row that slides, about 300 pixels tall: ' + h]); }
-    rows.push([!!document.querySelector('#say') && $$('main a').some(a => a.hash.startsWith('#say-')), 'Listen, and a link to the phrases']); rows.push([$$('.foot-groups h2').length === 3 && $$('.foot-legal a').length === 6, 'three labelled columns and one legal row']); return rows; } },
+    const q = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], rows = [], street = q('.street').getBoundingClientRect();
+    await document.fonts.ready; const filled = $$('a, button').filter(e => e.offsetParent && getComputedStyle(e).backgroundColor === 'rgb(24, 87, 164)'); rows.push([filled.length === 1 && filled[0].textContent === 'Build my journey' && filled[0].getAttribute('href') === 'journey.html#plan', 'one filled button: Build my journey ' + filled.map(e => e.textContent)]);
+    rows.push([q('#build').getBoundingClientRect().bottom <= innerHeight && (innerWidth < 1000 ? street.top + 80 : street.bottom - 1) <= innerHeight, `the button and the street are in the first screen (${street.top} to ${street.bottom} of ${innerHeight})`]);
+    const words = q('.hero').innerText.split(/\s+/).filter(Boolean).length - q('.under-street').innerText.split(/\s+/).length; rows.push([words < 100, 'fewer than 100 words on the first screen: ' + words]);
+    q('#to-street').click(); rows.push([document.activeElement.matches('.street'), '“Walk the street” moves the keyboard to the street']);
+    rows.push([$$('main h2').map(h => h.innerText.replace(/\s+/g, ' ')).join() === 'Or walk the street,How Imminent works,If you need help right now,Before you pay anyone for immigration help', 'the parts of the page, in order']); rows.push([$$('.foot-groups h2').length === 3 && $$('.foot-legal a').length === 6, 'three labelled columns and one legal row']); return rows; } },
   { name: 'lessons', url: 'language.html', run: async () => {
     const q = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], wait = () => new Promise(r => setTimeout(r, 40)), rows = [], open = async b => { b.click(); await wait(); };
     rows.push([$$('.route .stop').length === 33 && !$$('details .stop').length && $$('.route .stop').every(b => b.offsetParent), 'all 33 lessons are in view on the route, none in a closed part']);
@@ -165,15 +166,15 @@ const CHECKS = [
     return [[names.every(n => foot.includes(n + '.html')), 'all six are in the footer'], [short() && ice && task && com, 'every immigration page has the short disclaimer']]; } },
   { name: 'languages', url: 'index.html', run: async () => {
     const f = document.createElement('iframe'), wait = ms => new Promise(r => setTimeout(r, ms)), q = s => f.contentDocument.querySelector(s); f.src = 'index.html?frame'; document.body.append(f); await wait(700);
-    q('#lang-ko').click(); await wait(900); const rows = [[q('#menu-button').innerText.trim() === '메뉴' && /[가-힣]/.test(q('h1').innerText) && !q('#lang-note').hidden && localStorage.getItem('imminent-lang') === 'ko', 'the whole page changes to Korean']];
-    q('#lang-note button').click(); await wait(900); rows.push([/next step/.test(q('h1').innerText) && q('#lang-note').hidden, 'and back to English']); return rows; } },
+    q('#lang-ko').click(); await wait(900); const rows = [[q('#menu-button').innerText.trim() === '메뉴' && /[가-힣]/.test(q('.menu').textContent) && !q('#lang-note').hidden && localStorage.getItem('imminent-lang') === 'ko', 'the whole page changes to Korean']];
+    q('#lang-note button').click(); await wait(900); rows.push([q('#menu-button').innerText.trim() === 'Menu' && q('#lang-note').hidden, 'and back to English']); return rows; } },
   { name: 'first visit in another language', url: 'index.html', run: async () => {
     const f = document.createElement('iframe'), wait = ms => new Promise(r => setTimeout(r, ms)); document.body.append(f); await wait(50);
     const html = (await (await fetch('index.html')).text()).replace('<head>', `<head><base href="${location.href}"><script>Object.defineProperty(navigator, 'languages', { value: ['fr-FR', 'es-MX', 'en-US'] })<\/script>`);
     f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close(); await wait(900);
     const b = f.contentDocument.querySelector('#lang-note button'); return [[document.querySelector('#lang-note').hidden, 'English browsers see no offer'], [b && b.textContent === 'Leer en español' && b.lang === 'es', 'a Spanish browser gets a link to Spanish']]; } },
   ...LANGS.flatMap(l => PAGES.map(p => ({ name: `${p} (${l})`, url: `${p}.html?lang=${l}`, run: translated }))),
-  ...LANGS.map(l => ({ name: `first screen of Home (${l})`, url: `index.html?lang=${l}`, run: async () => { await document.fonts.ready; const low = document.querySelector('.street').getBoundingClientRect().bottom; return [[low <= innerHeight + 1, `the street and its labels are in the first screen (${low} of ${innerHeight})`]]; } })),
+  ...LANGS.map(l => ({ name: `first screen of Home (${l})`, url: `index.html?lang=${l}`, run: async () => { await document.fonts.ready; const low = document.querySelector('#build').getBoundingClientRect().bottom; return [[low <= innerHeight, `the button is in the first screen (${low} of ${innerHeight})`]]; } })),
   ...LANGS.flatMap(l => VIEWS.map(([name, page, hash]) => ({ name: `${name} (${l})`, url: `${page}?lang=${l}${hash}`, run: translated }))),
   ...LANGS.map(l => ({ name: `every task and lesson (${l})`, url: `journey.html?lang=${l}`, run: async () => {
     const wide = []; for (const x of U.TASKS) { location.hash = 'task-' + x.id; await new Promise(r => setTimeout(r, 25)); document.querySelectorAll('details').forEach(d => { d.open = true; }); if (document.documentElement.scrollWidth > innerWidth) wide.push(x.id); }

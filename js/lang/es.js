@@ -341,7 +341,6 @@ Imminent.add({
 'This is general information, not legal advice. We can’t tell you which form to file, if you qualify, or what to do in your case. A licensed attorney or a DOJ-accredited representative can. [Read the disclaimer](disclaimer.html)': 'Esta es información general, no asesoría legal. No podemos decirle qué formulario presentar, si califica ni qué hacer en su caso. Un abogado con licencia o un representante acreditado por el DOJ sí puede. [Lea el aviso legal](disclaimer.html)',
 'Stages of My Journey': 'Etapas de Mi recorrido',
 '{n} of {all} done': '{n} de {all} hechas',
-'All done': 'Todo hecho',
 'Your progress is saved on this device. [See or delete it](profile.html)': 'Su progreso está guardado en este dispositivo. [Verlo o borrarlo](profile.html)',
 'Your progress will be lost when you close this tab.': 'Su progreso se perderá cuando cierre esta pestaña.',
 'Keep it on this device': 'Guardarlo en este dispositivo',
@@ -407,23 +406,14 @@ Imminent.add({
 
 /* Home */
 'Immigration Support': 'Apoyo migratorio',
-'Find a real lawyer or accredited representative.': 'Encuentre un abogado o representante acreditado de verdad.',
 'ICE information': 'Información sobre ICE',
-'Official pages and guides to your rights.': 'Páginas oficiales y guías sobre sus derechos.',
 'Language Learning': 'Aprendizaje de idiomas',
 'Phrases for the store, the bus and the doctor.': 'Frases para la tienda, el autobús y el médico.',
 'Communities': 'Comunidades',
-'{n} real groups around Sacramento.': '{n} grupos reales en la zona de Sacramento.',
 'Build your journey': 'Arme su recorrido',
 'Answer five questions. We put the tasks in your order.': 'Responda cinco preguntas. Ponemos las tareas en su orden.',
-'Know your next step in the United States.': 'Conozca su próximo paso en Estados Unidos.',
 'Continue: {task}': 'Continuar: {task}',
 'Start: {task}': 'Empezar: {task}',
-'You finished every task. See your journey': 'Usted terminó todas las tareas. Vea su recorrido',
-'When a task gets hard': 'Cuando una tarea se pone difícil',
-'Each hard task gives you words to say out loud, and people who can help.': 'Cada tarea difícil le da palabras para decir en voz alta y personas que pueden ayudar.',
-'Go to My Journey →': 'Ir a Mi recorrido →',
-'Every task has a way forward': 'Cada tarea tiene una salida',
 
 /* Immigration Support and ICE */
 'Find legal help': 'Encontrar ayuda legal',
@@ -996,7 +986,6 @@ Imminent.add({
 'Community': 'Comunidad',
 'Get help': 'Obtener ayuda',
 'Learn and meet people': 'Aprender y conocer gente',
-'See the phrases for “{task}”': 'Ver las frases para “{task}”',
 
 /* Menu */
 'Learn English': 'Aprender inglés',
@@ -1026,5 +1015,39 @@ Imminent.add({
 'More in this topic': 'Más de este tema',
 
 /* Immigration and ICE */
-'Immigration Support →': 'Apoyo migratorio →'
+'Immigration Support →': 'Apoyo migratorio →',
+
+/* Needs translation: a person has not translated these yet, so people see the English. Write the translation between the empty quotes. */
+'Help lines by county': '',
+'Answer five questions': '',
+'When you arrived, what you need first, your English, and where you live. Skip any question you prefer not to answer.': '',
+'Get your first steps': '',
+'A short list in a sensible order. Each step says what to bring and where to get real help.': '',
+'Check them off at your own pace': '',
+'Come back any time. On a shared computer, your list is erased when you close the tab unless you choose “Keep it on this device”.': '',
+'Settling in the United States? Start with five questions.': '',
+'We’ll turn your answers into a short list of what to do first, near where you live. It takes about 2 minutes. You don’t need an account.': '',
+'Build my journey': '',
+'Already know what you need? Walk the street': '',
+'Private by default. We never ask about your immigration status.': '',
+'Or walk the street': '',
+'Each building is one part of settling in. Use the left and right arrow keys, or tap a building.': '',
+'How Imminent works': '',
+'If you need help right now': '',
+'In an emergency, call [911](tel:911).': '',
+'For food, shelter or other local help, call [2-1-1](tel:211). It is free, and help is available in other languages. If you are hard of hearing, call [7-1-1](tel:711) and ask to be connected to 2-1-1.': '',
+'If you are thinking about hurting yourself, call or text [988](tel:988).': '',
+'More help lines for your county': '',
+'Before you pay anyone for immigration help': '',
+'In the United States, only a lawyer, or an accredited representative who works for an organization recognized by the Department of Justice, can give you legal advice about immigration. A “notario” or “notary public” here is not a lawyer. Official government forms are free.': '',
+'How to find real help and avoid scams': '',
+'Imminent is also in <span lang="es">Español</span>, <span lang="ko">한국어</span> and <span lang="zh-Hans">中文</span>. Open the menu to change language.': '',
+'Every county': '',
+'[2-1-1](tel:211) is free and available in other languages. If you are hard of hearing, call [7-1-1](tel:711) and ask to be connected to 2-1-1. In an emergency, call [911](tel:911). For emotional crisis, call or text [988](tel:988).': '',
+'Call [2-1-1](tel:211), or [(916) 498-1000](tel:+19164981000), or [(844) 546-1464](tel:+18445461464). 24-hour mental health crisis line: [(888) 881-4881](tel:+18888814881). WEAVE 24-hour crisis line: [(916) 920-2952](tel:+19169202952).': '',
+'Call [2-1-1](tel:211). You can also search at [211sacramento.org](https://www.211sacramento.org).': '',
+'Call [2-1-1](tel:211). You can also search at [211connectingpoint.org](https://211connectingpoint.org).': '',
+'Call [2-1-1](tel:211).': '',
+'2-1-1 works here only during disasters. For food, shelter and other help, search [Findhelp](https://www.findhelp.org).': '',
+'Phone numbers for urgent and local help': '',
 });

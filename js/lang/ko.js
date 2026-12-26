@@ -341,7 +341,6 @@ Imminent.add({
 'This is general information, not legal advice. We can’t tell you which form to file, if you qualify, or what to do in your case. A licensed attorney or a DOJ-accredited representative can. [Read the disclaimer](disclaimer.html)': '이것은 일반적인 정보이며 법률 자문이 아닙니다. 어떤 양식을 제출할지, 자격이 되는지, 내 사건에서 무엇을 해야 하는지는 알려 드릴 수 없습니다. 면허가 있는 변호사나 DOJ(미국 법무부) 공인 대리인은 알려 줄 수 있습니다. [면책 안내 읽기](disclaimer.html)',
 'Stages of My Journey': '내 여정의 단계',
 '{n} of {all} done': '{all}개 중 {n}개 완료',
-'All done': '모두 완료',
 'Your progress is saved on this device. [See or delete it](profile.html)': '진행 상황이 이 기기에 저장되어 있습니다. [보기 또는 삭제](profile.html)',
 'Your progress will be lost when you close this tab.': '이 탭을 닫으면 진행 상황이 사라집니다.',
 'Keep it on this device': '이 기기에 저장하기',
@@ -407,23 +406,14 @@ Imminent.add({
 
 /* Home */
 'Immigration Support': '이민 지원',
-'Find a real lawyer or accredited representative.': '진짜 변호사나 공인 대리인을 찾으세요.',
 'ICE information': 'ICE 정보',
-'Official pages and guides to your rights.': '공식 페이지와 내 권리에 관한 안내.',
 'Language Learning': '언어 학습',
 'Phrases for the store, the bus and the doctor.': '가게, 버스, 병원에서 쓰는 표현.',
 'Communities': '커뮤니티',
-'{n} real groups around Sacramento.': '새크라멘토 지역의 실제 단체 {n}곳.',
 'Build your journey': '내 여정 만들기',
 'Answer five questions. We put the tasks in your order.': '질문 다섯 개에 답하면 나에게 맞는 순서로 할 일을 정리해 드립니다.',
-'Know your next step in the United States.': '미국 생활, 다음에 할 일을 알아보세요.',
 'Continue: {task}': '계속하기: {task}',
 'Start: {task}': '시작하기: {task}',
-'You finished every task. See your journey': '모든 할 일을 마쳤습니다. 내 여정 보기',
-'When a task gets hard': '할 일이 어려울 때',
-'Each hard task gives you words to say out loud, and people who can help.': '어려운 할 일에는 소리 내어 말할 문장과 도와줄 수 있는 사람이 함께 나옵니다.',
-'Go to My Journey →': '내 여정으로 가기 →',
-'Every task has a way forward': '모든 할 일에는 방법이 있습니다',
 
 /* Immigration Support and ICE */
 'Find legal help': '법률 도움 찾기',
@@ -996,7 +986,6 @@ Imminent.add({
 'Community': '커뮤니티',
 'Get help': '도움 받기',
 'Learn and meet people': '배우고 사람 만나기',
-'See the phrases for “{task}”': '“{task}”에 쓰는 표현 보기',
 
 /* Menu */
 'Learn English': '영어 배우기',
@@ -1026,5 +1015,39 @@ Imminent.add({
 'More in this topic': '이 주제의 다른 수업',
 
 /* Immigration and ICE */
-'Immigration Support →': '이민 지원 →'
+'Immigration Support →': '이민 지원 →',
+
+/* Needs translation: a person has not translated these yet, so people see the English. Write the translation between the empty quotes. */
+'Help lines by county': '',
+'Answer five questions': '',
+'When you arrived, what you need first, your English, and where you live. Skip any question you prefer not to answer.': '',
+'Get your first steps': '',
+'A short list in a sensible order. Each step says what to bring and where to get real help.': '',
+'Check them off at your own pace': '',
+'Come back any time. On a shared computer, your list is erased when you close the tab unless you choose “Keep it on this device”.': '',
+'Settling in the United States? Start with five questions.': '',
+'We’ll turn your answers into a short list of what to do first, near where you live. It takes about 2 minutes. You don’t need an account.': '',
+'Build my journey': '',
+'Already know what you need? Walk the street': '',
+'Private by default. We never ask about your immigration status.': '',
+'Or walk the street': '',
+'Each building is one part of settling in. Use the left and right arrow keys, or tap a building.': '',
+'How Imminent works': '',
+'If you need help right now': '',
+'In an emergency, call [911](tel:911).': '',
+'For food, shelter or other local help, call [2-1-1](tel:211). It is free, and help is available in other languages. If you are hard of hearing, call [7-1-1](tel:711) and ask to be connected to 2-1-1.': '',
+'If you are thinking about hurting yourself, call or text [988](tel:988).': '',
+'More help lines for your county': '',
+'Before you pay anyone for immigration help': '',
+'In the United States, only a lawyer, or an accredited representative who works for an organization recognized by the Department of Justice, can give you legal advice about immigration. A “notario” or “notary public” here is not a lawyer. Official government forms are free.': '',
+'How to find real help and avoid scams': '',
+'Imminent is also in <span lang="es">Español</span>, <span lang="ko">한국어</span> and <span lang="zh-Hans">中文</span>. Open the menu to change language.': '',
+'Every county': '',
+'[2-1-1](tel:211) is free and available in other languages. If you are hard of hearing, call [7-1-1](tel:711) and ask to be connected to 2-1-1. In an emergency, call [911](tel:911). For emotional crisis, call or text [988](tel:988).': '',
+'Call [2-1-1](tel:211), or [(916) 498-1000](tel:+19164981000), or [(844) 546-1464](tel:+18445461464). 24-hour mental health crisis line: [(888) 881-4881](tel:+18888814881). WEAVE 24-hour crisis line: [(916) 920-2952](tel:+19169202952).': '',
+'Call [2-1-1](tel:211). You can also search at [211sacramento.org](https://www.211sacramento.org).': '',
+'Call [2-1-1](tel:211). You can also search at [211connectingpoint.org](https://211connectingpoint.org).': '',
+'Call [2-1-1](tel:211).': '',
+'2-1-1 works here only during disasters. For food, shelter and other help, search [Findhelp](https://www.findhelp.org).': '',
+'Phone numbers for urgent and local help': '',
 });

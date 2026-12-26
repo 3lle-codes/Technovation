@@ -341,7 +341,6 @@ Imminent.add({
 'This is general information, not legal advice. We can’t tell you which form to file, if you qualify, or what to do in your case. A licensed attorney or a DOJ-accredited representative can. [Read the disclaimer](disclaimer.html)': '这是一般信息，不是法律建议。我们不能告诉你该提交哪种表格、你是否符合条件，或者你的案件该怎么办。持牌律师或司法部（DOJ）认证代表可以。[阅读免责声明](disclaimer.html)',
 'Stages of My Journey': '“我的旅程”的各个阶段',
 '{n} of {all} done': '已完成 {n}/{all}',
-'All done': '全部完成',
 'Your progress is saved on this device. [See or delete it](profile.html)': '你的进度保存在这台设备上。[查看或删除](profile.html)',
 'Your progress will be lost when you close this tab.': '关闭这个标签页后，你的进度会丢失。',
 'Keep it on this device': '保存在这台设备上',
@@ -407,23 +406,14 @@ Imminent.add({
 
 /* Home */
 'Immigration Support': '移民支持',
-'Find a real lawyer or accredited representative.': '找到真正的律师或认证代表。',
 'ICE information': 'ICE 信息',
-'Official pages and guides to your rights.': '官方网页和关于你的权利的指南。',
 'Language Learning': '语言学习',
 'Phrases for the store, the bus and the doctor.': '在商店、公交车上和看病时用的句子。',
 'Communities': '社区',
-'{n} real groups around Sacramento.': '萨克拉门托地区的 {n} 个真实团体。',
 'Build your journey': '规划你的旅程',
 'Answer five questions. We put the tasks in your order.': '回答五个问题。我们按适合你的顺序排列任务。',
-'Know your next step in the United States.': '了解你在美国的下一步。',
 'Continue: {task}': '继续：{task}',
 'Start: {task}': '开始：{task}',
-'You finished every task. See your journey': '你完成了所有任务。看看你的旅程',
-'When a task gets hard': '当任务变难时',
-'Each hard task gives you words to say out loud, and people who can help.': '每项较难的任务都有可以大声说出来的句子，还有可以帮忙的人。',
-'Go to My Journey →': '前往“我的旅程”→',
-'Every task has a way forward': '每项任务都有办法',
 
 /* Immigration Support and ICE */
 'Find legal help': '寻找法律帮助',
@@ -996,7 +986,6 @@ Imminent.add({
 'Community': '社区',
 'Get help': '获得帮助',
 'Learn and meet people': '学习与结识朋友',
-'See the phrases for “{task}”': '查看“{task}”的常用句子',
 
 /* Menu */
 'Learn English': '学英语',
@@ -1026,5 +1015,39 @@ Imminent.add({
 'More in this topic': '本主题的更多课程',
 
 /* Immigration and ICE */
-'Immigration Support →': '移民支持 →'
+'Immigration Support →': '移民支持 →',
+
+/* Needs translation: a person has not translated these yet, so people see the English. Write the translation between the empty quotes. */
+'Help lines by county': '',
+'Answer five questions': '',
+'When you arrived, what you need first, your English, and where you live. Skip any question you prefer not to answer.': '',
+'Get your first steps': '',
+'A short list in a sensible order. Each step says what to bring and where to get real help.': '',
+'Check them off at your own pace': '',
+'Come back any time. On a shared computer, your list is erased when you close the tab unless you choose “Keep it on this device”.': '',
+'Settling in the United States? Start with five questions.': '',
+'We’ll turn your answers into a short list of what to do first, near where you live. It takes about 2 minutes. You don’t need an account.': '',
+'Build my journey': '',
+'Already know what you need? Walk the street': '',
+'Private by default. We never ask about your immigration status.': '',
+'Or walk the street': '',
+'Each building is one part of settling in. Use the left and right arrow keys, or tap a building.': '',
+'How Imminent works': '',
+'If you need help right now': '',
+'In an emergency, call [911](tel:911).': '',
+'For food, shelter or other local help, call [2-1-1](tel:211). It is free, and help is available in other languages. If you are hard of hearing, call [7-1-1](tel:711) and ask to be connected to 2-1-1.': '',
+'If you are thinking about hurting yourself, call or text [988](tel:988).': '',
+'More help lines for your county': '',
+'Before you pay anyone for immigration help': '',
+'In the United States, only a lawyer, or an accredited representative who works for an organization recognized by the Department of Justice, can give you legal advice about immigration. A “notario” or “notary public” here is not a lawyer. Official government forms are free.': '',
+'How to find real help and avoid scams': '',
+'Imminent is also in <span lang="es">Español</span>, <span lang="ko">한국어</span> and <span lang="zh-Hans">中文</span>. Open the menu to change language.': '',
+'Every county': '',
+'[2-1-1](tel:211) is free and available in other languages. If you are hard of hearing, call [7-1-1](tel:711) and ask to be connected to 2-1-1. In an emergency, call [911](tel:911). For emotional crisis, call or text [988](tel:988).': '',
+'Call [2-1-1](tel:211), or [(916) 498-1000](tel:+19164981000), or [(844) 546-1464](tel:+18445461464). 24-hour mental health crisis line: [(888) 881-4881](tel:+18888814881). WEAVE 24-hour crisis line: [(916) 920-2952](tel:+19169202952).': '',
+'Call [2-1-1](tel:211). You can also search at [211sacramento.org](https://www.211sacramento.org).': '',
+'Call [2-1-1](tel:211). You can also search at [211connectingpoint.org](https://211connectingpoint.org).': '',
+'Call [2-1-1](tel:211).': '',
+'2-1-1 works here only during disasters. For food, shelter and other help, search [Findhelp](https://www.findhelp.org).': '',
+'Phone numbers for urgent and local help': '',
 });
