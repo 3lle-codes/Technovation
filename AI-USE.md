@@ -75,3 +75,17 @@ AI also helped with earlier versions of the site. The git history shows some of 
 
 **Alessandra does**
 - She, or someone on her team, opened and merged the pull requests. AI did not.
+
+## Layout pass (December 25, 2026)
+
+**Alessandra decided**
+- What was wrong, from her own review of a recording: empty left columns, tall blue bands, hidden content, pages that repeat each other, too much space.
+- The 8 steps, their order, and the check for each one. What must stay: the street, the logo, the blue colors, the header.
+
+**AI built**
+- The code, styles, tests and short interface text for the 8 steps, and the Spanish, Korean and Chinese for it.
+- One new small drawing: a sheet of paper with the word "Rights", for ICE information.
+
+**AI chose, and Alessandra can change**
+- The short names under the street: First steps, Legal help, Housing, School, Work, Community.
+- What the new My Journey overview looks like, and that all lessons show on one route.
