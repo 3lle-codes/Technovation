@@ -15,7 +15,7 @@ No game kit, icon set, photo or picture from a website was used. Kenney's Tiny T
 | `building-school.png` | original, drawn in code by `draw.js` |
 | `building-welcome.png` | original, drawn in code by `draw.js` |
 | `building-workshop.png` | original, drawn in code by `draw.js` |
-| `ground.png` | original, drawn in code by `draw.js` |
+| `ground.png`, `grass.png`, `lamp.png`, `lamp-banner.png` | original, drawn in code by `draw.js` |
 | `helper-cafe.png` | original, drawn in code by `draw.js` |
 | `helper-center.png` | original, drawn in code by `draw.js` |
 | `helper-clinic.png` | original, drawn in code by `draw.js` |
