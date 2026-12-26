@@ -17,6 +17,12 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 | 7. Languages (Spanish, Korean, Chinese page text) | Done. Every page is translated by computer and says so. Native speakers still need to check `translations/*.csv` |
 | 8. Testing and launch kit, then STOP | Testing is done. Alessandra asked to remove the launch kit on December 24, 2026, because she does not need it now. It is in git history (commit 95093f0) if she wants it back. Nothing was sent or posted |
 
+## Content and journey (December 25, 2026)
+
+Branch `content-and-journey`, made from the public version `617ce9d` (after pull request 29). One commit for each step. **Not merged and not on the public website. Do not merge or deploy until Alessandra says so.**
+
+Baseline before any change: `npm test` passed all 333 check runs (111 checks, each at 360, 768 and 1280 px).
+
 ## Layout pass (December 25, 2026)
 
 Branch `layout-pass`, made from the public version after pull request 28. All 8 steps are done, one commit each. **Not merged and not on the public website. Do not merge or deploy until Alessandra says so.**
