@@ -8,7 +8,7 @@ December 26, 2026. Branch `rebuild-town`, built at commit 67f2062. Chromium only
 
 | Check | Result | Numbers |
 | --- | --- | --- |
-| Tests without a page list (`node --test tests/*.test.js`) | Pass | 84 of 84 |
+| Unit and flow tests (`node --test tests/*.test.js`) | Pass | 84 of 84 |
 | Browser checks at 360, 768 and 1280 px | **Fail** | 222 of 225 at each width. The 3 are bugs 1, 2 and 3 |
 | Errors in the console | Pass | none in the checks (blocked map pictures are not counted). See bugs 13 and 14 for broken addresses and damaged data |
 | axe at 390 and 1470 px (`node qa/axe.js`) | **Fail** | 158 views, 6 with a problem, all bug 4. axe could not decide about contrast in 27 views and about label text in 2 |
@@ -53,7 +53,7 @@ December 26, 2026. Branch `rebuild-town`, built at commit 67f2062. Chromium only
 11. **On a phone, the reveal starts with a large empty white box** (358 by 212 px at 390). The steps fill it over 4 seconds, and at half time it is still half empty. File: `css/town.css`, `.reveal-list`, rows are hidden but keep their space.
 12. **Two different totals.** With everything finished, My Plan and Imi say “26 of 26 done” and the Journey Book says “27 of 27 done”. On My Plan the buildings on the small map then turn pale, as if they were not part of the plan. Files: `js/pages/plan.js`, `js/rooms.js` `lines`.
 13. **A broken address stops the page.** `journey.html#%` is an empty page. `town.html#%` opens the town but it does not react. `book.html#%`, `mission.html#%`, `plan.html#%` and `index.html#%` show the page with an error in the console. Files: `js/town.js` `hash`, `js/pages/journey.js` `hash`, `js/core.js` `start`: `decodeURIComponent` without `try`.
-14. **Damaged tab data closes all rooms.** With `imminent.town` = `{"met":7}` in sessionStorage, every room fails with “met.includes is not a function” until the tab closes. The other seven kinds of damaged data were fine. File: `js/rooms.js`, `enter`.
+14. **Damaged tab data closes all rooms.** With `imminent.town` = `{"met":7}` in sessionStorage, every room fails with “met.includes is not a function” until the tab closes. Six other kinds of damaged data were fine. File: `js/rooms.js`, `enter`.
 15. **“Next” is the only button on the last thing a helper says**, also when there is only one bubble. It closes the talk, so “Close” or “See the steps” would be true. File: `js/rooms.js`, `sheet`.
 16. **The hint says “Arrow keys, or tap a building” on phones**, which have no arrow keys. The words are from the brief. File: `js/town.js`, `stage`.
 17. **Most helpers do not speak in sentences**: “Finding a place, renting rights, utilities”. The nine dialogues are not written, as the contract says. File: `data/town.js`, `about`.
@@ -84,7 +84,7 @@ December 26, 2026. Branch `rebuild-town`, built at commit 67f2062. Chromium only
 
 - Removed: the two checks of the street and the check of the first screen of My Journey. These parts no longer exist. The check of “first step” is covered by My Plan.
 - Moved to `plan.html#all`: own tasks, very long words, progress from the first version.
-- New: book, mission and town in all page and language checks; 14 checks for the town, rooms, List view, stamp, reveal, mission, keeping, calendar, friend link and offline; 3 checks that fail now (bugs 1 to 3). 225 checks, before 173.
+- New: book, mission and town in all page and language checks; 12 checks for the town, rooms, List view, stamp, reveal, mission, keeping, calendar, friend link and offline; 3 checks that fail now (bugs 1 to 3). 225 checks, before 173.
 - A check runs without the offline copy unless it has `worker: true`.
 - `.world` is not counted as text outside the screen, because the town is larger than the screen on purpose.
 
