@@ -79,7 +79,22 @@ const forget = async () => {
     indexedDB.deleteDatabase('imminent-community');
   } catch { /* nothing was saved */ }
   kept = false; asList = false; Object.assign(S, blank()); textSize(); tell('forgot');
+  await noOffline();
 };
+/* The offline copy (sw.js). It holds only the files of the site, never what a person typed. It starts when there is a plan or kept progress to open later. */
+const WORKER = navigator.serviceWorker && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) ? navigator.serviceWorker : null;
+const offline = () => { if (WORKER && (kept || window.ANSWERS?.done())) WORKER.register('sw.js').catch(() => { /* the site works without it */ }); };
+const noOffline = async () => {
+  if (!WORKER) return;
+  try {
+    const site = await WORKER.getRegistration(), busy = site?.installing;
+    if (busy) await new Promise(ok => { busy.addEventListener('statechange', ok, { once: true }); setTimeout(ok, 3000); });
+    await site?.unregister();
+    for (const name of await caches.keys()) if (name.startsWith('imminent-')) await caches.delete(name);
+  } catch { /* there was no copy */ }
+};
+if (document.readyState === 'complete') setTimeout(offline); else addEventListener('load', () => setTimeout(offline));
+window.addEventListener('imminent:kept', offline);
 /* Looks for things people should not type here: A-numbers, Social Security numbers, emails, phone numbers. */
 const PRIVATE = /\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w+|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|passport|alien registration|receipt number|case number/i;
 

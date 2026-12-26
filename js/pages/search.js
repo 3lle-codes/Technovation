@@ -10,6 +10,8 @@ const PAGES = [
   [A.plan, t('My Plan'), t('Today, this week, and all steps'), 'My Plan My Journey 27 tasks steps today this week this month'],
   [A.ask, t('Build your journey'), t('Questions that put the tasks in your order'), 'Build your journey questions Imi plan order'],
   [A.town, t('The Town'), t('Walk the town and visit its buildings'), 'The Town walk street buildings map'],
+  [A.book, t('Journey Book'), t('You get a stamp for each task you finish.'), 'Journey Book stamp stamps finished tasks done'],
+  [A.mission, t('Daily English mission'), t('3 short questions. No timer.'), 'Daily English mission questions quiz practice every day today'],
   [A.learn, t('Learn English'), t('Lessons with phrases for daily life'), 'Learn English Language Learning English lessons with phrases for daily life'],
   [A.pron, t('Pronunciation Studio'), t('Listen, speak and record yourself'), 'Pronunciation Studio Listen, speak and record yourself'],
   [A.find, t('Find help near me'), t('Real groups around Sacramento, event calendars and a map'), 'Find help near me Communities Community Circle Real groups around Sacramento, event calendars and a map Meet people, conversation groups'],

@@ -13,6 +13,8 @@ const isOwn = h => ['personal', 'personal-tasks', 'own-new'].includes(h) || h.st
 const toPlan = () => { if (place && !isOwn(place)) return false; location.replace(`${U.URLS.plan}${location.search}#${place || 'all'}`); return true; };
 if (new URLSearchParams(location.search).has('look') && !place) { location.replace(U.URLS.town + location.search); return; }
 if (toPlan()) return;
+/* A task opened in a room of the town (?from=town) goes back to that room. */
+const fromTown = new URLSearchParams(location.search).get('from') === 'town', townDoor = id => `${U.URLS.town}#${TOWN.of(id).id}`;
 /* The open task stays open until the address changes, also after it is finished. */
 let shown = {};
 const openTask = () => { if (shown.h !== place) shown = { h: place, task: pickTask() }; return shown.task; };
@@ -30,7 +32,7 @@ const stepper = t => {
   const k = at.step;
   /* One part of the bar for each step: finished, now, or later. */
   const bar = `<div class="bar" aria-hidden="true">${t.how.map((_, i) => `<i class="${isDone || done[i] ? 'done' : i === k ? 'now' : ''}"></i>`).join('')}</div>`;
-  if (k >= n) return `<p class="step-count">${tr('All {n} steps', { n })}</p>${bar}<h2 class="step-now">${isDone ? tr('You finished this task.') : tr('That was the last step.')}</h2><div class="actions">${isDone
+  if (k >= n) return `<p class="step-count">${tr('All {n} steps', { n })}</p>${bar}${isDone ? `<div class="stamped"><img src="assets/town/stamp.png" alt="" width="96" height="96" data-stamp="${t.id}"><div><h2 class="step-now">${tr('You finished this task.')}</h2><a href="${U.URLS.book}#${TOWN.of(t.id).id}">${tr('Open my Journey Book')}</a></div></div>` : `<h2 class="step-now">${tr('That was the last step.')}</h2>`}<div class="actions">${isDone
     ? `${next ? `<a class="btn" id="next-task" href="${U.taskUrl(next)}">${tr('Next: {task}', { task: esc(next.title) })}</a>` : ''}<button type="button" class="link" id="undo" data-do="status" data-task="${t.id}" data-value="in-progress" data-return="finish">${tr('Not done yet')}</button>${ANSWERS.done() ? `<a class="back-plan" href="${U.URLS.plan}">${tr('Back to My Plan')}</a>` : ''}`
     : `<button type="button" class="btn" id="finish" data-do="status" data-task="${t.id}" data-value="completed" data-return="next-task">${tr('Mark this task done')}</button>`}<button type="button" class="link" id="again" data-do="step-go" data-value="0">${tr('See the steps again')}</button></div>`;
   return `<p class="step-count">${tr('Step {k} of {n}', { k: k + 1, n })}</p>${bar}<h2 class="step-now ${t.how[k].length > 90 ? 'is-long' : ''}">${U.mark(esc(t.how[k]))}</h2><div class="actions"><button type="button" class="btn" id="step-next" data-do="step-done" data-task="${t.id}" data-value="${k}">${done[k] ? tr('Next step') : tr('I did this')}</button>${k ? `<button type="button" class="link" id="step-back" data-do="step-go" data-value="${k - 1}">${tr('Back')}</button>` : ''}${done[k] ? '' : `<button type="button" class="link" id="step-skip" data-do="step-go" data-value="${k + 1}">${tr('Not now, show the next one')}</button>`}</div>`;
@@ -42,7 +44,7 @@ const row = (x, now, next) => `<li class="${x === next ? 'is-next' : ''}">${U.st
 
 const taskPage = () => {
   const t = openTask(), county = PLACE.county(S.place || PLACE.find(S.county)), l = U.stageTasks(t.s), here = inside[t.id], next = U.after(t), near = t.related.map(U.taskById).filter(x => x.s !== t.s);
-  return `<section class="scene slim" id="task-${t.id}"><div class="in"><div class="slim-text"><p class="stage"><a id="to-plan" href="${U.URLS.plan}${ANSWERS.done() ? '' : '#all'}">${ANSWERS.done() ? tr('My Plan') : tr('All steps')}</a> / <span id="stage-name">${esc(t.stage.title)}</span></p><h1 id="task-title" tabindex="-1">${esc(t.title)}</h1></div><div class="slim-art">${ART.small(t.s)}${ART.person}</div></div></section>` + U.reader(`
+  return `<section class="scene slim" id="task-${t.id}"><div class="in"><div class="slim-text"><p class="stage">${fromTown ? `<a id="to-town" href="${townDoor(t.id)}">${tr('Back to town')}</a>` : `<a id="to-plan" href="${U.URLS.plan}${ANSWERS.done() ? '' : '#all'}">${ANSWERS.done() ? tr('My Plan') : tr('All steps')}</a>`} / <span id="stage-name">${esc(t.stage.title)}</span></p><h1 id="task-title" tabindex="-1">${esc(t.title)}</h1></div><div class="slim-art">${ART.small(t.s)}${ART.person}</div></div></section>` + U.reader(`
 <section class="do" aria-label="${tr('Steps')}"><p class="what">${esc(t.what)}</p><div aria-live="polite">${stepper(t)}</div>
 <p class="facts"><b>${tr('Time: {time}', { time: esc(t.time) })}</b>${t.needs ? ` · <b>${t.checked ? tr('What to bring:') : tr('What you need:')}</b> ${esc(t.needs)}` : ''}</p><p class="why"><b>${tr('Why it matters:')}</b> ${esc(t.why)}</p>${U.keepBar()}</section>
 ${(t.know || []).map(([title, text]) => `<section class="know"><h2>${esc(title)}</h2><p>${U.mark(esc(text))}</p></section>`).join('')}${t.hard ? `<section class="card say-card" id="say-${t.id}"><h2>${tr('What you can say')}</h2>${U.bubble(t.hard.say[0])}<div class="say-row"><span class="speaker">${ART.person}</span><div class="actions">${U.listen(t.hard.say.join(' '))}</div></div></section>` : ''}
@@ -51,6 +53,12 @@ ${(t.know || []).map(([title, text]) => `<section class="know"><h2>${esc(title)}
 `<section><h2>${tr('More in {stage name}', { 'stage name': esc(t.stage.title) })}</h2><ul class="floors">${l.map(x => row(x, t, next)).join('')}</ul>${next && next.s !== t.s ? `<p class="near"><b>${tr('Next')}</b> <a href="${U.taskUrl(next)}">${esc(next.title)}</a></p>` : ''}${near.length ? `<p class="near">${tr('Close to this task:')} ${near.map(x => `<a href="${U.taskUrl(x)}">${esc(x.title)}</a>`).join(', ')}</p>` : ''}</section>`);
 };
 U.start(taskPage);
+/* The stamp, after the page is drawn again. From the town, the person sees it for a moment and goes back to the room. */
+window.addEventListener('imminent:stamp', ev => queueMicrotask(async () => {
+  const { id } = ev.detail, here = () => openTask().id === id && STAMPS.has(id); if (!here()) return;
+  await STAMPS.play(id);
+  if (fromTown) setTimeout(() => { if (here()) location.replace(townDoor(id)); }, 700);
+}));
 
 /* After the page is drawn: go to the part that the address asks for. */
 const reveal = () => {
