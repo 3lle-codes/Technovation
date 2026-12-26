@@ -3,16 +3,39 @@ Imminent.run(() => {
 'use strict';
 const { esc, t } = U;
 const SAME = [['lawyer', 'attorney', 'legal', 'abogado', 'abogada', '변호사', '律师'], ['rent', 'housing', 'apartment', 'landlord', 'lease', 'house', 'shelter', 'renta', 'alquiler', 'vivienda', 'casa', 'apartamento', '월세', '집', '房租', '租房'], ['bus', 'transportation', 'train', 'transit', 'ride', 'autobus', 'camion', 'transporte', 'tren', '버스', '교통', '公交', '交通'], ['job', 'work', 'employment', 'career', 'employer', 'trabajo', 'empleo'], ['doctor', 'healthcare', 'health', 'clinic', 'hospital', 'medicine', 'medico', 'salud', 'clinica', '의사', '병원', '医生', '医院'], ['school', 'education', 'class', 'classes', 'enroll', 'kids', 'children', 'child', 'escuela', 'ninos', 'hijos', 'clases', '학교', '学校', '上学'], ['bank', 'banking', 'money', 'account', 'banco', 'dinero', 'cuenta'], ['english', 'esl', 'language', 'ingles', 'idioma'], ['resume', 'cv'], ['scam', 'fraud', 'notario', 'estafa', 'fraude', '사기', '诈骗'], ['ice', 'raid', 'agents', 'detained', 'detention', 'redada', 'agentes', 'detenido'], ['food', 'groceries', 'hungry', 'comida', 'alimentos'], ['church', 'mosque', 'temple', 'worship', 'faith', 'islamic', 'buddhist', 'iglesia', 'templo', 'mezquita'], ['shop', 'shopping', 'store', 'tienda'], ['water', 'power', 'electricity', 'internet', 'utilities', 'agua', 'luz', 'electricidad'], ['spanish', 'latino', 'mexican', 'latin'], ['citizenship', 'naturalization', 'citizen', 'ciudadania'], ['group', 'community', 'friends', 'people', 'culture']];
-const PAGES = [['index.html', t('Home'), t('Your next step'), 'Home Your next step'], ['journey.html', t('My Journey'), t('27 tasks in six places'), 'My Journey 27 tasks in six places'], ['journey.html#plan', t('Build your journey'), t('Five questions put the tasks in your order'), 'Build your journey Five questions put the tasks in your order'], ['language.html', t('Language Learning'), t('Lessons with phrases for daily life'), 'Language Learning English lessons with phrases for daily life'], ['language.html#speak', t('Pronunciation Studio'), t('Listen, speak and record yourself'), 'Pronunciation Studio Listen, speak and record yourself'], ['immigration.html', t('Immigration Support'), t('Legal help, attorney, rights and scams'), 'Immigration Support Legal help, attorney, rights and scams'], ['ice.html', t('ICE information'), t('Official pages, detainee locator and guides to your rights'), 'ICE information Official pages, detainee locator and guides to your rights'], ['help.html', t('Help lines by county'), t('Phone numbers for urgent and local help'), 'Help lines by county Phone numbers for urgent and local help emergency crisis 911 211 988 food shelter'], ['communities.html', t('Communities'), t('Real groups around Sacramento, event calendars and a map'), 'Communities Community Circle Real groups around Sacramento, event calendars and a map Meet people, conversation groups'], ['profile.html', t('Profile'), t('Your saved progress and how to delete it'), 'Profile Your saved progress and how to delete it'], ['about.html', t('About and contact'), t('Who makes Imminent, how we check groups, report an error'), 'About and contact Who makes Imminent, how we check groups, report an error'], ['privacy.html', t('Privacy'), t('What is saved on your device, data, microphone, tracking'), 'Privacy What is saved on your device, data, microphone, tracking'], ['terms.html', t('Terms of use'), t('The rules for using Imminent'), 'Terms of use The rules for using Imminent'], ['disclaimer.html', t('Disclaimer'), t('Not legal advice, not a government website'), 'Disclaimer Not legal advice, not a government website'], ['accessibility.html', t('Accessibility'), t('Keyboard, screen reader, large text'), 'Accessibility Keyboard, screen reader, large text'], ['credits.html', t('Credits'), t('Fonts, map and data'), 'Credits Fonts, map and data']];
+const A = U.URLS;
+/* The address, the name, one line about it, and English words that also find it. */
+const PAGES = [
+  [A.home, t('Home'), t('Your next step'), 'Home Your next step'],
+  [A.plan, t('My Plan'), t('Today, this week, and all steps'), 'My Plan My Journey 27 tasks steps today this week this month'],
+  [A.ask, t('Build your journey'), t('Questions that put the tasks in your order'), 'Build your journey questions Imi plan order'],
+  [A.town, t('The Town'), t('Walk the town and visit its buildings'), 'The Town walk street buildings map'],
+  [A.learn, t('Learn English'), t('Lessons with phrases for daily life'), 'Learn English Language Learning English lessons with phrases for daily life'],
+  [A.pron, t('Pronunciation Studio'), t('Listen, speak and record yourself'), 'Pronunciation Studio Listen, speak and record yourself'],
+  [A.find, t('Find help near me'), t('Real groups around Sacramento, event calendars and a map'), 'Find help near me Communities Community Circle Real groups around Sacramento, event calendars and a map Meet people, conversation groups'],
+  [A.lines, t('Help lines by county'), t('Phone numbers for urgent and local help'), 'Help lines by county Phone numbers for urgent and local help emergency crisis 911 211 988 food shelter'],
+  [A.rights, t('Know your rights'), t('Legal help, attorney, rights and scams'), 'Know your rights Immigration Support Legal help, attorney, rights and scams'],
+  [A.ice, t('ICE information'), t('Official pages, detainee locator and guides to your rights'), 'ICE information Official pages, detainee locator and guides to your rights'],
+  [A.settings, t('Settings'), t('Language, text size, your data, and Profile'), 'Settings language text size large letters delete data Spanish Korean Chinese'],
+  [A.acc, t('Profile'), t('Your saved progress and how to delete it'), 'Profile Your saved progress and how to delete it'],
+  [A.about, t('About and contact'), t('Who makes Imminent, how we check groups, report an error'), 'About and contact Who makes Imminent, how we check groups, report an error'],
+  [A.privacy, t('Privacy'), t('What is saved on your device, data, microphone, tracking'), 'Privacy What is saved on your device, data, microphone, tracking'],
+  [A.terms, t('Terms of use'), t('The rules for using Imminent'), 'Terms of use The rules for using Imminent'],
+  [A.disclaimer, t('Disclaimer'), t('Not legal advice, not a government website'), 'Disclaimer Not legal advice, not a government website'],
+  [A.accessibility, t('Accessibility'), t('Keyboard, screen reader, large text'), 'Accessibility Keyboard, screen reader, large text'],
+  [A.credits, t('Credits'), t('Fonts, map and data'), 'Credits Fonts, map and data']
+];
 /* TYPES is also the order of the results. */
 const TYPES = { task: t('Tasks'), lesson: t('English lessons'), group: t('Groups around Sacramento'), link: t('Outside links'), page: t('Pages') };
+/* No page has more than 5 links to other websites. One of them is 211, next to the results. */
+const MOST = 4;
 const all = o => o ? Object.values(o).filter(v => typeof v === 'string').join(' ') : '';
 /* The words of a text, without its web addresses. */
 const plain = x => x.replace(/\]\([^)]*\)/g, ']');
 const items = [
   ...U.TASKS.map(x => ({ type: 'task', url: U.taskUrl(x), name: x.title, note: x.what, more: [x.stage.title, ...x.how.map(plain), ...(x.know || []).flat().map(plain), ...(x.hard?.words.flat() || []), all(x.en), x.en?.how.join(' ')].join(' ') })),
-  ...U.TOPICS.flatMap(c => DATA.lessons[c].map((l, i) => ({ type: 'lesson', lesson: [c, U.LEVELS[DATA.lessons[c].length === 6 ? i : i * 2]], url: 'language.html#lesson', name: l.title, note: `“${l.phrase}”`, more: [c, t(c), l.words, all(l.en)].join(' ') }))),
-  ...DATA.groups.map(g => ({ type: 'group', url: g.site, out: true, name: g.name, note: g.about, more: [g.city, ...(g.languages || []).flatMap(x => [x, t(x)]), ...g.kinds.map(k => DATA.kinds[k]), g.en?.about].join(' ') })),
+  ...U.TOPICS.flatMap(c => DATA.lessons[c].map((l, i) => ({ type: 'lesson', lesson: [c, U.LEVELS[DATA.lessons[c].length === 6 ? i : i * 2]], url: A.learn + '#lesson', name: l.title, note: `“${l.phrase}”`, more: [c, t(c), l.words, all(l.en)].join(' ') }))),
+  ...DATA.groups.map(g => ({ type: 'group', url: `${A.find}#group-${g.id}`, name: g.name, note: g.about, more: [g.city, ...(g.languages || []).flatMap(x => [x, t(x)]), ...g.kinds.map(k => DATA.kinds[k]), g.en?.about].join(' ') })),
   ...[...new Map([...DATA.help, ...Object.values(DATA.links).filter(l => l.url && !l.where)].map(l => [l.url, l])).values()].map(l => ({ type: 'link', url: l.url, out: true, name: l.name, note: l.detail || l.kind, more: [l.kind, all(l.en)].join(' ') })),
   ...PAGES.map(([url, name, note, en]) => ({ type: 'page', url, name, note, more: en }))
 ];
@@ -30,7 +53,8 @@ const fix = word => { if (ASIAN.test(word) || word.length < 4 || known.has(word)
 const hit = (list, w) => ASIAN.test(w) ? part(list, w) : list.includes(w) ? 1 : w.length > 2 && list.some(x => x.startsWith(w) || (x.length > 3 && w.startsWith(x) && w.length - x.length < 3)) ? .7 : 0;
 const search = q => {
   const typed = cut(q), main = typed.filter(w => !SMALL.has(w) && (w.length > 1 || ASIAN.test(w))), use = (main.length ? main : typed).map(fix);
-  const found = items.map(x => { let score = 0, met = 0; for (const w of use) { const near = SAME.find(s => s.includes(w)) || []; const n = Math.max(hit(x.a, w) * 10, hit(x.b, w) * 4, ...near.map(s => s === w ? 0 : hit(x.a, s) * 6), ...near.map(s => s === w ? 0 : hit(x.b, s) * 2)); score += n; if (n) met++; } return { x, score: score * met / use.length }; }).filter(r => r.score >= 1.5).sort((a, b) => b.score - a.score);
+  let found = items.map(x => { let score = 0, met = 0; for (const w of use) { const near = SAME.find(s => s.includes(w)) || []; const n = Math.max(hit(x.a, w) * 10, hit(x.b, w) * 4, ...near.map(s => s === w ? 0 : hit(x.a, s) * 6), ...near.map(s => s === w ? 0 : hit(x.b, s) * 2)); score += n; if (n) met++; } return { x, score: score * met / use.length }; }).filter(r => r.score >= 1.5).sort((a, b) => b.score - a.score);
+  let links = 0; found = found.filter(r => r.x.type !== 'link' || links++ < MOST);
   return { found, use, changed: use.some(w => !typed.includes(w)) };
 };
 let q = decodeURIComponent(location.hash.slice(1)).slice(0, 80);
@@ -42,7 +66,7 @@ ${types.map(type => { const l = found.filter(r => r.x.type === type), row = ({ x
 });
 const show = () => { q = decodeURIComponent(location.hash.slice(1)).slice(0, 80); document.getElementById('main').innerHTML = ''; U.draw(); if (q) document.getElementById('found').focus({ preventScroll: true }); };
 addEventListener('hashchange', show);
-U.forms.find = d => { const h = '#' + encodeURIComponent(d.q.trim()); document.getElementById('menu').close(); if (h === location.hash) show(); else location.hash = h; };
+U.forms.find = d => { const h = '#' + encodeURIComponent(d.q.trim()); document.getElementById('find-box').close(); if (h === location.hash) show(); else location.hash = h; };
 /* A lesson result opens that exact lesson. */
 document.addEventListener('click', ev => { const a = ev.target.closest('[data-lesson]'); if (a) { [U.S.cx, U.S.lv] = a.dataset.lesson.split('|'); U.save(); } });
 });

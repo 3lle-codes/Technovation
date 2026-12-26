@@ -1,0 +1,6 @@
+/* Settings: four parts under each other, each with large buttons. */
+.settings{margin-top:var(--gap-in);display:grid;gap:var(--gap)}.settings section{max-width:var(--column)}.settings h2{font-size:clamp(1.5rem,2vw,1.75rem);line-height:1.2}.settings h3{margin-top:36px;font-size:1.25rem;line-height:1.3}.settings p{margin-top:10px;max-width:60ch}.settings .btn{margin-top:22px}.settings .go{margin-top:6px}
+.setting-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9.5rem,100%),1fr));gap:12px;margin-top:20px}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;height:100%;min-height:64px;padding:10px 18px;border:2px solid var(--rule);border-radius:var(--radius);font-size:1.2rem;font-weight:600;line-height:1.3}.setting:hover{background:var(--pale)}.setting[aria-pressed=true]{border-color:var(--blue);background:var(--pale);font-weight:700}.setting svg{flex:none;color:var(--blue)}
+.setting>span{display:flex;align-items:baseline;gap:12px}.setting-a{font-size:18px;line-height:1}.setting-a.is-large{font-size:23px}.setting-a.is-largest{font-size:28px}
+@media (max-width:700px){.setting-row[aria-labelledby=size]{grid-template-columns:1fr}}
