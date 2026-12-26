@@ -49,10 +49,11 @@ Result: `npm test` passed all 366 check runs (122 checks, each at 360, 768 and 1
 - **"Help lines by county"** also has a link in the menu, the footer and search.
 - **Place box.** When a place is not in our list, the box on Communities and Profile says "Choose a place from the list." A ZIP code alone gives no county, so help by county does not show for it.
 
+ZIP codes: all 159 ZIP codes in the Census 2020 ZIP-to-county file for the six counties are in `js/areas.js`. None is missing and none is extra.
+
 ### Still open
 
 - 212 of 1,043 sentences need a Spanish, Korean and Chinese translation. Until then people see those sentences in English.
-- Our ZIP code list was not compared with the Census file, because that website was blocked here.
 - Not tested: Safari, Firefox, a real phone, a screen reader.
 - The rent rules that come from the Attorney General have an exception for some federally funded housing. The text is as in the document and does not mention it.
 
