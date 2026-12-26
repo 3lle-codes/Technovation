@@ -174,6 +174,9 @@ body:has(#lang-note:not([hidden])){--note:68px}
 .step-count{color:var(--blue);font-weight:700}
 .bar{display:flex;gap:6px;margin-top:10px}.bar i{flex:1;height:8px;background:var(--rule);border-radius:2px}.bar .now{background:var(--sky)}.bar .done{background:var(--blue)}
 .column .step-now{font-size:clamp(1.9rem,3.1vw,2.75rem);font-weight:800;letter-spacing:-.025em;line-height:1.14;margin:22px 0 28px;text-wrap:balance}
+.column .is-long{font-size:clamp(1.35rem,2vw,1.7rem);line-height:1.38;letter-spacing:-.01em;text-wrap:pretty}
+.lines div{padding:20px 0;border-top:var(--line)}.lines div:last-child{border-bottom:var(--line)}.lines dt{font-weight:700;font-size:var(--t-row)}.lines dd{margin-top:4px;max-width:62ch}
+.know{border-left:5px solid var(--blue);padding-left:24px}.know p{max-width:62ch}.column .know{margin-top:36px}.links .say-call{margin:0;color:var(--ink)}
 .facts{margin-top:32px;padding-top:20px;border-top:var(--line)}.why{margin-top:12px}.do .keep{margin-top:20px}
 .near{margin-top:20px}.near b{color:var(--blue)}
 .say-card{padding:28px}.say-row{display:flex;align-items:center;gap:32px;flex-wrap:wrap}.say-row .speaker{width:120px;margin:40px 0 0}.say-row .actions{padding-top:24px}

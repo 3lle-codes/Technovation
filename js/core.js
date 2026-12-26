@@ -2,7 +2,7 @@
    Each page has its own file in js/pages/, which calls U.start(). */
 Imminent.run(() => {
 'use strict';
-const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich;
+const page = document.body.dataset.page, t = Imminent.t, rich = Imminent.rich, mark = Imminent.mark;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const URLS = { home: 'index.html', journey: 'journey.html', timeline: 'journey.html#plan', lang: 'language.html', pron: 'language.html#speak', imm: 'immigration.html', ice: 'ice.html', com: 'communities.html', acc: 'profile.html', search: 'search.html', privacy: 'privacy.html', terms: 'terms.html', disclaimer: 'disclaimer.html', accessibility: 'accessibility.html', about: 'about.html', credits: 'credits.html', lines: 'help.html' };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,11 +67,11 @@ const PRIVATE = /\b[aA][-\s]?\d{8,9}\b|\b\d{3}-\d{2}-\d{4}\b|[\w.+-]+@[\w-]+\.\w
    Phrases to say in English, names of groups and web addresses stay as they are. x.en keeps the English for search. */
 const local = (x, fields) => { x.en = { ...x }; for (const f of fields) if (x[f]) x[f] = Array.isArray(x[f]) ? x[f].map(y => t(y)) : t(x[f]); return x; };
 if (S.lang !== 'en') {
-  [...Object.values(DATA.links), ...DATA.help].forEach(l => local(l, ['name', 'kind', 'detail']));
+  [...Object.values(DATA.links), ...DATA.help].forEach(l => local(l, ['name', 'kind', 'detail', 'text']));
   DATA.groups.forEach(g => local(g, ['about']));
   for (const k in DATA.kinds) DATA.kinds[k] = t(DATA.kinds[k]);
   for (const k in DATA.meet) DATA.meet[k].name = t(DATA.meet[k].name);
-  DATA.stages.forEach(s => { s.title = t(s.title); s.short = t(s.short); s.tasks.forEach(x => { local(x, ['title', 'time', 'what', 'why', 'how', 'needs']); if (x.hard) { local(x.hard, ['title', 'text']); x.hard.words = x.hard.words.map(([a, b]) => [a, t(b)]); } }); });
+  DATA.stages.forEach(s => { s.title = t(s.title); s.short = t(s.short); s.tasks.forEach(x => { local(x, ['title', 'time', 'what', 'why', 'how', 'needs']); if (x.know) x.know = x.know.map(k => k.map(y => t(y))); if (x.hard) { local(x.hard, ['title', 'text']); x.hard.words = x.hard.words.map(([a, b]) => [a, t(b)]); } }); });
   Object.values(DATA.lessons).flat().forEach(l => local(l, ['title', 'question', 'because', 'tip']));
 }
 const vocabulary = l => l.words.split(' · ').map(x => x.split(': ')).map(([a, b]) => [a, t(b)]);
@@ -156,7 +156,7 @@ const statusMenu = t => {
 };
 const out = (url, name) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}<span class="vh"> ${t('(opens another website)')}</span></a>`;
 const saveLink = r => `<button type="button" class="btn quiet save" id="save-${r.id}" data-do="save-link" data-value="${r.id}" aria-pressed="${!!S.saved[r.id]}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.5-6 4.5z" fill="${S.saved[r.id] ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${S.saved[r.id] ? t('Saved. Undo') : t('Save')}<span class="vh">: ${esc(r.name)}</span></button>`;
-const linkList = (list, canSave) => `<ul class="links ${canSave ? 'can-save' : ''}">${list.map(l => `<li><div>${out(l.url, l.name)}<p>${esc(l.detail)}</p>${canSave ? `<span>${esc(l.kind)}</span>` : ''}</div>${canSave ? saveLink(l) : `<div class="links-side"><span>${esc(l.kind)}</span></div>`}</li>`).join('')}</ul>`;
+const linkList = (list, canSave) => `<ul class="links ${canSave ? 'can-save' : ''}">${list.map(l => l.text ? `<li><p class="say-call">${mark(l.text)}</p></li>` : `<li><div>${out(l.url, l.name)}${l.detail ? `<p>${esc(l.detail)}</p>` : ''}${canSave ? `<span>${esc(l.kind)}</span>` : ''}</div>${canSave ? saveLink(l) : `<div class="links-side"><span>${esc(l.kind)}</span></div>`}</li>`).join('')}</ul>`;
 const more = (id, title, html) => `<details class="more" id="${id}"><summary>${title}</summary><div>${html}</div></details>`;
 const bubble = (text, cls = '', speech = 'lang="en"') => `<div class="bubble ${cls}"><p ${speech}>${esc(text)}</p><svg viewBox="0 0 50 40" aria-hidden="true"><path d="M4 3Q12 22 4 37 28 30 42 3" fill="#fff" stroke="#1d1d22" stroke-width="4.5" stroke-linejoin="round"/></svg></div>`;
 const listen = text => `<button type="button" class="btn listen" id="say" data-do="say" data-value="${esc(text)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>${t('Listen')}</button><button type="button" class="link" id="say-slow" data-do="say" data-slow="1" data-value="${esc(text)}">${t('Listen slowly')}</button>`;
@@ -244,7 +244,7 @@ document.addEventListener('keydown', ev => {
 });
 
 window.U = {
-  page, S, esc, t, rich, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
+  page, S, esc, t, rich, mark, URLS, LEVELS, TOPICS, STATUS, TASKS, ARRIVAL, NEEDS, PRIVATE, act, forms, save, forget, draw, go, toast, calm,
   isKept: () => kept, keep, taskById, status, finished, setStatus, count, stageTasks, order, nextTask, after, taskUrl,
   lessonAt, lessonKey, vocabulary, lessonTotal, lessonsDone, voices, voice, say, icon, statusMenu, out, saveLink, linkList, more, bubble, listen, words, LIMIT, header, reader, starts, keepBar, link, RULES,
   start(v) { view = v; if (S.lang !== 'en') document.title = document.title.split(' | ').map(x => x === 'Imminent' ? x : t(x)).join(' | '); draw(); const id = decodeURIComponent(location.hash.slice(1)); if (id && page !== 'journey') document.getElementById(id)?.scrollIntoView(); }
