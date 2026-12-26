@@ -22,7 +22,7 @@ December 26, 2026. Branch `rebuild-town`, commit 0261793. Chromium only, on Linu
 | Every sentence is in the language files (`node translations/check.js`) | Pass | 1,168 sentences, 354 wait for a translator |
 | Lines still in English (`node tests/english-lines.js`) | Accepted for now | 149 different lines in each of es, ko and zh. Menu 10, Home 20, questions 11 on the first screen, My Plan 11 with no answers, Find help 21, Settings 13, My Journey 40, 27 tasks 76 |
 | Ten ZIP codes against real cities | **9 of 10** | 95616 Davis, 95630 Folsom, 95661 Roseville, 95667 Placerville, 95691 West Sacramento, 95746 Granite Bay, 95758 Elk Grove, 95901 Marysville and 95993 Yuba City are right (from general knowledge, 95746 and 95661 also searched for). 95604 is wrong: web search titles say Auburn |
-| Five map windows, and then all 21 | **Fail** | each shows its description, kinds, Call, Directions and Website where we have them. At 1470 and 1280 px the zoom buttons cover the start of the name in 2 of 21 or more. No cover at 768, 390 and 360 |
+| Five map windows, and then all 21 | **Fail** | each shows its description, kinds, Call, Directions and Website where we have them. At 1470 and 1280 px the zoom buttons cover the start of the name in at least 2 of 21. No cover at 768, 390 and 360 |
 | Plans of 10 people (`node qa/people.js`) | **Fail** | the first step is right for all 10. See bugs 4 and 5 and “Plans” |
 | First visit, recorded | Done | 5 videos, 77 to 80 seconds |
 
@@ -76,7 +76,7 @@ These follow the contract, so they are questions for the owner, not only code. B
 
 - Out of date and written again: menu, Home, place box, the questions, plan, Communities (now Find help), language choice, old addresses. The check of the street now runs only on My Journey.
 - Checks that only changed with the design: the menu may be narrower than 360 px on a phone narrower than 390.
-- New: more than 30 checks. `ONLY=word` runs the checks with that word in the name. A check can now walk over more than one page.
+- New checks for everything in the work order; there are 173 checks now, each at three widths. `ONLY=word` runs the checks with that word in the name. A check can now walk over more than one page.
 - Not weakened: old progress, damaged data, nothing kept before the person agrees, private data, console errors, sideways scroll, button size.
 
 ## Not tested
