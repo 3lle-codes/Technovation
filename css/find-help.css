@@ -6,6 +6,8 @@
 .finder{display:grid;gap:40px;margin-top:var(--gap-in)}.finder:focus,.finder :focus:not(:focus-visible){outline:none;box-shadow:none}
 .finder-list h2,.map-ask h2{font-size:clamp(1.5rem,2vw,1.75rem);line-height:1.2}
 #sheet-button{display:none}.near-line{margin-top:12px;font-weight:600}.near-line:empty{display:none}.finder .limit{margin:24px 0}
+/* Help lines and the first message: in the same place and as wide as the list above. */
+.finder-more{display:grid;margin-top:var(--gap)}.finder-more .phrases{margin-top:16px}.finder-more .phrase p{flex-basis:100%}.finder-more .column{max-width:none;min-width:0;margin-top:0}
 /* One group */
 .finder-list ul{display:grid;gap:16px;margin-block:20px 24px}
 .group{padding:22px 22px 14px;background:var(--white);border:2px solid var(--rule);border-radius:var(--radius);scroll-margin:24px}
@@ -33,7 +35,7 @@
 #find-map a.leaflet-popup-close-button{top:4px;right:4px;width:44px;height:44px;font:400 28px/42px var(--font);color:var(--soft)}
 .leaflet-control-attribution a{color:var(--blue)}
 @media (min-width:1024px){
-.finder{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(48px,5vw,72px);align-items:start}
+.finder,.finder-more{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(48px,5vw,72px);align-items:start}
 .finder-map{position:sticky;top:24px}.is-open .finder-map{height:min(calc(100vh - 48px),820px)}
 }
 @media (max-width:1023px){

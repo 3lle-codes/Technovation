@@ -1,7 +1,7 @@
 /* The offline copy. With a connection, every page comes from the network. The copy is used only when the network does not answer.
    It holds only files of this site: nothing a person typed, and nothing from other websites.
    Change VERSION when you change the list. A new file in js/, css/, data/ or assets/town/ goes in the list too: tests/return.test.js says which one is missing. */
-const VERSION = '2026-12-26-9', OURS = 'imminent-', CACHE = OURS + VERSION;
+const VERSION = '2026-12-27-1', OURS = 'imminent-', CACHE = OURS + VERSION;
 const FILES = [
   '404.html', 'about.html', 'accessibility.html', 'ask.html', 'book.html', 'credits.html', 'disclaimer.html', 'find-help.html', 'index.html', 'journey.html', 'language.html', 'mission.html', 'plan.html', 'privacy.html', 'profile.html', 'quest.html', 'rights.html', 'search.html', 'settings.html', 'terms.html', 'town.html', 'manifest.json',
   'css/find-help.css', 'css/plan.css', 'css/quest.css', 'css/return.css', 'css/settings.css', 'css/styles.css', 'css/town.css',

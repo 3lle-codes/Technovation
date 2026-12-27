@@ -68,8 +68,9 @@ U.start(() => {
 <div class="sheet-body" id="sheet-body">${filter === 'legal' ? U.LIMIT : ''}<p class="near-line" role="status">${nearLine(list)}</p>
 <ul>${list.map(card).join('')}</ul>${list.length > FIRST && !all ? `<button type="button" class="btn quiet" id="all" data-do="all">${t('Show all {n} groups', { n: list.length })}</button>` : ''}<p class="help">${t('Call before you go. Times can change.')}</p></div></section>
 <section class="finder-map" aria-label="${t('Map of the groups in the list')}">${map ? `<div id="find-map"></div><button type="button" class="btn quiet" id="map-close" data-do="map-close">${t('Close the map')}</button>` : `<div class="map-ask"><h2>${t('Map')}</h2><p>${t('The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP).')}</p>${noPoint ? `<p class="map-few">${t('Groups with no public address are only in the list ({n}).', { n: noPoint })}</p>` : ''}<button type="button" class="btn quiet" id="map-open" data-do="map">${t('Open the map')}</button></div>`}</section>
-</div>` + U.column(`<section id="lines" tabindex="-1"><h2>${t('Help lines by county')}</h2>${lines()}</section>
-<section class="first-words"><h2>${t('Your first message')}</h2><p>${t('Call or write before you go. This is enough.')}</p><ul class="phrases">${U.phrase(HELLO, 'say')}</ul></section>`);
+</div>
+<div class="in finder-more"><div class="column"><section id="lines" tabindex="-1"><h2>${t('Help lines by county')}</h2>${lines()}</section>
+<section class="first-words"><h2>${t('Your first message')}</h2><p>${t('Call or write before you go. This is enough.')}</p><ul class="phrases">${U.phrase(HELLO, 'say')}</ul></section></div></div>`;
 });
 
 /* ---------- Map ---------- */

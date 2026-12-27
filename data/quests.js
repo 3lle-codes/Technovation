@@ -58,7 +58,7 @@ const SCHOOL = {
     title: 'If someone asks about immigration status',
     before: 'You can say:',
     say: ['I understand this isn’t required to enroll my child. Can you show me where it says it is?'],
-    after: 'If you’re stuck, call [211](tel:211) or ask for the district office.',
+    after: 'If you’re stuck, call [2-1-1](tel:211) or ask for the district office.',
     after211: 'If you’re stuck, ask for the district office.'
   },
   /* The toolkit: immigration status and papers for the address. The guide: no Social Security number, and school is free. Code 48200: ages 6 to 18. The last one: the School Directory. */

@@ -229,7 +229,7 @@ const header = (title, line = '', { art = '', back: way = back(), above = '', be
 /* One column to read, never wider than about 75 letters. */
 const column = html => `<div class="in column">${html}</div>`;
 /* Three places to start, for Search and for the page people see when an address is wrong. */
-const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="${URLS.all}">${t('All steps')}</a><p>${t('All 26 tasks')}</p></li><li><a href="${URLS.find}#legal">${t('Find legal help')}</a><p>${t('Find help near me')}</p></li><li>${out('https://211.org/', '211')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
+const starts = () => `<section class="card"><h2>${t('Start here')}</h2><ul class="links one"><li><a href="${URLS.all}">${t('All steps')}</a><p>${t('All 26 tasks')}</p></li><li><a href="${URLS.find}#legal">${t('Find legal help')}</a><p>${t('Find help near me')}</p></li><li>${out('https://211.org/', '2-1-1')}<p>${t('Help anywhere in the country')}</p></li></ul></section>`;
 
 /* ---------- Header, menu and footer ---------- */
 const w = k => DATA.words[S.lang][k] || DATA.words.en[k] || '';

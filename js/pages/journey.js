@@ -38,7 +38,7 @@ const stepper = t => {
   /* One part of the bar for each step: finished, now, or later. */
   const bar = `<div class="bar" aria-hidden="true">${t.how.map((_, i) => `<i class="${isDone || done[i] ? 'done' : i === k ? 'now' : ''}"></i>`).join('')}</div>`;
   if (k >= n) return `<p class="step-count">${tr('All {n} steps', { n })}</p>${bar}${isDone ? `<div class="stamped"><img src="assets/town/stamp.png" alt="" width="96" height="96" data-stamp="${t.id}"><div><h2 class="step-now">${tr('You finished this task.')}</h2><a href="${U.URLS.book}#${TOWN.of(t.id).id}">${tr('Open my Journey Book')}</a></div></div>` : `<h2 class="step-now">${tr('That was the last step.')}</h2>`}<div class="actions">${going === t.id ? '' : isDone
-    ? `${next ? `<a class="btn" id="next-task" href="${taskUrl(next)}">${tr('Next: {task}', { task: esc(next.title) })}</a>` : ''}<button type="button" class="link" id="undo" data-do="status" data-task="${t.id}" data-value="in-progress" data-return="finish">${tr('Not done yet')}</button>${ANSWERS.done() ? `<a class="back-plan" href="${U.URLS.plan}">${tr('Back to My Plan')}</a>` : ''}`
+    ? `${next ? `<a class="btn" id="next-task" href="${taskUrl(next)}">${tr('Next: {task}', { task: esc(next.title) })}</a>` : ''}<button type="button" class="link" id="undo" data-do="status" data-task="${t.id}" data-value="in-progress" data-return="finish">${tr('Not done yet')}</button>${ANSWERS.done() ? `<a class="back-plan" href="${U.URLS.plan}">${tr('My Plan')}</a>` : ''}`
     : `<button type="button" class="btn" id="finish" data-do="status" data-task="${t.id}" data-value="completed" data-return="next-task">${tr('Mark this task done')}</button>`}${going === t.id ? '' : `<button type="button" class="link" id="again" data-do="step-go" data-value="0">${tr('See the steps again')}</button>`}</div>`;
   return `<p class="step-count">${tr('Step {k} of {n}', { k: k + 1, n })}</p>${bar}<h2 class="step-now ${t.how[k].length > 90 ? 'is-long' : ''}">${U.mark(esc(t.how[k]))}</h2><div class="actions"><button type="button" class="btn" id="step-next" data-do="step-done" data-task="${t.id}" data-value="${k}">${done[k] ? tr('Next step') : tr('I did this')}</button>${k ? `<button type="button" class="link" id="step-back" data-do="step-go" data-value="${k - 1}">${tr('Back')}</button>` : ''}${done[k] ? '' : `<button type="button" class="link" id="step-skip" data-do="step-go" data-value="${k + 1}">${tr('Not now, show the next one')}</button>`}</div>`;
 };
@@ -56,12 +56,12 @@ const allPage = () => `${U.header(tr('All steps'), doneOf(U.TASKS), { wide: true
 /* ---------- One group ---------- */
 const stagePage = () => { const i = stageOf(place), x = DATA.stages[i], list = U.stageTasks(i), next = U.nextTask(); return `${U.header(`<span id="stage-name">${esc(x.title)}</span>`, doneOf(list), { art: U.house(i), back: U.back(U.URLS.all, tr('All steps')) })}${U.column(`<ul class="task-cards">${list.map(y => row(y, null, next)).join('')}</ul>`)}`; };
 
-/* In El Dorado and Sutter 2-1-1 works only during disasters. There a task says Findhelp, never “call 211”. */
+/* In El Dorado and Sutter 2-1-1 works only during disasters. There a task says Findhelp, never “call 2-1-1”. */
 const NO211 = {
   [tr('Call 2-1-1 or search online to find food, housing help, health care and other free services near you.')]: tr('Search online to find food, housing help, health care and other free services near you.'),
   [tr('Dial 2-1-1 from any phone. It is free and available in other languages. If you are hard of hearing, dial 7-1-1 and ask to be connected to 2-1-1.')]: tr('Search Findhelp for food and shelter near you. 2-1-1 works in your county only during disasters.'),
   [tr('Other counties have their own bus services. Call 2-1-1 and ask about buses in your city.')]: tr('Other counties have their own bus services.'),
-  [tr('Look at the list on our Find help near me page, or call 211.')]: tr('Look at the list on our Find help near me page.')
+  [tr('Look at the list on our Find help near me page, or call 2-1-1.')]: tr('Look at the list on our Find help near me page.')
 };
 const without211 = x => {
   const say = y => NO211[y] || y, links = x.links.filter(id => !['local', 'call211'].includes(id));

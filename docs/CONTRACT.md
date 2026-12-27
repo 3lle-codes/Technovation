@@ -194,7 +194,7 @@ Already done by the orchestrator: `journey.html` shows one task only (its old fi
 - **`rights.html`** (`js/pages/rights.js`, `css/quest.css`) has five parts: `#door`, `#letter`, `#helper`, `#scams`, `#daily`. One is open at a time, `#door` first, so each screen keeps the limit of 5 outside links and every address in the text can be a link.
 - **`quest.html?id=`** (`js/pages/quest.js`) shows the words of `page` in `data/quests.js`. `&from=town` goes back to the room after the stamp. An old `journey.html#task-...` link to one of these quests opens the new page.
 - **Different words in El Dorado and Sutter:** `today`, `stuck` and each step can be `{ text, no211 }`. An empty `no211` leaves the line out.
-- **“Not now”** opens My Plan and changes nothing. **“Back to Home”** opens the Home building. The first tick under Bring makes the quest Started. Ticks are in `S.steps['bring-<id>']`.
+- **“Not now”** opens My Plan and changes nothing. A quest page has one Back, at the top. At the end, **“See other School tasks”** opens the building, only when it has other tasks and the person did not come from it. Never “Back to” and the name of a building. The first tick under Bring makes the quest Started. Ticks are in `S.steps['bring-<id>']`.
 - **“Quest 2 of 8 in your plan”** counts the numbered steps: today, this week and this month. Without a plan, or for a later step, only the name of the building is there.
 - **School** has the same page as the Home quests since December 26, 2026. `wrong.before`, `wrong.say` (with its own Listen button) and `wrong.after211` are shown, and `cost` stands after the time. `___` is a pause for Listen.
 - **“Who sends you your electric bill?”** is `page.company` in the utilities quest. `instead` has the parts that SMUD replaces: `today`, `know`, `steps`, `say`, `sources`. Without an answer, and after “I’m not sure”, the usual text stays. The answer is in `S.steps['company-<id>']`, a list of yes and no like the ticks.
@@ -214,3 +214,4 @@ This part wins where an older part says something else.
 - **“Your progress is saved” or “will be lost”** is only on My Plan, Settings and Profile, once on each.
 - **Children** are “under 6” and “6 to 18” in the questions and reasons, like on the school page. Source: [California Department of Education, Education Code 48200](https://www.cde.ca.gov/sp/eo/ce/cetransfers.asp), which says that pupils between 6 and 18 must go to school. The stored words `under5` and `child` stayed, so old answers still work.
 - **Repeated sentences:** `node qa/repeats.js` lists every sentence that is on two or more pages, or twice on one.
+- **2-1-1** is written with lines between the numbers in every sentence. Web addresses and `tel:211` stay as they are.

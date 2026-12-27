@@ -38,7 +38,7 @@ const PAGES = {
     ['Not the government', ['Imminent is not a government website. It is not part of, or approved by, USCIS, ICE, the Department of Justice or any other agency.']],
     ['Not a partner of the groups we list', ['We list groups and websites because they may help. We don’t work for them. They don’t pay us, and they have not reviewed this site.']],
     ['Laws change', ['Immigration rules can change fast. If this site and an official page say different things, trust the official page.']],
-    ['In an emergency', ['If someone is in danger, call 911. For food, housing or other help, call 211.']]
+    ['In an emergency', ['If someone is in danger, call 911. For food, housing or other help, call 2-1-1.']]
   ]],
   accessibility: ['Accessibility', 'We want everyone to be able to use Imminent, with a keyboard, a screen reader, large text or a small phone.', [
     ['Our goal', ['We aim for level AA of the [Web Content Accessibility Guidelines 2.2](https://www.w3.org/TR/WCAG22/). We have not had an outside check, so we can’t promise that we meet every rule.']],
@@ -48,7 +48,7 @@ const PAGES = {
   ]],
   about: ['About and contact', 'Imminent helps people who are new to the United States find their next step.', [
     ['Who makes it', ['Imminent is a small, independent project. It is free. It is not a law office, a government office or an immigration service.']],
-    ['How we check local groups', ['We read each group’s own website before we add it. We leave out what the website doesn’t say. Next to each group you can see the date we last checked it.', 'The list covers the Sacramento area for now. Other places can use [211](https://211.org/) or [Findhelp](https://www.findhelp.org/).', 'A place on the list does not mean that we have used the group or recommend it.']],
+    ['How we check local groups', ['We read each group’s own website before we add it. We leave out what the website doesn’t say. Next to each group you can see the date we last checked it.', 'The list covers the Sacramento area for now. Other places can use [2-1-1](https://211.org/) or [Findhelp](https://www.findhelp.org/).', 'A place on the list does not mean that we have used the group or recommend it.']],
     ['Something is wrong?', ['Tell us if a link is broken, or if a fact is old. If you run a group on our list, you can ask us to change it or take it off.']],
     ['Contact', [contact]]
   ]],

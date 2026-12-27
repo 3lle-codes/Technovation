@@ -17,7 +17,7 @@
    PLACE.find(text)    a saved place, or text, as a place from our lists, or null
    PLACE.county(place) 'Placer', or '' when we don't know it (also for an outside place)
    PLACE.label(place)  '95746 · Granite Bay, Placer County', 'Davis, CA', 'Yolo County, CA', or the name of an outside place
-   PLACE.outsideNote(name)  the sentence for an outside place and the 211 button, as HTML
+   PLACE.outsideNote(name)  the sentence for an outside place and the 2-1-1 button, as HTML
    PLACE.search(text)  the rows of the list, best first
 
    When is a place outside? Only when the person presses Enter or leaves the box (or a page calls ready), nothing in our lists fits,
@@ -48,7 +48,7 @@ const place = r => ({ kind: r.kind, name: r.name, label: label(r), county: count
 const find = x => { const hit = exact(typeof x === 'string' ? x : x?.name || ''); return hit && (typeof x === 'string' || hit.kind === x.kind) ? place(hit) : null; };
 
 const AREA = 'Imminent covers Sacramento, Yolo, Placer, El Dorado, Sutter and Yuba counties. For other places, call [2-1-1](tel:211) or [search Findhelp](https://www.findhelp.org).';
-const outsideNote = name => `<p>${t('We don’t have local listings for {place} yet. Call 211 for local help.', { place: esc(name) })}</p><a class="btn" href="tel:211">${t('Call 211')}</a>`;
+const outsideNote = name => `<p>${t('We don’t have local listings for {place} yet. Call 2-1-1 for local help.', { place: esc(name) })}</p><a class="btn" href="tel:211">${t('Call 2-1-1')}</a>`;
 const boxes = {};
 const note = b => b.error ? `<p class="problem" role="alert">${b.error}</p>` : b.note ? `<div class="place-note">${b.note}</div>` : '';
 /* The typed letters are bold. */

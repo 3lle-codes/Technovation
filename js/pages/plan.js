@@ -33,7 +33,7 @@ const town = p => {
 /* What we know for this county. It changes with the place. */
 const local = a => {
   const p = a.place, c = p?.county || '', line = c && HELPLINES.counties.find(x => x.counties.includes(c));
-  if (p?.kind === 'outside') return U.more('local', t('Help lines'), `<h3>${esc(p.name)}</h3><p>${t('We don’t have local listings for {place} yet. Call 211 for local help.', { place: esc(p.name) })}</p><p><a class="btn quiet" href="tel:211">${t('Call 211')}</a></p>`);
+  if (p?.kind === 'outside') return U.more('local', t('Help lines'), `<h3>${esc(p.name)}</h3><p>${t('We don’t have local listings for {place} yet. Call 2-1-1 for local help.', { place: esc(p.name) })}</p><p><a class="btn quiet" href="tel:211">${t('Call 2-1-1')}</a></p>`);
   return U.more('local', t('Help lines'), `<p>${line ? `<b>${esc(c)} County.</b> ` : ''}${(line || HELPLINES.counties[0]).text}</p><p><a class="go" href="${URLS.lines}">${t('More help lines')}</a></p>`);
 };
 /* The browser puts the site on the home screen, so the words fit every browser. Only for a kept plan: another one is not in the new icon. */
