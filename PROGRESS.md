@@ -17,6 +17,16 @@ A new session can continue from this file. Read it first, then Alessandra's brie
 | 7. Languages (Spanish, Korean, Chinese page text) | Done. Every page is translated by computer and says so, except the sentences marked "needs translation". Native speakers still need to check `translations/*.csv` |
 | 8. Testing and launch kit, then STOP | Testing is done. Alessandra asked to remove the launch kit on December 24, 2026, because she does not need it now. It is in git history (commit 95093f0) if she wants it back. Nothing was sent or posted |
 
+## Layout, characters and Back (December 26, 2026)
+
+Branch `layout-and-characters`, made from `06be36c`. **Not merged. Do not merge or deploy until Alessandra says so.**
+
+- Imi is the only character with a face. The eight helpers, their names and pictures, and all line drawings are gone. The player is a round blue marker.
+- Home is one column. The footer is one row with four language links. Every page except Home, My Plan and The Town has Back.
+- Know your rights, All steps, Learn English, Find help, My Plan, Settings, Profile and the quest pages have the new layout: docs/CONTRACT.md part 14.
+- New: `tests/back.test.js`, `qa/layout.js` (pictures of 28 kinds of page), `qa/repeats.js` (repeated sentences).
+- New and changed sentences are marked "needs translation". Nothing was computer translated. Where only the name of a page changed, the old translation has the new name.
+
 ## Town rebuild (December 26, 2026)
 
 Branch `rebuild-town`, made from the public version `81672e2` (after pull request 30). The brief is a document Alessandra keeps; it is not in this repository. **Waves 1 and 2 are done and public (pull requests 31 and 32, December 26, 2026 UTC). The changes of the Wave 2 review are public too (pull request 33). Wave 3, batch 1 is on the branch `rights-page-and-home-quests`, made from `d01f689`. Its first two rounds are public (pull request 34). The later changes, School facts, Imi the bird and the bar of the town, are on the same branch and not merged: do not merge or deploy until Alessandra says so.**

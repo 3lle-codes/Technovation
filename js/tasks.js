@@ -6,7 +6,7 @@
 window.DATA = {};
 
 DATA.links = {
-  local: { name: '211', kind: 'Phone and online directory', url: 'https://211.org/', detail: 'Call 211 or search online for help near you.' },
+  local: { name: '2-1-1', kind: 'Phone and online directory', url: 'https://211.org/', detail: 'Call 2-1-1 or search online for help near you.' },
   findhelp: { name: 'Findhelp', kind: 'Online directory', url: 'https://www.findhelp.org/', detail: 'Type a ZIP code to find food, housing and other services.' },
   usagov: { name: 'USA.gov: benefits', kind: 'Government', url: 'https://www.usa.gov/benefits', detail: 'Official guide to government benefits.' },
   uscis: { name: 'USCIS', kind: 'Government', url: 'https://www.uscis.gov/', detail: 'The official immigration website. General information only.' },
@@ -24,7 +24,7 @@ DATA.links = {
   library: { name: 'Find a public library', kind: 'Government', url: 'https://www.imls.gov/search-compare', detail: 'Search for libraries by name, city or state.' },
   /* For the tasks with checked: each page was opened on December 25, 2026. where: show the link only for these counties. */
   call211: { name: '2-1-1', kind: 'Phone and online directory', url: 'https://www.211.org' },
-  sac211: { name: '211 Sacramento', kind: 'Phone and online directory', url: 'https://www.211sacramento.org', where: ['Sacramento', 'Yolo'] },
+  sac211: { name: '2-1-1 Sacramento', kind: 'Phone and online directory', url: 'https://www.211sacramento.org', where: ['Sacramento', 'Yolo'] },
   sacPhone: { text: 'Or call [(916) 498-1000](tel:+19164981000).', where: ['Sacramento'] },
   hrsa: { name: 'Find a Health Center', kind: 'Government', url: 'https://findahealthcenter.hrsa.gov/' },
   medical: { name: 'Medi-Cal changes, from the state', kind: 'Government', url: 'https://www.dhcs.ca.gov/medi-cal/help/medi-cal-changes' },
@@ -120,7 +120,7 @@ DATA.stages = [
   { id: 'english-learning', title: 'Practice English', time: '10 to 30 minutes to start',
     what: 'Pick one way to practice: a lesson here, a class, or a conversation group.',
     why: 'Ten minutes a day helps more than one long day a month.',
-    how: ['Try one lesson on our Language Learning page.', 'Ask a library or adult school about free classes and conversation groups.', 'Pick a time each day that you can keep.'],
+    how: ['Try one lesson on our Learn English page.', 'Ask a library or adult school about free classes and conversation groups.', 'Pick a time each day that you can keep.'],
     needs: 'Nothing to start. A class may ask you to sign up first.',
     links: ['usah', 'lincs', 'library'], related: ['community-education', 'interview-preparation', 'community-organizations'],
     hard: { title: 'If English makes a task harder',
@@ -190,7 +190,7 @@ DATA.stages = [
   { id: 'community-organizations', title: 'Visit a community center', time: '20 to 40 minutes',
     what: 'Find a cultural center, a place of worship or a community center that welcomes visitors.',
     why: 'The people there often know who can help with other things.',
-    how: ['Look at the list on our Find help near me page, or call 211.', 'Call first. Ask what they do and when you can visit.', 'Share only what you want to share.'],
+    how: ['Look at the list on our Find help near me page, or call 2-1-1.', 'Call first. Ask what they do and when you can visit.', 'Share only what you want to share.'],
     needs: 'Your city. You don’t need to give your address.',
     links: ['local', 'findhelp'], related: ['cultural-communities', 'local-events', 'same-language-community'] },
   { id: 'same-language-community', title: 'Meet people who speak your language', time: '15 to 45 minutes',

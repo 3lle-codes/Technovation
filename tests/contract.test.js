@@ -10,6 +10,6 @@ test('buildings are inside the world and never on a road or on each other', () =
 });
 test('a skipped answer hides nothing', () => assert.deepEqual(QUESTS.list.filter(q => !q.needs({})).map(q => q.id), []));
 test('every room has its words: in the plan, not in the plan, after a step, and what is urgent only in two rooms', () => {
-  TOWN.buildings.forEach(b => { ['plan', 'other', 'after'].forEach(k => assert.ok(b.talk[k].length && b.talk[k].every(x => /^\S.*[.?]$/.test(x)), `${b.id} ${k}`)); assert.ok(b.helper.name, b.id); });
-  assert.deepEqual(TOWN.buildings.filter(b => b.talk.urgent).map(b => b.id), ['home', 'rights']); assert.deepEqual(TOWN.get('market').voices.map(v => v.name), ['Ravi', 'Bea']);
+  TOWN.buildings.forEach(b => { ['plan', 'other', 'after'].forEach(k => assert.ok(b.talk[k].length && b.talk[k].every(x => /^\S.*[.?]$/.test(x)), `${b.id} ${k}`)); assert.ok(!b.helper && !b.voices, b.id + ': only Imi speaks'); });
+  assert.deepEqual(TOWN.buildings.filter(b => b.talk.urgent).map(b => b.id), ['home', 'rights']);
 });

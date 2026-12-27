@@ -32,7 +32,7 @@ The brief is `CONTENT-REBUILD.md`. Alessandra wants it kept out of git, so each 
 | `lang` | q1 | `en` `es` `ko` `zh` `other` |
 | `arrived` | q2 | `week` `month` `half` (1 to 6 months) `more` |
 | `place` | q3 | `{ kind, name, label, county, zip?, lat, lon }`, or `{ kind: 'unknown' }` for “I’m not sure yet”, or `{ kind: 'outside', name }` |
-| `household` | q4 | list of `me` `partner` `under5` `child` (5 to 17) `older` |
+| `household` | q4 | list of `me` `partner` `under5` `child` (6 to 18) `older` |
 | `sleeping` | q5 | `own` `family` `shelter` `none` |
 | `work` | q6 | `job` `looking` `no` |
 | `english` | q7 | `none` `few` `daily` `strong` |
@@ -100,7 +100,7 @@ Order: 1 urgent; 2 the priorities from q11, taking the first quest of each in th
 
 Always use `U.URLS`, never a typed address. Events on `window`: `imminent:answers`, `imminent:stamp`, `imminent:place`, `imminent:kept`, `imminent:forgot`.
 
-Script order on every page: `js/tasks.js lessons.js places.js languages.js art.js`, `data/quests.js data/town.js data/help-lines.js`, `js/core.js`, `js/answers.js js/planner.js`, then the page's own files.
+Script order on every page: `js/tasks.js lessons.js places.js languages.js`, `data/quests.js data/town.js data/help-lines.js`, `js/core.js`, `js/answers.js js/planner.js`, then the page's own files.
 Styles: `css/styles.css`, then your own file if you have one.
 Place box (`PLACE`): `html(id, options)`, `ready(id)`, `get(id)`, `reset(id)`, `find(text)`, `county(place)`, `label(place)` keep working as they do now. A place from the box also gets `county`.
 
@@ -126,14 +126,13 @@ PNG, transparent, drawn at 1x (16 px tiles) and shown at 3x with `image-renderin
 | `building-<id>.png` | 112 × 80 | the nine buildings, door at the bottom middle |
 | `room-<id>.png` | 160 × 112 | the nine rooms, 10 by 7 tiles, with a desk |
 | `imi.png` | 64 × 24 | Imi, a small round blue bird: 4 frames of 16 × 24, standing and waving |
-| `helper-welcome.png` | 16 × 24 | Imi, the same as frame 1 |
-| `helper-<id>.png` | 16 × 24 | the other eight helpers, who are people |
-| `portrait-<id>.png` | 24 × 24 | faces for the dialogue; Imi is `portrait-welcome.png` |
+| `imi-face.png` | 24 × 24 | Imi, for everything Imi says |
+| `icon-plan.png`, `icon-town.png` | 24 × 24 | signs for “How it works” on Home |
 | `avatar.png` | 64 × 64 | 16 × 16 frames; rows down, left, right, up; 4 walking frames |
 | `ground.png`, `grass.png` | see the README there | the whole ground in one picture, and grass that repeats |
 | `lamp.png`, `lamp-banner.png` | see the README there | lights that a building gets with stamps |
 | `stamp.png` | 32 × 32 | the stamp for a finished quest |
-| `home-scene.png` | 187 × 154 | Home picture, shown at 560 × 460: the Welcome Hall front, Imi waving at the door, the avatar on the path, two buildings behind, seen from above at an angle |
+| `home-scene.png` | 227 × 116 | the wide picture on Home: a house, the Welcome Hall with Imi, a school, the avatar on the path |
 
 ## 11. Wave 2: the town and the return loop
 
@@ -195,10 +194,24 @@ Already done by the orchestrator: `journey.html` shows one task only (its old fi
 - **`rights.html`** (`js/pages/rights.js`, `css/quest.css`) has five parts: `#door`, `#letter`, `#helper`, `#scams`, `#daily`. One is open at a time, `#door` first, so each screen keeps the limit of 5 outside links and every address in the text can be a link.
 - **`quest.html?id=`** (`js/pages/quest.js`) shows the words of `page` in `data/quests.js`. `&from=town` goes back to the room after the stamp. An old `journey.html#task-...` link to one of these quests opens the new page.
 - **Different words in El Dorado and Sutter:** `today`, `stuck` and each step can be `{ text, no211 }`. An empty `no211` leaves the line out.
-- **“Not now”** opens My Plan and changes nothing. **“Back to Home”** opens the Home building. The first tick under Bring makes the quest Started. Ticks are in `S.steps['bring-<id>']`.
+- **“Not now”** opens My Plan and changes nothing. A quest page has one Back, at the top. At the end, **“See other School tasks”** opens the building, only when it has other tasks and the person did not come from it. Never “Back to” and the name of a building. The first tick under Bring makes the quest Started. Ticks are in `S.steps['bring-<id>']`.
 - **“Quest 2 of 8 in your plan”** counts the numbered steps: today, this week and this month. Without a plan, or for a later step, only the name of the building is there.
 - **School** has the same page as the Home quests since December 26, 2026. `wrong.before`, `wrong.say` (with its own Listen button) and `wrong.after211` are shown, and `cost` stands after the time. `___` is a pause for Listen.
 - **“Who sends you your electric bill?”** is `page.company` in the utilities quest. `instead` has the parts that SMUD replaces: `today`, `know`, `steps`, `say`, `sources`. Without an answer, and after “I’m not sure”, the usual text stays. The answer is in `S.steps['company-<id>']`, a list of yes and no like the ticks.
 - **School** has four sources, because Alessandra asked for them. With the School Directory that makes 5 outside links, the most a page may have.
 - In `js/tasks.js` these four have only a title, a time and related tasks.
 - **The buttons of the town** are in a white bar over the town from 761 px, so they never cover a building or a name. With empty grass beside the town, the hint stands at the bottom left and the small map at the bottom right (`beside` in `js/town.js`). On phones nothing moved.
+
+## 14. Layout, characters and Back (December 26, 2026)
+
+This part wins where an older part says something else.
+
+- **Characters.** Imi is the only one with a face, and speaks in every room. The other helpers, their names and `voices` are gone. The player is a round blue marker without a face. No line drawings: `js/art.js` is gone.
+- **A page** is: Back, h1, at most one sentence, one main action, then the content. `U.header(title, line, options)` writes the top. `U.column(html)` holds text, at most 680 px wide. Two blocks of text never stand side by side.
+- **Back.** `U.back(url, name)` goes back in the browser's history if the person came from a page of this site. If not, it opens the parent. The parents are in `PARENT` in `js/core.js`: put a new page there. Only Home, My Plan and The Town have no Back. `tests/back.test.js` opens every page and tries it.
+- **All steps** (`journey.html`) has a tile for each of the six stages, a screen for each stage, and a screen for each task. My Plan shows Today, then the rest in closed parts.
+- **Learn English** (`language.html`) shows the next lesson, topics and levels. `#a1` to `#c2` open the lessons of a level.
+- **“Your progress is saved” or “will be lost”** is only on My Plan, Settings and Profile, once on each.
+- **Children** are “under 6” and “6 to 18” in the questions and reasons, like on the school page. Source: [California Department of Education, Education Code 48200](https://www.cde.ca.gov/sp/eo/ce/cetransfers.asp), which says that pupils between 6 and 18 must go to school. The stored words `under5` and `child` stayed, so old answers still work.
+- **Repeated sentences:** `node qa/repeats.js` lists every sentence that is on two or more pages, or twice on one.
+- **2-1-1** is written with lines between the numbers in every sentence. Web addresses and `tel:211` stay as they are.

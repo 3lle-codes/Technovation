@@ -213,7 +213,7 @@ addEventListener('blur', () => { keys.clear(); });
 addEventListener('resize', () => { if (mode === 'town') { measure(); cam = eye(); wake(); } });
 
 /* ---------- The town, a room or the list ---------- */
-/* finished: the step that was done just now. The task page sends it once, and the helper of that room says something about it. */
+/* finished: the step that was done just now. The task page sends it once, and Imi says something about it in that room. */
 let mode = '', inside = null, finished = search.get('done') || '';
 let TITLE = document.title;
 const view = () => mode === 'room' ? ROOMS.room(inside) : mode === 'list' ? ROOMS.list() : mode === 'reveal' ? reveal() : stage();
@@ -240,7 +240,7 @@ const toPlan = () => { if (!gone) { gone = true; location.replace(URLS.plan); } 
 const reveal = () => {
   const p = ROOMS.plan(), who = ANSWERS.get().name; let from = WALK.spot(TOWN.get('welcome'));
   const legs = stops(p).map(({ b }, i) => { const to = WALK.spot(b), d = 'M' + WALK.route(from, to).map(q => `${q.x} ${q.y}`).join('L'); from = to; return `<mask id="leg-${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1100"><path class="leg-mask" d="${d}" pathLength="1"/></mask><path class="leg" d="${d}" mask="url(#leg-${i})"/>`; });
-  return `<section class="town is-reveal" id="town" tabindex="-1" aria-labelledby="page-title"><div class="reveal-says"><img src="assets/town/portrait-welcome.png" alt="" width="72" height="72"><h1 id="page-title">${who ? t('Thanks, {name}. Give me a moment. I’m walking your plan through town.', { name: esc(who) }) : t('Thanks. Give me a moment. I’m walking your plan through town.')}</h1><button type="button" class="town-button" id="skip" data-do="town-plan">${t('Skip')}</button></div>
+  return `<section class="town is-reveal" id="town" tabindex="-1" aria-labelledby="page-title"><div class="reveal-says"><img src="assets/town/imi-face.png" alt="" width="72" height="72"><h1 id="page-title">${who ? t('Thanks, {name}. Give me a moment. I’m walking your plan through town.', { name: esc(who) }) : t('Thanks. Give me a moment. I’m walking your plan through town.')}</h1><button type="button" class="town-button" id="skip" data-do="town-plan">${t('Skip')}</button></div>
 <div class="reveal-map" id="reveal-map">${world(p, `<svg class="legs" viewBox="0 0 1600 1100" width="1600" height="1100" aria-hidden="true">${legs.join('')}</svg>`)}</div><ol class="reveal-list">${stops(p).map(({ n }) => `<li><b class="number">${n}</b><span>${ROOMS.title(p.list[n - 1])}</span></li>`).join('')}</ol></section>`;
 };
 U.act['town-plan'] = toPlan;

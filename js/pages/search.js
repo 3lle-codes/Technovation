@@ -15,7 +15,7 @@ const PAGES = [
   [A.learn, t('Learn English'), t('Lessons with phrases for daily life'), 'Learn English Language Learning English lessons with phrases for daily life'],
   [A.pron, t('Pronunciation Studio'), t('Listen, speak and record yourself'), 'Pronunciation Studio Listen, speak and record yourself'],
   [A.find, t('Find help near me'), t('Real groups around Sacramento, event calendars and a map'), 'Find help near me Communities Community Circle Real groups around Sacramento, event calendars and a map Meet people, conversation groups'],
-  [A.lines, t('Help lines by county'), t('Phone numbers for urgent and local help'), 'Help lines by county Phone numbers for urgent and local help emergency crisis 911 211 988 food shelter'],
+  [A.lines, t('Help lines by county'), t('Phone numbers for urgent and local help'), 'Help lines by county Phone numbers for urgent and local help emergency crisis 911 2-1-1 988 food shelter'],
   [A.rights, t('Know your rights'), t('Legal help and scam warnings'), 'Know your rights Legal help and scam warnings attorney lawyer immigration ICE agents at my door warrant letter notario school hospital landlord'],
   [A.settings, t('Settings'), t('Language, text size, your data, and Profile'), 'Settings language text size large letters delete data Spanish Korean Chinese'],
   [A.acc, t('Profile'), t('Your saved progress and how to delete it'), 'Profile Your saved progress and how to delete it'],
@@ -28,7 +28,7 @@ const PAGES = [
 ];
 /* TYPES is also the order of the results. */
 const TYPES = { task: t('Tasks'), lesson: t('English lessons'), group: t('Groups around Sacramento'), link: t('Outside links'), page: t('Pages') };
-/* No page has more than 5 links to other websites. One of them is 211, next to the results. */
+/* No page has more than 5 links to other websites. One of them is 2-1-1, next to the results. */
 const MOST = 4;
 const all = o => o ? Object.values(o).filter(v => typeof v === 'string').join(' ') : '';
 /* The words of a text, without its web addresses. */
@@ -42,7 +42,8 @@ const items = [
   ...[...new Map([...DATA.help, ...Object.values(DATA.links).filter(l => l.url && !l.where)].map(l => [l.url, l])).values()].map(l => ({ type: 'link', url: l.url, out: true, name: l.name, note: l.detail || l.kind, more: [l.kind, all(l.en)].join(' ') })),
   ...PAGES.map(([url, name, note, en]) => ({ type: 'page', url, name, note, more: en }))
 ];
-const cut = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[’']/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+/* 2-1-1, 2 1 1 and 211 are the same word. */
+const cut = s => s.toLowerCase().replace(/\b2[- ]1[- ]1\b/g, '211').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[’']/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 const SMALL = new Set(['a', 'an', 'the', 'to', 'of', 'in', 'for', 'and', 'or', 'i', 'my', 'me', 'is', 'do', 'how', 'can', 'need', 'help', 'find', 'near', 'with', 'where', 'what', 'get', 'want', 'who', 'de', 'la', 'el', 'los', 'las', 'un', 'una', 'para', 'con', 'en', 'mi', 'como', 'donde', 'necesito', 'ayuda', 'buscar', 'busco', 'quiero']);
 items.forEach(x => { x.a = cut(x.name); x.b = cut(x.note + ' ' + x.more); });
 const known = new Set(items.flatMap(x => [...x.a, ...x.b]).concat(SAME.flat()));
@@ -63,9 +64,9 @@ const search = q => {
 let q = U.hash().slice(0, 80);
 U.start(() => {
   const { found, use, changed } = q ? search(q) : { found: [], use: [] }, types = Object.keys(TYPES).filter(k => found.some(r => r.x.type === k));
-  return U.header(t('Search'), t('Tasks, lessons, groups and links on this site'), ART.small(0) + ART.person) + U.reader(`<form class="find" data-form="find" role="search"><label for="q">${t('What do you need? Try “rent”, “lawyer” or “bus”.')}</label><div><input id="q" name="q" type="search" maxlength="80" autocomplete="off" value="${esc(q)}"><button type="submit" class="btn">${t('Search')}</button></div></form>
+  return U.header(t('Search'), t('Tasks, lessons, groups and links on this site')) + U.column(`<form class="find" data-form="find" role="search"><label for="q">${t('What do you need? Try “rent”, “lawyer” or “bus”.')}</label><div><input id="q" name="q" type="search" maxlength="80" autocomplete="off" value="${esc(q)}"><button type="submit" class="btn">${t('Search')}</button></div></form>
 <section class="near-top"><h2 id="found" tabindex="-1" ${q ? '' : 'hidden'}>${found.length ? t('Results for “{word}”: {n}', { word: esc(changed ? use.join(' ') : q), n: found.length }) : t('Nothing found for “{word}”', { word: esc(q) })}</h2>${q && !found.length ? `<p>${t('Try one shorter word, or start from one of these pages.')}</p>` : ''}
-${types.map(type => { const l = found.filter(r => r.x.type === type), row = ({ x }) => `<li><div>${x.out ? U.out(x.url, x.name) : `<a href="${x.url}" ${x.lesson ? `data-lesson="${esc(x.lesson.join('|'))}"` : ''}>${esc(x.name)}</a>`}<p>${esc(x.note)}</p></div></li>`; return `<h3 class="type">${TYPES[type]}</h3><ul class="links one">${l.slice(0, 5).map(row).join('')}</ul>${l.length > 5 ? U.more('more-' + type, t('{n} more', { n: l.length - 5 }), `<ul class="links one">${l.slice(5).map(row).join('')}</ul>`) : ''}`; }).join('')}</section>`, U.starts());
+${types.map(type => { const l = found.filter(r => r.x.type === type), row = ({ x }) => `<li><div>${x.out ? U.out(x.url, x.name) : `<a href="${x.url}" ${x.lesson ? `data-lesson="${esc(x.lesson.join('|'))}"` : ''}>${esc(x.name)}</a>`}<p>${esc(x.note)}</p></div></li>`; return `<h3 class="type">${TYPES[type]}</h3><ul class="links one">${l.slice(0, 5).map(row).join('')}</ul>${l.length > 5 ? U.more('more-' + type, t('{n} more', { n: l.length - 5 }), `<ul class="links one">${l.slice(5).map(row).join('')}</ul>`) : ''}`; }).join('')}</section>${q && found.length ? '' : U.starts()}`);
 });
 const show = () => { q = U.hash().slice(0, 80); document.getElementById('main').innerHTML = ''; U.draw(); if (q) document.getElementById('found').focus({ preventScroll: true }); };
 addEventListener('hashchange', show);

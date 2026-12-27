@@ -5,7 +5,6 @@ const { esc, t } = U;
 let m = MISSION.today(), at = m.at, choice = null;
 let end = MISSION.doneToday();
 const lesson = k => U.lessonAt(...m.picks[k]);
-const cafe = '<div class="cafe" aria-hidden="true"><img src="assets/town/room-cafe.png" alt=""><img class="cafe-helper" src="assets/town/helper-cafe.png" alt=""></div>';
 const question = () => {
   const l = lesson(at), right = choice === l.answer;
   return `<section class="mission"><div class="ask-bar" aria-hidden="true"><i style="width:${(at + right) / MISSION.MANY * 100}%"></i></div><h2 class="mission-n" id="mission-n" tabindex="-1">${t('Question {k} of {n}', { k: at + 1, n: MISSION.MANY })}</h2>
@@ -17,7 +16,7 @@ const finish = () => {
   return `<section class="mission mission-end"><h2 id="mission-n" tabindex="-1">${n ? t('Day {n} in town', { n }) : t('Done')}</h2><p class="lead">${t('Come back tomorrow for 3 other questions.')}</p><div class="actions">${ANSWERS.done() ? `<a class="btn" href="${U.URLS.plan}">${t('Back to My Plan')}</a>` : ''}<a class="btn quiet" href="${U.URLS.learn}">${t('Learn English')}</a></div></section>
 <section><h2>${t('Words to know')}</h2>${U.words(words)}</section>`;
 };
-U.start(() => { const n = MISSION.day(); return `${U.header(t('Daily English mission'), t('3 short questions. No timer.'), '<img class="house" src="assets/town/building-cafe.png" alt="" width="112" height="80">')}${U.reader(end ? finish() : question(), `${cafe}${n && !end ? `<p class="cafe-day">${t('Day {n} in town', { n })}</p>` : ''}${U.keepBar()}`)}`; });
+U.start(() => { const n = MISSION.day(); return U.header(t('Daily English mission'), end ? '' : `${t('3 short questions. No timer.')}${n ? ` ${t('Day {n} in town', { n })}.` : ''}`, { art: U.house('cafe') }) + U.column(end ? finish() : question()); });
 const show = () => { U.draw('mission-n'); document.querySelector('.slim').scrollIntoView(); };
 U.act.pick = b => {
   /* After the right answer the question is closed. */

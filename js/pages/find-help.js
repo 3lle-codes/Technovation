@@ -4,12 +4,14 @@
 Imminent.run(() => {
 'use strict';
 const { esc, S, t, rich } = U, GROUPS = DATA.groups, KINDS = DATA.kinds, MEET = DATA.meet;
-const HELLO = 'Hi! I am new here. When do you meet, and can I visit?', FIRST = 6, FAR = 30;
+const HELLO = 'Hi! I am new here. When do you meet, and can I visit?', FIRST = 3, FAR = 30;
 const wide = matchMedia('(min-width:1024px)');
 /* The place: from the address, then from Imi's questions, then from Profile. An outside place has no point, so it gives no distances. */
 const asked = new URLSearchParams(location.search).get('county'), told = ANSWERS.get().place;
 let spot = asked !== null ? PLACE.find(asked) : told?.name ? told : S.place || PLACE.find(S.county);
-let filter = '', all = false, chosen = '', map = null, sheet = 'half';
+/* The three kinds that most groups have, as buttons. */
+const COMMON = Object.keys(KINDS).map(k => [k, GROUPS.filter(g => g.kinds.includes(k)).length]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
+let picked = null, filter = '', all = false, chosen = '', map = null, sheet = 'half';
 const here = () => spot && Number.isFinite(spot.lat) ? spot : null;
 const fromAddress = () => {
   const h = U.hash(), id = h.replace(/^group-/, '');
@@ -29,7 +31,7 @@ const kinds = g => `<p class="group-kinds">${g.kinds.map(k => KINDS[k]).join(' Â
 /* Directions opens a map website with the group's public address. The person's own place is not sent. */
 const buttons = g => `<div class="group-buttons">${[
   g.phone && `<a class="btn" href="tel:+1${g.phone.replace(/\D/g, '')}">${t('Call')}<span class="vh"> ${esc(g.name)}, ${g.phone}</span></a>`,
-  g.address && `<a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(g.address)}" target="_blank" rel="noopener noreferrer">${t('Directions')}<span class="vh"> ${esc(g.name)} ${t('(opens another website)')}</span></a>`,
+  g.address && `<a class="btn quiet" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(g.address)}" target="_blank" rel="noopener noreferrer">${t('Directions')}<span class="vh"> ${esc(g.name)} ${t('(opens another website)')}</span></a>`,
   `<a class="group-site" href="${esc(g.site)}" target="_blank" rel="noopener noreferrer">${t('Website')}<span class="vh"> ${esc(g.name)} ${t('(opens another website)')}</span></a>`
 ].filter(Boolean).join('')}</div>`;
 const card = ({ g, far }, i) => `<li id="group-${g.id}" class="group" data-group="${g.id}" tabindex="-1" ${i >= FIRST && !all ? 'hidden' : ''} ${g.id === chosen ? 'aria-current="true"' : ''}>
@@ -39,7 +41,7 @@ ${buttons(g)}<p class="group-last">${g.events ? U.out(g.events, t('Calendar')) :
 
 /* ---------- The page ---------- */
 const remember = p => {
-  spot = p; chosen = ''; const known = here();
+  spot = p; chosen = ''; picked = null; const known = here();
   S.place = known; S.county = known ? PLACE.label(known) : ''; U.save();
   ANSWERS.set({ place: p }); window.dispatchEvent(new CustomEvent('imminent:place', { detail: p }));
   redraw('near');
@@ -54,19 +56,21 @@ const nearLine = list => {
   if (list.some(x => x.far !== null && x.far < FAR)) return t('Showing groups closest to {place}.', { place: esc(spot.label || PLACE.label(spot)) });
   const c = PLACE.county(spot); return HELPLINES.has211(c) ? rich('No groups listed near {place} yet. Call [2-1-1](tel:211) or search [Findhelp](https://www.findhelp.org) for more.', { place: esc(spot.name) }) : HELPLINES.today(c)[0];
 };
-const lines = () => { const c = PLACE.county(spot), mine = r => c && r.counties.includes(c); return [...HELPLINES.counties].sort((a, b) => mine(b) - mine(a) || 0).map(r => `<div ${mine(r) ? 'class="is-mine"' : ''}><dt>${esc(r.name)}</dt><dd>${r.text}</dd></div>`).join(''); };
+/* One county at a time: the person's own at first. */
+const lines = () => { const rows = HELPLINES.counties, c = PLACE.county(spot), now = rows[picked ?? Math.max(0, rows.findIndex(r => c && r.counties.includes(c)))]; return `<label for="county">${t('County')}</label><select id="county" data-do="county">${rows.map((r, i) => `<option value="${i}" ${r === now ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select><div class="card" id="county-card" role="status"><h3>${esc(now.name)}</h3><p>${now.text}</p></div>${now === rows[0] ? '' : `<p class="always">${rich('In an emergency, call [911](tel:911).')} ${rich('If you are thinking about hurting yourself, call or text [988](tel:988).')}</p>`}`; };
 const arrow = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const start = fromAddress();
 U.start(() => {
   const list = results(), noPoint = list.filter(x => !x.g.at).length, name = KINDS[filter] || MEET[filter]?.name;
-  return U.header(t('Find help near me'), `${t('Groups for newcomers in the Sacramento area, with address and phone number. Call first to check the times.')} <a class="to-lines" href="#lines">${t('Help lines by county')}</a>`, ART.small(5) + ART.person, '', form()) + `
+  return U.header(t('Find help near me'), t('Groups for newcomers in the Sacramento area, with address and phone number.'), { wide: true, art: U.house('center'), below: `${form()}<div class="chips" role="group" aria-label="${t('Often used')}">${COMMON.map(k => `<button type="button" class="chip" id="chip-${k}" data-do="chip" data-value="${k}" aria-pressed="${k === filter}">${esc(KINDS[k])}</button>`).join('')}<a class="to-lines" href="#lines" data-here>${t('Help lines by county')}</a></div>` }) + `
 <div class="in finder ${map ? 'is-open' : ''}" id="finder" data-sheet="${sheet}" tabindex="-1">
 <section class="finder-list" aria-labelledby="count"><div class="sheet-head" id="sheet-head"><h2 id="count" tabindex="-1">${list.length === 1 ? t('1 group') : t('{n} groups', { n: list.length })}${name ? `: ${esc(name)}` : ''}</h2><button type="button" id="sheet-button" data-do="sheet" aria-controls="sheet-body" aria-expanded="${sheet === 'full'}" aria-label="${t('Show the whole list')}">${arrow}</button></div>
 <div class="sheet-body" id="sheet-body">${filter === 'legal' ? U.LIMIT : ''}<p class="near-line" role="status">${nearLine(list)}</p>
 <ul>${list.map(card).join('')}</ul>${list.length > FIRST && !all ? `<button type="button" class="btn quiet" id="all" data-do="all">${t('Show all {n} groups', { n: list.length })}</button>` : ''}<p class="help">${t('Call before you go. Times can change.')}</p></div></section>
-<section class="finder-map" aria-label="${t('Map of the groups in the list')}">${map ? `<div id="find-map"></div><button type="button" class="btn quiet" id="map-close" data-do="map-close">${t('Close the map')}</button>` : `<div class="map-ask"><h2>${t('Map')}</h2><p>${t('The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP).')}</p>${noPoint ? `<p class="map-few">${t('Groups with no public address are only in the list ({n}).', { n: noPoint })}</p>` : ''}<button type="button" class="btn" id="map-open" data-do="map">${t('Open the map')}</button></div>`}</section>
-</div>` + U.reader(`<section id="lines" tabindex="-1"><h2>${t('Help lines by county')}</h2><dl class="lines">${lines()}</dl></section>`,
-  `<section class="card"><h2>${t('Your first message')}</h2><p>${t('Call or write before you go. This is enough.')}</p>${U.bubble(HELLO)}<span class="speaker">${ART.person}</span><div class="actions">${U.listen(HELLO)}</div></section>`);
+<section class="finder-map" aria-label="${t('Map of the groups in the list')}">${map ? `<div id="find-map"></div><button type="button" class="btn quiet" id="map-close" data-do="map-close">${t('Close the map')}</button>` : `<div class="map-ask"><h2>${t('Map')}</h2><p>${t('The map pictures come from OpenStreetMap. If you open the map, OpenStreetMap can see your internet address (IP).')}</p>${noPoint ? `<p class="map-few">${t('Groups with no public address are only in the list ({n}).', { n: noPoint })}</p>` : ''}<button type="button" class="btn quiet" id="map-open" data-do="map">${t('Open the map')}</button></div>`}</section>
+</div>
+<div class="in finder-more"><div class="column"><section id="lines" tabindex="-1"><h2>${t('Help lines by county')}</h2>${lines()}</section>
+<section class="first-words"><h2>${t('Your first message')}</h2><p>${t('Call or write before you go. This is enough.')}</p><ul class="phrases">${U.phrase(HELLO, 'say')}</ul></section></div></div>`;
 });
 
 /* ---------- Map ---------- */
@@ -160,10 +164,13 @@ const showAll = () => { all = true; document.querySelectorAll('.group[hidden]').
 U.act.map = async () => { await openMap(); if (map) (wide.matches ? document.querySelector('.leaflet-container') : document.getElementById('count')).focus({ preventScroll: true }); };
 U.act['map-close'] = () => { map.leaflet.remove(); map = null; chosen = ''; U.draw('map-open'); document.getElementById('map-open').scrollIntoView({ block: 'center' }); };
 U.act.sheet = () => setSheet(sheet === 'full' ? 'half' : 'full');
+U.act.county = b => { picked = +b.value; redraw('county'); };
+/* A second press takes the filter away. */
+U.act.chip = b => { filter = filter === b.dataset.value ? '' : b.dataset.value; all = false; chosen = ''; redraw(b.id); };
 U.act.kind = b => { filter = b.value; all = false; chosen = ''; redraw('kind'); };
 U.act.all = () => { showAll(); document.querySelectorAll('.group')[FIRST].focus({ preventScroll: true }); };
 U.forms.near = () => { if (PLACE.ready('near')) U.go('#count'); };
 wide.addEventListener('change', () => { if (map) { map.leaflet.closePopup(); map.leaflet.invalidateSize(); } });
-addEventListener('hashchange', () => { const to = fromAddress(); if (!to) return; if (to !== '#lines') redraw(); U.go(to); });
+['hashchange', 'imminent:here'].forEach(x => addEventListener(x, () => { const to = fromAddress(); if (!to) return; if (to !== '#lines') redraw(); U.go(to); }));
 if (start) requestAnimationFrame(() => U.go(start));
 });
